@@ -68,8 +68,6 @@ The short list; details and workarounds are in [KNOWN-ISSUES](https://github.com
   [roadmap](https://github.com/tiredsapps/tireds-ai-monitor/blob/main/docs/ROADMAP.md)).
 - On a PC with 8 GB of RAM or less and no graphics card, the Shootout's suggested models don't fit.
 - Speed with several chats at once isn't measured yet.
-- This Beta is marked as a GitHub pre-release, and the app's update check only looks at full releases, so it says
-  "No release found yet" until the first full release. Watch this repo's releases to hear about Beta updates.
 - Windows only.
 
 ## "Unknown publisher" and antivirus warnings
