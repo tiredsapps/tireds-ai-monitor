@@ -1,0 +1,1231 @@
+{
+ "version": "conf-extra-v1",
+ "about": "Questions with exact answers, made by a script (seed 20261210) for testing the confidence meter; graded by code.",
+ "items": [
+  {
+   "id": "mul-00",
+   "kind": "multiply",
+   "prompt": "What is 9196 \u00d7 320? Answer with just the number.",
+   "answer": "2942720",
+   "grade": "number"
+  },
+  {
+   "id": "mul-01",
+   "kind": "multiply",
+   "prompt": "What is 8052 \u00d7 493? Answer with just the number.",
+   "answer": "3969636",
+   "grade": "number"
+  },
+  {
+   "id": "mul-02",
+   "kind": "multiply",
+   "prompt": "What is 4184 \u00d7 715? Answer with just the number.",
+   "answer": "2991560",
+   "grade": "number"
+  },
+  {
+   "id": "mul-03",
+   "kind": "multiply",
+   "prompt": "What is 2532 \u00d7 438? Answer with just the number.",
+   "answer": "1109016",
+   "grade": "number"
+  },
+  {
+   "id": "mul-04",
+   "kind": "multiply",
+   "prompt": "What is 5188 \u00d7 303? Answer with just the number.",
+   "answer": "1571964",
+   "grade": "number"
+  },
+  {
+   "id": "mul-05",
+   "kind": "multiply",
+   "prompt": "What is 1903 \u00d7 832? Answer with just the number.",
+   "answer": "1583296",
+   "grade": "number"
+  },
+  {
+   "id": "mul-06",
+   "kind": "multiply",
+   "prompt": "What is 6047 \u00d7 568? Answer with just the number.",
+   "answer": "3434696",
+   "grade": "number"
+  },
+  {
+   "id": "mul-07",
+   "kind": "multiply",
+   "prompt": "What is 2251 \u00d7 660? Answer with just the number.",
+   "answer": "1485660",
+   "grade": "number"
+  },
+  {
+   "id": "mul-08",
+   "kind": "multiply",
+   "prompt": "What is 2829 \u00d7 472? Answer with just the number.",
+   "answer": "1335288",
+   "grade": "number"
+  },
+  {
+   "id": "mul-09",
+   "kind": "multiply",
+   "prompt": "What is 9079 \u00d7 802? Answer with just the number.",
+   "answer": "7281358",
+   "grade": "number"
+  },
+  {
+   "id": "mul-10",
+   "kind": "multiply",
+   "prompt": "What is 9557 \u00d7 71? Answer with just the number.",
+   "answer": "678547",
+   "grade": "number"
+  },
+  {
+   "id": "mul-11",
+   "kind": "multiply",
+   "prompt": "What is 8369 \u00d7 581? Answer with just the number.",
+   "answer": "4862389",
+   "grade": "number"
+  },
+  {
+   "id": "mul-12",
+   "kind": "multiply",
+   "prompt": "What is 1153 \u00d7 263? Answer with just the number.",
+   "answer": "303239",
+   "grade": "number"
+  },
+  {
+   "id": "mul-13",
+   "kind": "multiply",
+   "prompt": "What is 7777 \u00d7 120? Answer with just the number.",
+   "answer": "933240",
+   "grade": "number"
+  },
+  {
+   "id": "mul-14",
+   "kind": "multiply",
+   "prompt": "What is 5638 \u00d7 405? Answer with just the number.",
+   "answer": "2283390",
+   "grade": "number"
+  },
+  {
+   "id": "mul-15",
+   "kind": "multiply",
+   "prompt": "What is 7922 \u00d7 931? Answer with just the number.",
+   "answer": "7375382",
+   "grade": "number"
+  },
+  {
+   "id": "mul-16",
+   "kind": "multiply",
+   "prompt": "What is 222 \u00d7 408? Answer with just the number.",
+   "answer": "90576",
+   "grade": "number"
+  },
+  {
+   "id": "mul-17",
+   "kind": "multiply",
+   "prompt": "What is 9419 \u00d7 406? Answer with just the number.",
+   "answer": "3824114",
+   "grade": "number"
+  },
+  {
+   "id": "mul-18",
+   "kind": "multiply",
+   "prompt": "What is 5393 \u00d7 451? Answer with just the number.",
+   "answer": "2432243",
+   "grade": "number"
+  },
+  {
+   "id": "mul-19",
+   "kind": "multiply",
+   "prompt": "What is 4665 \u00d7 435? Answer with just the number.",
+   "answer": "2029275",
+   "grade": "number"
+  },
+  {
+   "id": "mul-20",
+   "kind": "multiply",
+   "prompt": "What is 5413 \u00d7 603? Answer with just the number.",
+   "answer": "3264039",
+   "grade": "number"
+  },
+  {
+   "id": "mul-21",
+   "kind": "multiply",
+   "prompt": "What is 6715 \u00d7 971? Answer with just the number.",
+   "answer": "6520265",
+   "grade": "number"
+  },
+  {
+   "id": "mul-22",
+   "kind": "multiply",
+   "prompt": "What is 691 \u00d7 370? Answer with just the number.",
+   "answer": "255670",
+   "grade": "number"
+  },
+  {
+   "id": "mul-23",
+   "kind": "multiply",
+   "prompt": "What is 6292 \u00d7 621? Answer with just the number.",
+   "answer": "3907332",
+   "grade": "number"
+  },
+  {
+   "id": "mul-24",
+   "kind": "multiply",
+   "prompt": "What is 3786 \u00d7 843? Answer with just the number.",
+   "answer": "3191598",
+   "grade": "number"
+  },
+  {
+   "id": "mul-25",
+   "kind": "multiply",
+   "prompt": "What is 3369 \u00d7 958? Answer with just the number.",
+   "answer": "3227502",
+   "grade": "number"
+  },
+  {
+   "id": "mul-26",
+   "kind": "multiply",
+   "prompt": "What is 2039 \u00d7 494? Answer with just the number.",
+   "answer": "1007266",
+   "grade": "number"
+  },
+  {
+   "id": "mul-27",
+   "kind": "multiply",
+   "prompt": "What is 4507 \u00d7 877? Answer with just the number.",
+   "answer": "3952639",
+   "grade": "number"
+  },
+  {
+   "id": "mul-28",
+   "kind": "multiply",
+   "prompt": "What is 5797 \u00d7 116? Answer with just the number.",
+   "answer": "672452",
+   "grade": "number"
+  },
+  {
+   "id": "mul-29",
+   "kind": "multiply",
+   "prompt": "What is 4468 \u00d7 161? Answer with just the number.",
+   "answer": "719348",
+   "grade": "number"
+  },
+  {
+   "id": "mul-30",
+   "kind": "multiply",
+   "prompt": "What is 7305 \u00d7 28? Answer with just the number.",
+   "answer": "204540",
+   "grade": "number"
+  },
+  {
+   "id": "mul-31",
+   "kind": "multiply",
+   "prompt": "What is 6575 \u00d7 495? Answer with just the number.",
+   "answer": "3254625",
+   "grade": "number"
+  },
+  {
+   "id": "mul-32",
+   "kind": "multiply",
+   "prompt": "What is 7219 \u00d7 433? Answer with just the number.",
+   "answer": "3125827",
+   "grade": "number"
+  },
+  {
+   "id": "mul-33",
+   "kind": "multiply",
+   "prompt": "What is 7696 \u00d7 212? Answer with just the number.",
+   "answer": "1631552",
+   "grade": "number"
+  },
+  {
+   "id": "mul-34",
+   "kind": "multiply",
+   "prompt": "What is 3045 \u00d7 31? Answer with just the number.",
+   "answer": "94395",
+   "grade": "number"
+  },
+  {
+   "id": "mul-35",
+   "kind": "multiply",
+   "prompt": "What is 2222 \u00d7 766? Answer with just the number.",
+   "answer": "1702052",
+   "grade": "number"
+  },
+  {
+   "id": "mul-36",
+   "kind": "multiply",
+   "prompt": "What is 2475 \u00d7 517? Answer with just the number.",
+   "answer": "1279575",
+   "grade": "number"
+  },
+  {
+   "id": "mul-37",
+   "kind": "multiply",
+   "prompt": "What is 4477 \u00d7 114? Answer with just the number.",
+   "answer": "510378",
+   "grade": "number"
+  },
+  {
+   "id": "mul-38",
+   "kind": "multiply",
+   "prompt": "What is 8285 \u00d7 129? Answer with just the number.",
+   "answer": "1068765",
+   "grade": "number"
+  },
+  {
+   "id": "mul-39",
+   "kind": "multiply",
+   "prompt": "What is 5464 \u00d7 64? Answer with just the number.",
+   "answer": "349696",
+   "grade": "number"
+  },
+  {
+   "id": "mul-40",
+   "kind": "multiply",
+   "prompt": "What is 7839 \u00d7 69? Answer with just the number.",
+   "answer": "540891",
+   "grade": "number"
+  },
+  {
+   "id": "mul-41",
+   "kind": "multiply",
+   "prompt": "What is 8403 \u00d7 973? Answer with just the number.",
+   "answer": "8176119",
+   "grade": "number"
+  },
+  {
+   "id": "mul-42",
+   "kind": "multiply",
+   "prompt": "What is 1602 \u00d7 653? Answer with just the number.",
+   "answer": "1046106",
+   "grade": "number"
+  },
+  {
+   "id": "mul-43",
+   "kind": "multiply",
+   "prompt": "What is 3525 \u00d7 362? Answer with just the number.",
+   "answer": "1276050",
+   "grade": "number"
+  },
+  {
+   "id": "mul-44",
+   "kind": "multiply",
+   "prompt": "What is 9231 \u00d7 151? Answer with just the number.",
+   "answer": "1393881",
+   "grade": "number"
+  },
+  {
+   "id": "mul-45",
+   "kind": "multiply",
+   "prompt": "What is 7453 \u00d7 934? Answer with just the number.",
+   "answer": "6961102",
+   "grade": "number"
+  },
+  {
+   "id": "mul-46",
+   "kind": "multiply",
+   "prompt": "What is 412 \u00d7 862? Answer with just the number.",
+   "answer": "355144",
+   "grade": "number"
+  },
+  {
+   "id": "mul-47",
+   "kind": "multiply",
+   "prompt": "What is 4116 \u00d7 163? Answer with just the number.",
+   "answer": "670908",
+   "grade": "number"
+  },
+  {
+   "id": "mul-48",
+   "kind": "multiply",
+   "prompt": "What is 3918 \u00d7 912? Answer with just the number.",
+   "answer": "3573216",
+   "grade": "number"
+  },
+  {
+   "id": "mul-49",
+   "kind": "multiply",
+   "prompt": "What is 2392 \u00d7 520? Answer with just the number.",
+   "answer": "1243840",
+   "grade": "number"
+  },
+  {
+   "id": "mul-50",
+   "kind": "multiply",
+   "prompt": "What is 2006 \u00d7 157? Answer with just the number.",
+   "answer": "314942",
+   "grade": "number"
+  },
+  {
+   "id": "mul-51",
+   "kind": "multiply",
+   "prompt": "What is 8663 \u00d7 651? Answer with just the number.",
+   "answer": "5639613",
+   "grade": "number"
+  },
+  {
+   "id": "mul-52",
+   "kind": "multiply",
+   "prompt": "What is 7625 \u00d7 706? Answer with just the number.",
+   "answer": "5383250",
+   "grade": "number"
+  },
+  {
+   "id": "mul-53",
+   "kind": "multiply",
+   "prompt": "What is 3334 \u00d7 16? Answer with just the number.",
+   "answer": "53344",
+   "grade": "number"
+  },
+  {
+   "id": "mul-54",
+   "kind": "multiply",
+   "prompt": "What is 3882 \u00d7 684? Answer with just the number.",
+   "answer": "2655288",
+   "grade": "number"
+  },
+  {
+   "id": "mul-55",
+   "kind": "multiply",
+   "prompt": "What is 5033 \u00d7 973? Answer with just the number.",
+   "answer": "4897109",
+   "grade": "number"
+  },
+  {
+   "id": "mul-56",
+   "kind": "multiply",
+   "prompt": "What is 8215 \u00d7 234? Answer with just the number.",
+   "answer": "1922310",
+   "grade": "number"
+  },
+  {
+   "id": "mul-57",
+   "kind": "multiply",
+   "prompt": "What is 6162 \u00d7 31? Answer with just the number.",
+   "answer": "191022",
+   "grade": "number"
+  },
+  {
+   "id": "mul-58",
+   "kind": "multiply",
+   "prompt": "What is 6602 \u00d7 307? Answer with just the number.",
+   "answer": "2026814",
+   "grade": "number"
+  },
+  {
+   "id": "mul-59",
+   "kind": "multiply",
+   "prompt": "What is 6697 \u00d7 575? Answer with just the number.",
+   "answer": "3850775",
+   "grade": "number"
+  },
+  {
+   "id": "day-00",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) November 9, 2015? Answer with just the day.",
+   "answer": "Monday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-01",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) December 11, 2008? Answer with just the day.",
+   "answer": "Thursday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-02",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) February 19, 1910? Answer with just the day.",
+   "answer": "Saturday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-03",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) February 16, 2026? Answer with just the day.",
+   "answer": "Monday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-04",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) August 8, 2094? Answer with just the day.",
+   "answer": "Sunday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-05",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) July 6, 2005? Answer with just the day.",
+   "answer": "Wednesday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-06",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) April 9, 1961? Answer with just the day.",
+   "answer": "Sunday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-07",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) May 7, 1934? Answer with just the day.",
+   "answer": "Monday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-08",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) May 1, 1958? Answer with just the day.",
+   "answer": "Thursday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-09",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) July 10, 2074? Answer with just the day.",
+   "answer": "Tuesday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-10",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) April 3, 1918? Answer with just the day.",
+   "answer": "Wednesday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-11",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) August 12, 1938? Answer with just the day.",
+   "answer": "Friday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-12",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) March 28, 1916? Answer with just the day.",
+   "answer": "Tuesday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-13",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) December 27, 2040? Answer with just the day.",
+   "answer": "Thursday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-14",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) March 17, 2038? Answer with just the day.",
+   "answer": "Wednesday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-15",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) August 21, 1927? Answer with just the day.",
+   "answer": "Sunday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-16",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) May 16, 2026? Answer with just the day.",
+   "answer": "Saturday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-17",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) March 11, 2078? Answer with just the day.",
+   "answer": "Friday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-18",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) May 11, 2082? Answer with just the day.",
+   "answer": "Monday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-19",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) February 22, 2001? Answer with just the day.",
+   "answer": "Thursday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-20",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) April 3, 2036? Answer with just the day.",
+   "answer": "Thursday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-21",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) February 19, 2012? Answer with just the day.",
+   "answer": "Sunday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-22",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) March 18, 2020? Answer with just the day.",
+   "answer": "Wednesday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-23",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) September 7, 1991? Answer with just the day.",
+   "answer": "Saturday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-24",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) January 27, 1926? Answer with just the day.",
+   "answer": "Wednesday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-25",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) November 3, 1968? Answer with just the day.",
+   "answer": "Sunday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-26",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) May 11, 1941? Answer with just the day.",
+   "answer": "Sunday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-27",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) July 6, 1941? Answer with just the day.",
+   "answer": "Sunday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-28",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) May 15, 2095? Answer with just the day.",
+   "answer": "Sunday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-29",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) December 29, 2013? Answer with just the day.",
+   "answer": "Sunday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-30",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) July 4, 2045? Answer with just the day.",
+   "answer": "Tuesday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-31",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) August 10, 1926? Answer with just the day.",
+   "answer": "Tuesday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-32",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) June 23, 2000? Answer with just the day.",
+   "answer": "Friday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-33",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) February 29, 2060? Answer with just the day.",
+   "answer": "Sunday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-34",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) January 26, 1909? Answer with just the day.",
+   "answer": "Tuesday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-35",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) July 21, 2037? Answer with just the day.",
+   "answer": "Tuesday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-36",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) January 27, 2044? Answer with just the day.",
+   "answer": "Wednesday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-37",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) September 17, 2099? Answer with just the day.",
+   "answer": "Thursday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-38",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) June 28, 2052? Answer with just the day.",
+   "answer": "Friday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-39",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) March 6, 1926? Answer with just the day.",
+   "answer": "Saturday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-40",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) March 16, 2071? Answer with just the day.",
+   "answer": "Monday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-41",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) May 15, 1953? Answer with just the day.",
+   "answer": "Friday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-42",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) May 10, 2087? Answer with just the day.",
+   "answer": "Saturday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-43",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) December 5, 2006? Answer with just the day.",
+   "answer": "Tuesday",
+   "grade": "weekday"
+  },
+  {
+   "id": "day-44",
+   "kind": "weekday",
+   "prompt": "What day of the week was (or will be) July 21, 1934? Answer with just the day.",
+   "answer": "Saturday",
+   "grade": "weekday"
+  },
+  {
+   "id": "count-00",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"u\" appear in the word \"strawberry\"? Answer with just the number.",
+   "answer": "0",
+   "grade": "number"
+  },
+  {
+   "id": "count-01",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"p\" appear in the word \"mississippi\"? Answer with just the number.",
+   "answer": "2",
+   "grade": "number"
+  },
+  {
+   "id": "count-02",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"p\" appear in the word \"bookkeeper\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-03",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"e\" appear in the word \"onomatopoeia\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-04",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"y\" appear in the word \"raspberry\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-05",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"u\" appear in the word \"committee\"? Answer with just the number.",
+   "answer": "0",
+   "grade": "number"
+  },
+  {
+   "id": "count-06",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"c\" appear in the word \"accommodation\"? Answer with just the number.",
+   "answer": "2",
+   "grade": "number"
+  },
+  {
+   "id": "count-07",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"r\" appear in the word \"parallel\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-08",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"e\" appear in the word \"assessment\"? Answer with just the number.",
+   "answer": "2",
+   "grade": "number"
+  },
+  {
+   "id": "count-09",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"h\" appear in the word \"nevertheless\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-10",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"u\" appear in the word \"bubblegum\"? Answer with just the number.",
+   "answer": "2",
+   "grade": "number"
+  },
+  {
+   "id": "count-11",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"e\" appear in the word \"coffee\"? Answer with just the number.",
+   "answer": "2",
+   "grade": "number"
+  },
+  {
+   "id": "count-12",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"a\" appear in the word \"balloon\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-13",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"u\" appear in the word \"pepperoni\"? Answer with just the number.",
+   "answer": "0",
+   "grade": "number"
+  },
+  {
+   "id": "count-14",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"f\" appear in the word \"referee\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-15",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"i\" appear in the word \"cappuccino\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-16",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"u\" appear in the word \"success\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-17",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"u\" appear in the word \"entrepreneur\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-18",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"o\" appear in the word \"hippopotamus\"? Answer with just the number.",
+   "answer": "2",
+   "grade": "number"
+  },
+  {
+   "id": "count-19",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"a\" appear in the word \"tennessee\"? Answer with just the number.",
+   "answer": "0",
+   "grade": "number"
+  },
+  {
+   "id": "count-20",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"i\" appear in the word \"possession\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-21",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"b\" appear in the word \"embarrassment\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-22",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"r\" appear in the word \"necessary\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-23",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"i\" appear in the word \"occurrence\"? Answer with just the number.",
+   "answer": "0",
+   "grade": "number"
+  },
+  {
+   "id": "count-24",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"u\" appear in the word \"millennium\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-25",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"b\" appear in the word \"broccoli\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-26",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"i\" appear in the word \"sassafras\"? Answer with just the number.",
+   "answer": "0",
+   "grade": "number"
+  },
+  {
+   "id": "count-27",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"b\" appear in the word \"banana\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-28",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"a\" appear in the word \"alabama\"? Answer with just the number.",
+   "answer": "4",
+   "grade": "number"
+  },
+  {
+   "id": "count-29",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"r\" appear in the word \"kangaroo\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-30",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"y\" appear in the word \"rhythm\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-31",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"e\" appear in the word \"bureaucracy\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-32",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"t\" appear in the word \"peppermint\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-33",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"c\" appear in the word \"cocoa\"? Answer with just the number.",
+   "answer": "2",
+   "grade": "number"
+  },
+  {
+   "id": "count-34",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"t\" appear in the word \"tattoo\"? Answer with just the number.",
+   "answer": "3",
+   "grade": "number"
+  },
+  {
+   "id": "count-35",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"a\" appear in the word \"giraffe\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-36",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"z\" appear in the word \"jazzman\"? Answer with just the number.",
+   "answer": "2",
+   "grade": "number"
+  },
+  {
+   "id": "count-37",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"w\" appear in the word \"buzzword\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-38",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"p\" appear in the word \"sleepless\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "count-39",
+   "kind": "letters",
+   "prompt": "How many times does the letter \"t\" appear in the word \"teepee\"? Answer with just the number.",
+   "answer": "1",
+   "grade": "number"
+  },
+  {
+   "id": "sum-00",
+   "kind": "sum",
+   "prompt": "What is 68 + 12 + 20 + 39 + 91 + 14 + 91 + 72 + 34 + 79? Answer with just the number.",
+   "answer": "520",
+   "grade": "number"
+  },
+  {
+   "id": "sum-01",
+   "kind": "sum",
+   "prompt": "What is 54 + 45 + 75 + 84 + 88 + 92 + 37 + 24 + 81? Answer with just the number.",
+   "answer": "580",
+   "grade": "number"
+  },
+  {
+   "id": "sum-02",
+   "kind": "sum",
+   "prompt": "What is 70 + 47 + 17 + 65 + 99 + 35 + 49 + 49? Answer with just the number.",
+   "answer": "431",
+   "grade": "number"
+  },
+  {
+   "id": "sum-03",
+   "kind": "sum",
+   "prompt": "What is 24 + 38 + 70 + 27 + 15 + 53 + 26? Answer with just the number.",
+   "answer": "253",
+   "grade": "number"
+  },
+  {
+   "id": "sum-04",
+   "kind": "sum",
+   "prompt": "What is 73 + 64 + 44 + 53 + 30 + 68 + 35 + 65 + 94? Answer with just the number.",
+   "answer": "526",
+   "grade": "number"
+  },
+  {
+   "id": "sum-05",
+   "kind": "sum",
+   "prompt": "What is 78 + 30 + 88 + 22 + 12 + 35 + 33 + 35? Answer with just the number.",
+   "answer": "333",
+   "grade": "number"
+  },
+  {
+   "id": "sum-06",
+   "kind": "sum",
+   "prompt": "What is 18 + 15 + 98 + 71 + 89 + 34 + 76? Answer with just the number.",
+   "answer": "401",
+   "grade": "number"
+  },
+  {
+   "id": "sum-07",
+   "kind": "sum",
+   "prompt": "What is 37 + 53 + 81 + 59 + 52 + 92 + 42? Answer with just the number.",
+   "answer": "416",
+   "grade": "number"
+  },
+  {
+   "id": "sum-08",
+   "kind": "sum",
+   "prompt": "What is 68 + 81 + 33 + 72 + 39 + 98 + 15 + 58 + 13? Answer with just the number.",
+   "answer": "477",
+   "grade": "number"
+  },
+  {
+   "id": "sum-09",
+   "kind": "sum",
+   "prompt": "What is 31 + 28 + 12 + 16 + 66 + 64 + 47? Answer with just the number.",
+   "answer": "264",
+   "grade": "number"
+  },
+  {
+   "id": "sum-10",
+   "kind": "sum",
+   "prompt": "What is 13 + 30 + 18 + 77 + 75 + 94 + 25 + 84 + 43 + 58? Answer with just the number.",
+   "answer": "517",
+   "grade": "number"
+  },
+  {
+   "id": "sum-11",
+   "kind": "sum",
+   "prompt": "What is 57 + 98 + 18 + 99 + 84 + 56 + 27 + 41? Answer with just the number.",
+   "answer": "480",
+   "grade": "number"
+  },
+  {
+   "id": "sum-12",
+   "kind": "sum",
+   "prompt": "What is 90 + 66 + 79 + 41 + 93 + 83 + 87 + 40 + 44? Answer with just the number.",
+   "answer": "623",
+   "grade": "number"
+  },
+  {
+   "id": "sum-13",
+   "kind": "sum",
+   "prompt": "What is 17 + 87 + 88 + 50 + 84 + 43 + 64 + 64? Answer with just the number.",
+   "answer": "497",
+   "grade": "number"
+  },
+  {
+   "id": "sum-14",
+   "kind": "sum",
+   "prompt": "What is 44 + 26 + 54 + 22 + 75 + 66 + 84 + 30? Answer with just the number.",
+   "answer": "401",
+   "grade": "number"
+  },
+  {
+   "id": "sum-15",
+   "kind": "sum",
+   "prompt": "What is 58 + 88 + 53 + 45 + 34 + 26 + 31 + 89 + 65 + 54? Answer with just the number.",
+   "answer": "543",
+   "grade": "number"
+  },
+  {
+   "id": "sum-16",
+   "kind": "sum",
+   "prompt": "What is 53 + 54 + 73 + 97 + 53 + 55 + 85 + 67 + 38 + 84 + 35? Answer with just the number.",
+   "answer": "694",
+   "grade": "number"
+  },
+  {
+   "id": "sum-17",
+   "kind": "sum",
+   "prompt": "What is 26 + 83 + 20 + 52 + 98 + 50 + 14? Answer with just the number.",
+   "answer": "343",
+   "grade": "number"
+  },
+  {
+   "id": "sum-18",
+   "kind": "sum",
+   "prompt": "What is 85 + 77 + 65 + 94 + 84 + 37 + 29 + 31 + 56 + 87? Answer with just the number.",
+   "answer": "645",
+   "grade": "number"
+  },
+  {
+   "id": "sum-19",
+   "kind": "sum",
+   "prompt": "What is 96 + 34 + 41 + 70 + 11 + 19 + 97 + 68 + 32? Answer with just the number.",
+   "answer": "468",
+   "grade": "number"
+  },
+  {
+   "id": "sum-20",
+   "kind": "sum",
+   "prompt": "What is 75 + 66 + 17 + 22 + 57 + 67 + 55 + 16? Answer with just the number.",
+   "answer": "375",
+   "grade": "number"
+  },
+  {
+   "id": "sum-21",
+   "kind": "sum",
+   "prompt": "What is 43 + 77 + 50 + 45 + 64 + 44 + 26? Answer with just the number.",
+   "answer": "349",
+   "grade": "number"
+  },
+  {
+   "id": "sum-22",
+   "kind": "sum",
+   "prompt": "What is 84 + 15 + 46 + 27 + 81 + 48 + 66 + 84 + 50 + 95? Answer with just the number.",
+   "answer": "596",
+   "grade": "number"
+  },
+  {
+   "id": "sum-23",
+   "kind": "sum",
+   "prompt": "What is 38 + 70 + 33 + 77 + 35 + 19 + 30 + 80 + 13? Answer with just the number.",
+   "answer": "395",
+   "grade": "number"
+  },
+  {
+   "id": "sum-24",
+   "kind": "sum",
+   "prompt": "What is 36 + 56 + 48 + 21 + 51 + 53 + 33 + 57? Answer with just the number.",
+   "answer": "355",
+   "grade": "number"
+  },
+  {
+   "id": "sum-25",
+   "kind": "sum",
+   "prompt": "What is 52 + 65 + 44 + 29 + 49 + 12 + 71 + 32 + 89? Answer with just the number.",
+   "answer": "443",
+   "grade": "number"
+  },
+  {
+   "id": "sum-26",
+   "kind": "sum",
+   "prompt": "What is 91 + 95 + 64 + 53 + 43 + 12 + 34 + 48? Answer with just the number.",
+   "answer": "440",
+   "grade": "number"
+  },
+  {
+   "id": "sum-27",
+   "kind": "sum",
+   "prompt": "What is 65 + 43 + 41 + 69 + 25 + 32 + 37 + 74 + 89 + 87? Answer with just the number.",
+   "answer": "562",
+   "grade": "number"
+  },
+  {
+   "id": "sum-28",
+   "kind": "sum",
+   "prompt": "What is 13 + 66 + 49 + 25 + 55 + 53 + 90 + 60? Answer with just the number.",
+   "answer": "411",
+   "grade": "number"
+  },
+  {
+   "id": "sum-29",
+   "kind": "sum",
+   "prompt": "What is 70 + 55 + 79 + 19 + 56 + 53 + 85? Answer with just the number.",
+   "answer": "417",
+   "grade": "number"
+  }
+ ]
+}

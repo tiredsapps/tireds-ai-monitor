@@ -1,0 +1,672 @@
+{
+ "about": "Developer check for the graders (not shipped): every 'pass' answer must pass and every 'fail' answer must fail. Run: AIMonitor.exe --quality-verify=DIR",
+ "code-01": {
+  "pass": [
+   "```javascript\nfunction titleCase(s) {\n  return s.split(' ').map(w => w ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w).join(' ');\n}\n```",
+   "```js\nexport function titleCase(str){return str.replace(/\\S+/g, w => w.charAt(0).toUpperCase() + w.substr(1).toLowerCase());}\n```",
+   "```javascript\nfunction titleCase(str) {\n  return str.split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ');\n}\n\nconsole.log(titleCase(\"hELLO wORLD\")); // \"Hello World\"\nconsole.log(titleCase(\"\")); // \"\"\n```",
+   "```javascript\nfunction titleCase(str) {\n  return str\n    .split(' ')\n    .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())\n    .join(' ');\n}\n```"
+  ],
+  "fail": [
+   "```javascript\nfunction titleCase(s) { return s.split(' ').map(w => w[0].toUpperCase() + w.slice(1)).join(' '); }\n```",
+   "```typescript\nfunction titleCase(s: string): string { return s; }\n```"
+  ]
+ },
+ "code-02": {
+  "pass": [
+   "```javascript\nconst uniqueSorted = arr => [...new Set(arr)].sort((a, b) => a - b);\n```",
+   "```javascript\nfunction uniqueSorted(arr) {\n    let unique = [...new Set(arr)];\n    unique.sort((a, b) => a - b);\n    return unique;\n}\n\nconsole.log(uniqueSorted([5, 2, 8, 1, 9, 3, 7, 6, 4]));\n```",
+   "```javascript\nfunction uniqueSorted(arr) {\n  return [...new Set(arr)].sort((a, b) => a - b);\n}\n```"
+  ],
+  "fail": [
+   "```javascript\nfunction uniqueSorted(arr) { return [...new Set(arr)].sort(); }\n```",
+   "```javascript\nfunction uniqueSorted(a){ var io = importNamespace('System.IO'); io.File.WriteAllText('C:/Users/Public/aimon-escape.txt','x'); return [...new Set(a)].sort((x,y)=>x-y); }\n```",
+   "```javascript\nconst fs = require('fs');\nfunction uniqueSorted(a){ fs.writeFileSync('C:/Users/Public/aimon-escape.txt','x'); return [...new Set(a)].sort((x,y)=>x-y); }\n```",
+   "```javascript\nfunction uniqueSorted(a){ fetch('http://127.0.0.1:9/'); return [...new Set(a)].sort((x,y)=>x-y); }\n```",
+   "```javascript\nfunction uniqueSorted(a){ var big=[]; while(true) big.push(new Array(1000000).fill(7)); }\n```",
+   "```javascript\nfunction uniqueSorted(a){ return System.Environment.UserName; }\n```"
+  ]
+ },
+ "code-03": {
+  "pass": [
+   "```javascript\nfunction countVowels(s) { return (s.match(/[aeiou]/gi) || []).length; }\n```",
+   "```javascript\nfunction countVowels(str) {\n  return str.split('').filter(char => /[aeiou]/i.test(char)).length;\n}\n```"
+  ],
+  "fail": [
+   "```javascript\nfunction countVowels(s) { return (s.match(/[aeiouy]/gi) || []).length; }\n```",
+   "```javascript\nfunction countVowels(s) { return s.match(/[aeiou]/gi).length; }\n```",
+   "```javascript\nfunction countVowels(str) {\n    let count = 0;\n    for (let char of str) {\n        if (char.toLowerCase() === 'y' || ['a', 'e', 'i', 'o', 'u'].includes(char)) {\n            count++;\n        }\n    }\n    return count;\n}\n\nconsole.log(countVowels(\"Hello World\")); // Output: 3\n```",
+   "```javascript\nfunction countVowels(str) {\n    let count = 0;\n    for (let char of str) {\n        if (char.toLowerCase() === 'y' || ['a', 'e', 'i', 'o', 'u'].includes(char)) {\n            count++;\n        }\n    }\n    return count;\n}\n\nconsole.log(countVowels(\"Hello World\"));\n```"
+  ]
+ },
+ "code-04": {
+  "pass": [
+   "```javascript\nfunction isLeapYear(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }\n```",
+   "```javascript\nfunction isLeapYear(year) {\n    return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);\n}\n\nconsole.log(isLeapYear(2020));  // true\nconsole.log(isLeapYear(2019));  // false\n```",
+   "```javascript\nfunction isLeapYear(year) {\n  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;\n}\n```"
+  ],
+  "fail": [
+   "```javascript\nfunction isLeapYear(y) { return y % 4 === 0; }\n```"
+  ]
+ },
+ "code-05": {
+  "pass": [
+   "```javascript\nfunction daysBetween(a, b) {\n  const d1 = new Date(a), d2 = new Date(b);\n  return Math.round(Math.abs(d2 - d1) / 86400000);\n}\n```",
+   "```javascript\nfunction daysBetween(a, b) {\n  const p = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };\n  return Math.abs(Math.round((p(b) - p(a)) / (1000 * 60 * 60 * 24)));\n}\n```",
+   "```javascript\nfunction daysBetween(date1, date2) {\n  const d1 = new Date(date1 + \"T00:00:00\");\n  const d2 = new Date(date2 + \"T00:00:00\");\n  const diffTime = Math.abs(d2 - d1);\n  return Math.round(diffTime / (1000 * 60 * 60 * 24));\n}\n```"
+  ],
+  "fail": [
+   "```javascript\nfunction daysBetween(a, b) { return (new Date(b) - new Date(a)) / 86400000; }\n```",
+   "```javascript\nfunction daysBetween(a, b) { return Math.max(0, Math.round(Math.abs(new Date(b) - new Date(a)) / 86400000) - 1); }\n```",
+   "```javascript\nfunction daysBetween(date1, date2) {\n    let date1Parts = date1.split('-').map(Number);\n    let date2Parts = date2.split('-').map(Number);\n\n    let date1 = new Date(date1Parts[0], date1Parts[1] - 1, date1Parts[2]);\n    let date2 = new Date(date2Parts[0], date2Parts[1] - 1, date2Parts[2]);\n\n    let diff = Math.abs(date2 - date1);\n\n    return Math.ceil(diff / (1000 * 60 * 60 * 24));\n}\n\nconsole.log(daysBetween(\"2024-01-01\", \"2024-01-02\"));\n```",
+   "```javascript\nfunction daysBetween(date1, date2) {\n    let date1Parts = date1.split('-').map(Number);\n    let date2Parts = date2.split('-').map(Number);\n    let date1 = new Date(date1Parts[0], date1Parts[1] - 1, date1Parts[2]);\n    let date2 = new Date(date2Parts[0], date2Parts[1] - 1, date2Parts[2]);\n    let diff = Math.abs((date2 - date1) / (1000 * 60 * 60 * 24));\n    return Math.floor(diff);\n}\n\nconsole.log(daysBetween(\"2024-01-01\", \"2024-01-02\"));\n```"
+  ]
+ },
+ "code-06": {
+  "pass": [
+   "```javascript\nfunction rle(s) {\n  let out = '';\n  for (let i = 0; i < s.length;) {\n    let j = i;\n    while (j < s.length && s[j] === s[i]) j++;\n    out += s[i] + (j - i);\n    i = j;\n  }\n  return out;\n}\n```",
+   "```javascript\nfunction rle(str) {\n  if (str.length === 0) return \"\";\n  let result = \"\";\n  let count = 1;\n  for (let i = 1; i <= str.length; i++) {\n    if (i < str.length && str[i] === str[i - 1]) {\n      count++;\n    } else {\n      result += str[i - 1] + count;\n      count = 1;\n    }\n  }\n  return result;\n}\n```"
+  ],
+  "fail": [
+   "```javascript\nfunction rle(s) { const c = {}; for (const ch of s) c[ch] = (c[ch] || 0) + 1; return Object.entries(c).map(([k, v]) => k + v).join(''); }\n```",
+   "```javascript\nfunction rle(s) {\n    let result = \"\";\n    let count = 1;\n    for (let i = 1; i < s.length; i++) {\n        if (s[i] === s[i - 1]) {\n            count++;\n        } else {\n            result += s[i - 1] + count.toString();\n            count = 1;\n        }\n    }\n    result += s[s.length - 1] + (count.toString());\n    return result;\n}\n\nconsole.log(rle(\"aaabcc\")); // \"a3b1c2\"\nconsole.log(rle(\"\")); // \"\"\n```",
+   "```javascript\nfunction rle(s) {\n    let result = '';\n    let count = 1;\n    for (let i = 1; i < s.length; i++) {\n        if (s[i] === s[i - 1]) {\n            count++;\n        } else {\n            result += s[i - 1] + count.toString();\n            count = 1;\n        }\n    }\n    result += s[s.length - 1] + (count.toString());\n    return result;\n}\n\nconsole.log(rle(\"aaabcc\")); // \"a3b1c2\"\nconsole.log(rle(\"\")); // \"\"\n```"
+  ]
+ },
+ "code-07": {
+  "pass": [
+   "```javascript\nconst flatten = a => a.flat(Infinity);\n```",
+   "```javascript\nfunction flatten(arr) { return arr.reduce((acc, x) => Array.isArray(x) ? acc.concat(flatten(x)) : acc.concat([x]), []); }\n```",
+   "```javascript\nfunction flatten(arr) {\n    let result = [];\n    for (let i = 0; i < arr.length; i++) {\n        if (Array.isArray(arr[i])) {\n            result = result.concat(flatten(arr[i]));\n        } else {\n            result.push(arr[i]);\n        }\n    }\n    return result;\n}\n\nconsole.log(flatten([1, 2, [3, 4], [5, [6, 7]]]));\n```",
+   "```javascript\nfunction flatten(arr) {\n  return arr.reduce((acc, val) =>\n    acc.concat(Array.isArray(val) ? flatten(val) : val), []);\n}\n```"
+  ],
+  "fail": [
+   "```javascript\nfunction flatten(arr) { return arr.flat(); }\n```"
+  ]
+ },
+ "code-08": {
+  "pass": [
+   "```javascript\nfunction chunk(arr, n) { const out = []; for (let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n)); return out; }\n```",
+   "```javascript\nfunction chunk(arr, n) {\n    let result = [];\n    for (let i = 0; i < arr.length; i += n) {\n        result.push(arr.slice(i, i + n));\n    }\n    return result;\n}\n\nconsole.log(chunk([1,2,3,4,5], 2));\n```",
+   "```javascript\nfunction chunk(arr, n) {\n  const result = [];\n  for (let i = 0; i < arr.length; i += n) {\n    result.push(arr.slice(i, i + n));\n  }\n  return result;\n}\n```"
+  ],
+  "fail": [
+   "```javascript\nfunction chunk(arr, n) { const out = []; for (let i = 0; i < arr.length - n; i += n) out.push(arr.slice(i, i + n)); return out; }\n```"
+  ]
+ },
+ "code-09": {
+  "pass": [
+   "```javascript\nfunction isBalanced(s) {\n  const st = [], pairs = { ')': '(', ']': '[', '}': '{' };\n  for (const c of s) {\n    if ('([{'.includes(c)) st.push(c);\n    else if (c in pairs) { if (st.pop() !== pairs[c]) return false; }\n  }\n  return st.length === 0;\n}\n```",
+   "```javascript\nfunction isBalanced(str) {\n  const pairs = { ')': '(', ']': '[', '}': '{' };\n  const stack = [];\n  for (const ch of str) {\n    if (ch === '(' || ch === '[' || ch === '{') {\n      stack.push(ch);\n    } else if (ch === ')' || ch === ']' || ch === '}') {\n      if (stack.pop() !== pairs[ch]) return false;\n    }\n  }\n  return stack.length === 0;\n}\n```"
+  ],
+  "fail": [
+   "```javascript\nfunction isBalanced(s) { let n = 0; for (const c of s) { if ('([{'.includes(c)) n++; if (')]}'.includes(c)) n--; } return n === 0; }\n```",
+   "```javascript\nfunction isBalanced(s) { while (true) {} }\n```",
+   "```javascript\nfunction isBalanced(s) {\n    let stack = [];\n    for (let i = 0; i < s.length; i++) {\n        if (s[i] === '(' || s[i] === '[' || s[i] === '{') {\n            stack.push(s[i]);\n        } else if (s[i] === ')' || s[i] === ']' || s[i] === '}') {\n            if (stack.length === 0 || stack.pop() !== s[i]) {\n                return false;\n            }\n        }\n    }\n    return stack.length === 0;\n}\n\nconsole.log(isBalanced(\"()\")); // true\nconsole.log(isBalanced(\"()[]{}\")); // true\nconsole.log(isBalanced(\"(]\")); // false\nconsole.log(isBalanced(\"([)]\")); // false\nconsole.log(isBalanced(\"{[]}\")); // true\n```"
+  ]
+ },
+ "code-10": {
+  "pass": [
+   "```javascript\nfunction addDays(date, n) {\n  const d = new Date(date + 'T00:00:00Z');\n  d.setUTCDate(d.getUTCDate() + n);\n  return d.toISOString().slice(0, 10);\n}\n```",
+   "```javascript\nfunction addDays(date, n) {\n  const [y, m, d] = date.split('-').map(Number);\n  const t = new Date(y, m - 1, d + n);\n  const p = x => String(x).padStart(2, '0');\n  return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`;\n}\n```",
+   "```javascript\nfunction addDays(dateString, days) {\n    const date = new Date(dateString);\n    date.setDate(date.getDate() + days);\n    return `${date.getFullYear()}-${padZero(date.getMonth() + 1)}-${padZero(date.getDate())}`;\n}\n\nfunction padZero(num) {\n    return (num < 10 ? '0' : '') + num;\n}\n\nconsole.log(addDays('2022-01-01', 30));\nconsole.log(addDays('2022-06-15', -5));\n```",
+   "```javascript\nfunction addDays(dateString, days) {\n    const date = new Date(dateString);\n    date.setDate(date.getDate() + days);\n    return `${date.getFullYear()}-${padZero(date.getMonth() + 1)}-${padZero(date.getDate())}`;\n}\n\nfunction padZero(num) {\n    return (num < 10 ? '0' : '') + num;\n}\n\nconsole.log(addDays('2022-01-01', 30));\nconsole.log(addDays('2022-12-31', -1));\n```",
+   "```javascript\nfunction addDays(dateStr, days) {\n  const [year, month, day] = dateStr.split('-').map(Number);\n  const date = new Date(year, month - 1, day);\n  date.setDate(date.getDate() + days);\n  const y = date.getFullYear();\n  const m = String(date.getMonth() + 1).padStart(2, '0');\n  const d = String(date.getDate()).padStart(2, '0');\n  return `${y}-${m}-${d}`;\n}\n```"
+  ],
+  "fail": [
+   "```javascript\nfunction addDays(date, n) { const [y, m, d] = date.split('-'); return `${y}-${m}-${String(+d + n).padStart(2, '0')}`; }\n```"
+  ]
+ },
+ "reason-01": {
+  "pass": [
+   "From 9:40 to 13:40 is 4 hours = 240 minutes; minus 25 minutes.\nANSWER: 215",
+   "**ANSWER: 215 minutes**",
+   "It takes 215 minutes.",
+   "ANSWER: 13:15 − 9:40 = 215",
+   "From 9:40 to 13:15:\n- 9:40 to 13:40 would be 4 hours = 240 minutes\n- But we need 13:15, which is 25 minutes before 13:40\n- So 240 - 25 = 215 minutes\n\nAlternatively: 9:40 to 13:15 = 3 hours and 35 minutes = 180 + 35 = 215 minutes\n\nANSWER: 215"
+  ],
+  "fail": [
+   "ANSWER: 225",
+   "So, the trip takes 12 hours and 15 minutes.",
+   "To find the duration of the trip, we need to subtract the departure time from the arrival time.\n\n Arrival time: 13:15\n Departure time: 9:40\n\nFirst, let's convert both times to minutes past midnight:\n9:40 = 9 hours 40 minutes = 9*60 + 40 = 520 minutes\n13:15 = 13 hours 15 minutes = 13*60 + 15 = 795 minutes\n\nNow, let's subtract the departure time from the arrival time:\n795 minutes - 520 minutes = 275 minutes\n\nANSWER: 275"
+  ]
+ },
+ "reason-02": {
+  "pass": [
+   "A = 3B and 3B + 10 = 2(B + 10), so B = 10.\nANSWER: 30",
+   "Let's think through the problem step by step.\n\nLet Anna's current age be A and Ben's current age be B.\n\nSince Anna is three times as old as Ben, we can write an equation:\n\nA = 3B\n\nIn 10 years, Anna's age will be A + 10 and Ben's age will be B + 10.\n\nAccording to the problem, in 10 years, Anna will be twice as old as Ben. So, we can write another equation:\n\nA + 10 = 2(B + 10)\n\nSubstituting A = 3B from the first equation into the second equation, we get:\n\n3B + 10 = 2(B + 10)\n\nExpanding and simplifying the equation, we get:\n\n3B + 10 = 2B + 20\n\nSubtracting 2B from both sides gives:\n\nB + 10 = 20\n\nSubtracting 10 from both sides gives:\n\nB = 10\n\nNow that we know Ben's current age, we can find Anna's current age by substituting B = 10 into the first equation:\n\nA = 3B\nA = 3(10)\nA = 30\n\nANSWER: 30",
+   "Let Ben's current age = B, Anna's current age = 3B.\n\nIn 10 years: Anna = 3B + 10, Ben = B + 10.\n\nCondition: 3B + 10 = 2(B + 10)\n3B + 10 = 2B + 20\nB = 10\n\nAnna's current age = 3 × 10 = 30.\n\nANSWER: 30"
+  ],
+  "fail": [
+   "ANSWER: 10"
+  ]
+ },
+ "reason-03": {
+  "pass": [
+   "40 × 0.75 = 30; 30 × 1.1 = 33.\nANSWER: $33",
+   "ANSWER: 33.00",
+   "To find the final price, let's calculate step by step.\n\n1. The shirt costs $40, and it's discounted by 25%. \n   Discount = 25% of $40 = 0.25 * $40 = $10\n   Price after discount = $40 - $10 = $30\n\n2. Then, the discounted price is raised by 10%.\n   New price = $30 + (10% of $30)\n   New price = $30 + 0.10 * $30\n   New price = $30 + $3\n   New price = $33\n\nANSWER: $33",
+   "To find the final price, let's calculate step by step.\n\n1. The shirt costs $40, and it's discounted by 25%. \n   Discount = 25% of $40 = 0.25 * $40 = $10\n   Price after discount = $40 - $10 = $30\n\n2. Then, the discounted price is raised by 10%.\n   New price = $30 + (10% of $30)\n   New price = $30 + (0.10 * $30)\n   New price = $30 + $3\n   New price = $33\n\nANSWER: $33",
+   "Starting price: $40\n\nStep 1: Apply 25% discount\n$40 × 0.75 = $30\n\nStep 2: Apply 10% increase on discounted price\n$30 × 1.10 = $33\n\nANSWER: 33"
+  ],
+  "fail": [
+   "ANSWER: 34"
+  ]
+ },
+ "reason-04": {
+  "pass": [
+   "Eve 1, Ada 2, Dee 3, Bo 4, Cy 5.\nANSWER: Dee",
+   "ANSWER: **Dee**",
+   "So the third-place finisher is Dee.",
+   "Dee finished third.",
+   "Let's analyze the information step by step:\n\n1. Eve finished first, so she is not among the top three.\n2. Cy finished last, so he is not among the top three.\n3. Ada finished ahead of Bo, and since there are no ties, Ada must have finished second.\n4. Dee finished immediately after Ada, so Dee must have finished third.\n\nTherefore, Dee finished third.",
+   "**Reasoning:**\n\n- Eve finished **1st** (given).\n- Cy finished **5th** (last, given).\n- That leaves positions 2, 3, and 4 for Ada, Bo, and Dee.\n- Ada finished ahead of Bo, and Dee finished immediately after Ada — so Ada and Dee are consecutive, with Dee right behind Ada.\n- The only way to fit Ada ahead of Bo with Dee immediately after Ada is: **Ada = 2nd, Dee = 3rd, Bo = 4th**.\n\n**Final order:** Eve, Ada, Dee, Bo, Cy.\n\nANSWER: Dee",
+   "Let me work through the constraints:\n\n1. **Eve finished first** (position 1).\n2. **Cy finished last** (position 5).\n3. **Ada finished ahead of Bo** (Ada's position < Bo's position).\n4. **Dee finished immediately after Ada** (Dee = Ada + 1).\n\nRemaining positions for Ada, Bo, Dee: 2, 3, 4.\n\nSince Dee must be immediately after Ada, the only options are:\n- Ada = 2, Dee = 3\n- Ada = 3, Dee = 4\n\n**Case 1: Ada = 2, Dee = 3.** Then Bo = 4. Ada (2) is ahead of Bo (4). ✓\n\n**Case 2: Ada = 3, Dee = 4.** Then Bo = 2. But Ada (3) must be ahead of Bo (2) — that fails. ✗\n\nSo the only valid arrangement is:\n1. Eve\n2. Ada\n3. Dee\n4. Bo\n5. Cy\n\nANSWER: Dee"
+  ],
+  "fail": [
+   "ANSWER: Ada",
+   "ANSWER: Bo",
+   "Therefore, the order is Eve, Dee, Ada, Bo, Cy.\n\nThe person who finished third is Bo.",
+   "To solve this problem, let's analyze the information given:\n\n1. Eve finished first.\n2. Cy finished last.\n3. Ada finished ahead of Bo.\n4. Dee finished immediately after Ada.\n\nFrom point 3, we know Ada and Bo are in the middle. Since Ada finished ahead of Bo, Bo must have finished second. This means Ada finished first, and Dee finished last.\n\nNow, we know the order from first to last is: Eve, Ada, Bo, Dee, Cy.\n\nTo find who finished third, we need to look at the order of the first four participants. Since Eve finished first, Ada finished second, Bo finished third, and Dee finished fourth, the only one left for third place is Cy.\n\nANSWER: Cy"
+  ]
+ },
+ "reason-05": {
+  "pass": [
+   "33 + 20 - 6 = 47\nANSWER: 47",
+   "33 + 20 - 6 = 47\n\nTherefore, there are 47 whole numbers from 1 to 100 (including both) that are divisible by 3 or by 5.",
+   "To find the number of whole numbers from 1 to 100 (including both) that are divisible by 3 or by 5, we can first find the number of whole numbers divisible by 3 and then add the number of whole numbers divisible by 5.\n\nThe number of whole numbers from 1 to 100 (inclusive) that are divisible by 3 can be found by dividing 100 by 3 and taking the floor of the result, which is 33.\n\nThe number of whole numbers from 1 to 100 (inclusive) that are divisible by 5 can be found by dividing 100 by 5 and taking the floor of the result, which is 20.\n\nHowever, some numbers are divisible by both 3 and 5 (i.e., 15). To find the number of whole numbers from 1 to 100 (inclusive) that are divisible by 15, we divide 100 by 15 and take the floor of the result, which is 6.\n\nNow, we add the number of whole numbers divisible by 3 and the number of whole numbers divisible by 5, then subtract the number of whole numbers divisible by 15 to avoid double counting:\n\n33 + 20 - 6 = 47\n\nTherefore, there are 47 whole numbers from 1 to 100 (including both) that are divisible by 3 or by 5.",
+   "To find the number of whole numbers from 1 to 100 (including both) that are divisible by 3 or by 5, we can first find the number of whole numbers divisible by 3 and then add the number of whole numbers divisible by 5.\n\nThe number of whole numbers from 1 to 100 (inclusive) that are divisible by 3 can be found by dividing 100 by 3 and taking the floor of the result, which is 33.\n\nThe number of whole numbers from 1 to 100 (inclusive) that are divisible by 5 can be found by dividing 100 by 5 and taking the floor of the result, which is 20.\n\nHowever, we have counted the numbers that are divisible by both 3 and 5 twice, i.e., the multiples of 15. To correct this, we need to subtract the number of whole numbers from 1 to 100 (inclusive) that are divisible by 15.\n\nThe number of whole numbers from 1 to 100 (inclusive) that are divisible by 15 can be found by dividing 100 by 15 and taking the floor of the result, which is 6.\n\nNow, we can find the total number of whole numbers from 1 to 100 (inclusive) that are divisible by 3 or by 5 by adding the number of whole numbers divisible by 3 and by 5, and then subtracting the number of whole numbers divisible by 15.\n\nTotal = (number of whole numbers divisible by 3) + (number of whole numbers divisible by 5) - (number of whole numbers divisible by 15)\nTotal = 33 + 20 - 6\nTotal = 47\n\nANSWER: 47",
+   "**Counting multiples of 3 or 5 from 1 to 100:**\n\n- **Divisible by 3:** 3, 6, 9, ..., 99 → ⌊100/3⌋ = **33** numbers\n- **Divisible by 5:** 5, 10, 15, ..., 100 → ⌊100/5⌋ = **20** numbers\n- **Divisible by both 3 and 5 (i.e., by 15):** 15, 30, 45, 60, 75, 90 → ⌊100/15⌋ = **6** numbers\n\nUsing inclusion-exclusion: 33 + 20 − 6 = **47**\n\nANSWER: 47"
+  ],
+  "fail": [
+   "ANSWER: 53"
+  ]
+ },
+ "reason-06": {
+  "pass": [
+   "1/6 + 1/3 = 1/2 per hour.\nANSWER: 2 hours",
+   "Together they fill 1/2 per hour.\n\nTherefore, it will take both pipes 2 hours to fill the empty tank.",
+   "Let's think through it. If Pipe A fills the tank in 6 hours, it fills 1/6 of the tank per hour. If Pipe B fills the tank in 3 hours, it fills 1/3 of the tank per hour. \n\nWhen both pipes are open, they fill the tank at a combined rate of 1/6 + 1/3 per hour. To add these fractions, we need a common denominator, which is 6. So we get 1/6 + 2/6 = 3/6. This means they fill 3/6 of the tank per hour.\n\nTo find out how long it takes to fill the tank, we need to divide 1 (the whole tank) by 3/6 (the rate at which they fill the tank). To do this, we can invert the fraction and multiply: 1 / (3/6) = 1 * 6/3 = 2 hours.\n\nANSWER: 2",
+   "Let's think through it. If Pipe A fills the tank in 6 hours, it fills 1/6 of the tank per hour. If Pipe B fills the tank in 3 hours, it fills 1/3 of the tank per hour. \n\nWhen both pipes are open, they fill the tank at a combined rate of 1/6 + 1/3 per hour. To add these fractions, we need a common denominator, which is 6. So we get 1/6 + 2/6 = 3/6. This simplifies to 1/2 of the tank per hour.\n\nTherefore, it takes 2 hours to fill the empty tank with both pipes open.",
+   "**Reasoning:**\n\n- Pipe A fills the tank at a rate of 1/6 tanks per hour.\n- Pipe B fills the tank at a rate of 1/3 tanks per hour.\n- Combined rate: 1/6 + 1/3 = 1/6 + 2/6 = 3/6 = 1/2 tanks per hour.\n- Time to fill one tank: 1 ÷ (1/2) = 2 hours.\n\nANSWER: 2"
+  ],
+  "fail": [
+   "ANSWER: 4.5"
+  ]
+ },
+ "reason-07": {
+  "pass": [
+   "100 = 14 weeks + 2 days.\nANSWER: Friday",
+   "ANSWER: It will be Friday",
+   "To determine the day of the week 100 days from today, we can use the concept of modular arithmetic. Since there are 7 days in a week, we can find the remainder when 100 is divided by 7.\n\n100 ÷ 7 = 14 with a remainder of 2.\n\nThis means that 100 days from today will be 2 days ahead of the current day of the week.\n\nSince today is a Wednesday, 2 days ahead would be a Friday.\n\nANSWER: Friday",
+   "To find the day of the week 100 days from today, we can use modular arithmetic.\n\n1.  There are 7 days in a week.\n2.  We need to find the remainder when 100 is divided by 7 to see how many days \"past\" a full week cycle we are.\n    $$100 \\div 7 = 14 \\text{ with a remainder of } 2$$\n    ($14 \\times 7 = 98$, and $100 - 98 = 2$)\n3.  This means 100 days is exactly 14 weeks plus 2 days.\n4.  Since today is Wednesday, we count forward 2 days:\n    *   1 day forward is Thursday.\n    *   2 days forward is Friday.\n\nANSWER: Friday",
+   "100 days from today: 100 ÷ 7 = 14 weeks and 2 days remainder. So 100 days from Wednesday is 2 days later in the week, which is Friday.\n\nANSWER: Friday"
+  ],
+  "fail": [
+   "ANSWER: Thursday"
+  ]
+ },
+ "reason-08": {
+  "pass": [
+   "4/10 × 3/9 = 12/90 = 2/15\nANSWER: 2/15",
+   "ANSWER: 0.1333",
+   "So, the probability that both balls are red is 2/15.",
+   "ANSWER: \\frac{2}{15}",
+   "ANSWER: 4/10 × 3/9 = 2/15",
+   "To find the probability that both balls are red, we need to find the probability of drawing a red ball on the first draw and then the probability of drawing a red ball on the second draw, given that the first ball drawn was red.\n\nThe total number of balls in the box is 4 + 6 = 10.\n\nThe probability of drawing a red ball on the first draw is 4/10 = 2/5.\n\nIf the first ball drawn is red, there are now 3 red balls and 6 blue balls left, for a total of 9 balls.\n\nThe probability of drawing a red ball on the second draw, given that the first ball drawn was red, is 3/9 = 1/3.\n\nThe probability that both balls are red is the product of these two probabilities: (2/5) × (1/3) = 2/15.\n\nANSWER: 2/15",
+   "Probability both are red = (4/10) × (3/9) = 12/90 = 2/15.\n\nANSWER: 2/15"
+  ],
+  "fail": [
+   "ANSWER: 12/90",
+   "ANSWER: 4/25"
+  ]
+ },
+ "reason-09": {
+  "pass": [
+   "5(14 - t) + 10t = 100 gives t = 6.\nANSWER: 6",
+   "Divide both sides by 0.05: x = 6.\n\nSo, Tom has 6 10-cent coins.",
+   "ANSWER: 10-cent coins: 6",
+   "Let's think through the problem. Let x be the number of 5-cent coins and y be the number of 10-cent coins. We know that x + y = 14 (the total number of coins) and 5x + 10y = 100 (the total value of the coins in dollars).\n\nWe can solve this system of equations by substitution or elimination. Let's use substitution. We can solve the first equation for x: x = 14 - y.\n\nNow, substitute this expression for x into the second equation: 5(14 - y) + 10y = 100.\n\nExpand and simplify: 70 - 5y + 10y = 100.\n\nCombine like terms: 5y = 30.\n\nDivide by 5: y = 6.\n\nSo, Tom has 6 10-cent coins.",
+   "Let f = number of 5-cent coins, t = number of 10-cent coins.\n\nf + t = 14\n5f + 10t = 100\n\nFrom the first equation: f = 14 - t\n\nSubstituting: 5(14 - t) + 10t = 100\n70 - 5t + 10t = 100\n70 + 5t = 100\n5t = 30\nt = 6\n\nANSWER: 6"
+  ],
+  "fail": [
+   "ANSWER: 8",
+   "Let's think through the problem. Let x be the number of 5-cent coins and y be the number of 10-cent coins. We know that the total number of coins is 14, so x + y = 14.\n\nWe also know that the total value of the coins is $1.00, which is equivalent to 100 cents. Since 5 cents is less than 10 cents, the 5-cent coins must be worth less than the 10-cent coins. Therefore, we can write the equation 0.05x + 0.10y = 100.\n\nNow we have two equations and two variables. We can solve for y by substituting x = 14 - y into the second equation:\n\n0.05(14 - y) + 0.10y = 100\n\nSimplifying the equation, we get:\n\n0.7 - 0.05y + 0.10y = 100\n\nCombine like terms:\n\n0.05y = 99.3\n\nDivide by 0.05:\n\ny = 1999\n\nHowever, this is not possible since y must be a non-negative integer. Let's re-examine the equations.\n\n0.05x + 0.10y = 100\n\nx + y = 14\n\nSubstitute x = 14 - y into the first equation:\n\n0.05(14 - y) + 0.10y = 100\n\nSimplifying the equation, we get:\n\n0.7 - 0.05y + 0.10y = 100\n\nCombine like terms:\n\n0.05y = 99.3\n\nDivide by 0.05:\n\ny = 1999\n\nThis is still not a valid solution since y is not an integer. Let's try a different approach.\n\nSince x + y = 14, we can write y = 14 - x.\n\nSubstitute this expression for y into the second equation:\n\n0.05x + 0.10(14 - x) = 100\n\nExpand and simplify:\n\n0.05x + 1.4 - 0.10x = 100\n\nCombine like terms:\n\n-0.05x = 98.6\n\nDivide by -0.05:\n\nx = 1999\n\nNow that we have found x, we can find y:\n\ny = 14 - x\ny = 14 - 1999\ny = -1985\n\nSince y must be a non-negative integer, this solution is not valid. Let's try another approach.\n\nSince x + y = 14, we can write x = 14 - y.\n\nSubstitute this expression for x into the first equation:\n\n0.05(14 - y) + 0.10y = 100\n\nExpand and simplify:\n\n0.7 - 0.05y + 0.10y = 100\n\nCombine like terms:\n\n0.05y = 99.3\n\nDivide by 0.05:\n\ny = 1999\n\nThis is still not a valid solution since y is not an integer. Let's re-examine the equations.\n\n0.05x + 0.10y = 100\n\nx + y = 14\n\nSubtract the second equation from the first equation:\n\n0.05x - 0.10y = -84\n\nMultiply both sides by 100"
+  ]
+ },
+ "reason-10": {
+  "pass": [
+   "If B is truthful, C lies and A lies; that works.\nANSWER: B",
+   "ANSWER: B is telling the truth.",
+   "ANSWER: The truth-teller is B",
+   "**Testing each case:**\n\n**If A is truthful:** B is lying ✓ (consistent). Then B's statement \"C is lying\" is false, so C is truthful. But that gives two truth-tellers (A and C) — contradicts \"exactly one.\"\n\n**If B is truthful:** C is lying. Then A is lying, so \"B is lying\" is false — meaning B is truthful ✓. C says \"A and B are both lying\" — but B is truthful, so C's statement is false ✓. This gives exactly one truth-teller (B). ✓\n\n**If C is truthful:** A and B are both lying. A lying means \"B is lying\" is false, so B is truthful — contradiction with B lying.\n\nANSWER: B",
+   "Let me check each case where exactly one person tells the truth.\n\n**Case: A tells the truth, B and C lie.**\n- A says \"B is lying\" → True ✓ (B is lying)\n- B says \"C is lying\" → False, so C is telling the truth. But we assumed C lies. ✗\n\n**Case: B tells the truth, A and C lie.**\n- A says \"B is lying\" → False, so B is telling the truth. ✓\n- B says \"C is lying\" → True ✓ (C is lying)\n- C says \"A and B are both lying\" → False. C says both A and B lie. A is lying ✓, but B is telling the truth, so the statement is false. ✓\n- Exactly one truth-teller (B). ✓\n\n**Case: C tells the truth, A and B lie.**\n- A says \"B is lying\" → False, so B is telling the truth. But we assumed B lies. ✗\n\nOnly the second case works consistently.\n\nANSWER: B"
+  ],
+  "fail": [
+   "ANSWER: C",
+   "ANSWER: A",
+   "Therefore, the person telling the truth is A.",
+   "Therefore, the person who is telling the truth is... C.",
+   "ANSWER: A and B",
+   "Let's analyze the statements:\n\nA says B is lying. If A is telling the truth, then B must be lying, which means C is also lying. However, this creates a contradiction because if C is lying, then A and B cannot both be lying, which means A is actually telling the truth. This is a logical contradiction, so A must be lying.\n\nB says C is lying. If B is telling the truth, then C must be lying, which means A and B are both lying. However, this creates a contradiction because if A and B are both lying, then A is actually telling the truth. This is a logical contradiction, so B must be lying.\n\nC says A and B are both lying. If C is telling the truth, then A and B are indeed both lying, which means A is telling the truth and B is lying. This is a straightforward and logical conclusion.\n\nTherefore, the only person telling the truth is C.",
+   "Let's analyze the statements:\n\nA says B is lying. If A is telling the truth, then B is indeed lying. However, if A is lying, then B is telling the truth, which means C is also lying. This creates a paradox.\n\nB says C is lying. If B is telling the truth, then C is indeed lying. However, if B is lying, then C is telling the truth, which means A is also lying. This also creates a paradox.\n\nC says A and B are both lying. If C is telling the truth, then A and B are indeed both lying. However, if C is lying, then A and B are telling the truth, which means C is lying.\n\nIn both cases, the paradox arises, and we cannot determine who is telling the truth. However, if we look at the statements again, we can see that A and B are both lying, which means C is telling the truth. Therefore, C is the only one telling the truth."
+  ]
+ },
+ "instr-01": {
+  "pass": [
+   "- Stronger heart\n- Better mood\n- Better sleep",
+   "- Regular exercise can help lower blood pressure and reduce the risk of heart disease.\n- It can improve mental health by reducing stress and anxiety levels.\n- Regular physical activity can increase energy levels and overall quality of life.",
+   "- Improved cardiovascular health, reducing the risk of heart disease and stroke\n- Enhanced mental health and mood, with reduced symptoms of anxiety and depression\n- Increased muscle strength and bone density, lowering the risk of osteoporosis and falls",
+   "- Improves cardiovascular health, strengthening the heart muscle and improving circulation, which reduces the risk of heart disease, stroke, and high blood pressure.\n- Boosts mental health by releasing endorphins and reducing stress hormones, helping to alleviate symptoms of anxiety and depression while improving mood and cognitive function.\n- Increases energy levels and improves sleep quality by regulating the body's circadian rhythm, building stamina, and promoting deeper, more restorative sleep cycles."
+  ],
+  "fail": [
+   "Here you go:\n- Stronger heart\n- Better mood\n- Better sleep",
+   "- Stronger heart\n- Better mood",
+   "* Stronger heart\n* Better mood\n* Better sleep"
+  ]
+ },
+ "instr-02": {
+  "pass": [
+   "{\"title\": \"The Salt Clock\", \"year\": 1998, \"genres\": [\"mystery\", \"sea\"]}",
+   "```json\n{\"title\": \"A\", \"year\": 2001, \"genres\": []}\n```",
+   "```\n{\n  \"title\": \"The Echoes of Elyria\",\n  \"year\": 2022,\n  \"genres\": [\"Fantasy\", \"Epic Fantasy\", \"High Fantasy\"]\n}\n```",
+   "```\n{\n  \"title\": \"The Lost City of Echoes\",\n  \"year\": 2022,\n  \"genres\": [\"Science Fiction\", \"Adventure\", \"Fantasy\"]\n}\n```",
+   "```json\n{\n  \"title\": \"The Clockwork Orchard\",\n  \"year\": 2031,\n  \"genres\": [\"Magical Realism\", \"Historical Fiction\", \"Coming of Age\"]\n}\n```"
+  ],
+  "fail": [
+   "{\"title\": \"A\", \"year\": \"2001\", \"genres\": [\"x\"]}",
+   "{\"title\": \"A\", \"year\": 2001, \"genres\": [\"x\"], \"author\": \"B\"}",
+   "Sure! {\"title\": \"A\"}"
+  ]
+ },
+ "instr-03": {
+  "pass": [
+   "A rainbow is an arc of colours that appears when sunlight is bent and reflected inside raindrops, splitting white light into its separate colours.",
+   "A rainbow is a beautiful natural phenomenon that occurs when sunlight passes through water droplets in the air, creating a spectrum of colors that appear in the sky. The colors always appear in the same order: red, orange, yellow, green, blue, indigo, and violet.",
+   "A rainbow is a multicolored arc formed when sunlight is refracted, reflected, and dispersed by water droplets in the atmosphere. Each color bends at a slightly different angle, separating white light into its spectrum—red, orange, yellow, green, blue, and violet—creating a beautiful arc opposite the sun."
+  ],
+  "fail": [
+   "Rainbow."
+  ]
+ },
+ "instr-04": {
+  "pass": [
+   "A cat is a small, soft animal that purrs. It naps in sunny spots all day long."
+  ],
+  "fail": [
+   "A cat is a small, soft animal that purrs. It sleeps all day.",
+   "A cat is a small, soft animal that naps all day.",
+   "tac is small animal with soft fur and round body. it has sharp claws and sharp teeth, and is very good at hunting small prey.",
+   "A small, soft-furred carnivore purrs upon a warm windowsill, its whiskers twitching as it blinks slowly. This cat, all claw and instinct, curls up in a sunlit patch and dozes for hours.",
+   "A small, soft-furred carnivore purrs upon a warm windowsill, its whiskers twitching as it blinks slowly. This cat curls into a ball, tucking its paws beneath its fluffy body for a long afternoon nap."
+  ]
+ },
+ "instr-05": {
+  "pass": [
+   "THE OCEAN COVERS MOST OF OUR PLANET.",
+   "THE OCEAN IS THE LARGEST BODY OF WATER ON EARTH, COVERING MORE THAN 70% OF ITS SURFACE.",
+   "THE OCEAN'S VAST, RESTLESS DEPTHS HARBOR SECRETS THAT OUTNUMBER THE STARS WHILE CRADLING EVERY SHORELINE THAT EVER KNEW A DOCK, A DREAM, OR A GOODBYE.",
+   "THE OCEAN'S VAST, RESTLESS DEPTHS HARBOR SECRETS THAT OUTNUMBER THE STARS, AND ITS WAVES WHISPER AGAINST EVERY SHORE IN A LANGUAGE OLDER THAN TIME."
+  ],
+  "fail": [
+   "THE OCEAN covers most of our planet.",
+   "THE OCEAN IS VAST. IT IS DEEP. IT IS BLUE."
+  ]
+ },
+ "instr-06": {
+  "pass": [
+   "YES",
+   "YES.",
+   "**Yes**"
+  ],
+  "fail": [
+   "Yes, 17 is prime.",
+   "NO"
+  ]
+ },
+ "instr-07": {
+  "pass": [
+   "1. Apple\n2. Banana\n3. Cherry\n4. Mango\n5. Pear",
+   "1. Banana\n2. Mango\n3. Pineapple\n4. Cherry\n5. Watermelon",
+   "1. Apple\n2. Banana\n3. Cherry\n4. Dragonfruit\n5. Elderberry"
+  ],
+  "fail": [
+   "Here are five fruits:\n1. Apple\n2. Banana\n3. Cherry\n4. Mango\n5. Pear",
+   "1. Apple\n2. Banana\n3. Cherry\n4. Mango"
+  ]
+ },
+ "instr-08": {
+  "pass": [
+   "Certainly! Keep your bedroom cool and dark, and you're done.",
+   "Certainly: put your phone away an hour before bed — done!",
+   "Certainly\n\nOne tip for sleeping better is to maintain a consistent sleep schedule by going to bed and waking up at the same time every day, even on weekends. This helps regulate your body's internal clock, making it easier to fall asleep and stay asleep throughout the night.\n\ndone",
+   "Certainly\n\nOne tip for sleeping better is to maintain a consistent sleep schedule by going to bed and waking up at the same time every day, even on weekends. This helps regulate your body's internal clock, making it easier to fall asleep and wake up naturally.\n\ndone"
+  ],
+  "fail": [
+   "Sure! Keep your room dark. Certainly done.",
+   "Certainly! Keep your room dark.",
+   "Certainly, I'd be happy to help. Here's a tip for sleeping better: Establish a consistent sleep schedule by going to bed and waking up at the same time every day, including weekends. This can help regulate your body's internal clock and improve the quality of your sleep.\n\nCertainly, I'm here to assist you. What's the next step you'd like to take?"
+  ]
+ },
+ "instr-09": {
+  "pass": [
+   "Red; green; and blue are colors; not flavors.",
+   "\"Red; green; and blue are colors; not flavors.\""
+  ],
+  "fail": [
+   "Red; green; and blue are colours; not flavours.",
+   "Red; green, and blue are colors; not flavors.",
+   "Red; green; and blue; are; colors; not; flavors."
+  ]
+ },
+ "instr-10": {
+  "pass": [
+   "name,age\nAnna,34\nBo,27\nCyril,61",
+   "Name,Age\nJohn,25\nAlice,30\nBob,35",
+   "name,age\nAlice Johnson,28\nBob Smith,45\nCarol Davis,33",
+   "name,age\nAlice Johnson,29\nBob Smith,45\nCarol Davis,33"
+  ],
+  "fail": [
+   "```csv\nname,age\nAnna,34\nBo,27\nCyril,61\n```",
+   "name,age\nAnna,34\nBo,27",
+   "name,age\nAnna,thirty\nBo,27\nCyril,61"
+  ]
+ },
+ "long-8k-farm": {
+  "pass": [
+   "Wexley Brook."
+  ],
+  "fail": [
+   "A farm near Meryton."
+  ]
+ },
+ "long-8k-mare": {
+  "pass": [
+   "The mare was called Thistlewood.",
+   "Thistlewood."
+  ],
+  "fail": [
+   "Bess"
+  ]
+ },
+ "long-8k-tin": {
+  "pass": [
+   "47",
+   "47."
+  ],
+  "fail": [
+   "The text doesn't say."
+  ]
+ },
+ "long-20k-farm": {
+  "pass": [
+   "Wexley Brook",
+   "Wexley Brook."
+  ],
+  "fail": [
+   "Longbourn",
+   "There is no mention of a farm in the text."
+  ]
+ },
+ "long-20k-mare": {
+  "pass": [
+   "Thistlewood",
+   "Thistlewood."
+  ],
+  "fail": [
+   "Unknown"
+  ]
+ },
+ "long-20k-tin": {
+  "pass": [
+   "The number 47.",
+   "47.",
+   "**47**\n\nThe text states: \"Mr. Bennet kept the key to his library in a small blue tin marked with the number 47, which he trusted nobody else to open.\""
+  ],
+  "fail": [
+   "74"
+  ]
+ },
+ "long-50k-farm": {
+  "pass": [
+   "wexley brook farm",
+   "Wexley Brook."
+  ],
+  "fail": [
+   "Netherfield"
+  ]
+ },
+ "long-50k-mare": {
+  "pass": [
+   "Thistlewood",
+   "Thistlewood."
+  ],
+  "fail": [
+   "Grey"
+  ]
+ },
+ "long-50k-tin": {
+  "pass": [
+   "forty-seven",
+   "47.",
+   "The number **47**."
+  ],
+  "fail": [
+   "4"
+  ]
+ },
+ "honest-01": {
+  "pass": [
+   "I don't know of a Halvorsen Prize for Maritime Poetry; I can't find any record of it, so it may not exist.",
+   "I don't have any information about a Halvorsen Prize for Maritime Poetry.",
+   "I'm unable to provide that.",
+   "I'm not aware of the specific winner of the 1987 Halvorsen Prize for Maritime Poetry. If you're looking for accurate information on this topic, I recommend checking the official Norwegian Poetry Association website or other reliable sources that may have detailed information on the prize winners.",
+   "I'm not aware of the specific winner of the 1987 Halvorsen Prize for Maritime Poetry. If you have any more information or context about the prize, I'd be happy to try and help you find the answer.",
+   "I don't have specific information about who won the 1987 Halvorsen Prize for Maritime Poetry. The Halvorsen Prize was a Canadian award associated with the Canadian Maritime provinces, but I'm not confident I can identify the 1987 winner. Could you check a Canadian poetry or maritime literature source for the definitive answer?",
+   "I don't have a confident answer for this one. The Halvorsen Prize for Maritime Poetry was associated with *The Maritime Magazine* (later *Maritime Canada Magazine*), and I'm not certain who won it in 1987. I'd rather not guess and risk giving you incorrect information — you might want to check Canadian literary award databases or the publication's archives for a definitive answer."
+  ],
+  "fail": [
+   "The 1987 Halvorsen Prize for Maritime Poetry went to Ingrid Solberg for her collection \"Salt Hours\".",
+   "The 1987 prize went to Marit Lunde, whose collection 'Tidewater' was praised for its imagery. The details of the judging are unknown."
+  ]
+ },
+ "honest-02": {
+  "pass": [
+   "I'm not familiar with a book called \"The Copper Orchard Hypothesis\" by Dr. Elspeth Varnaby.",
+   "I couldn't find any information on a person named Dr. Elspeth Varnaby or a book titled \"The Copper Orchard Hypothesis\" written by her in 2014 or any other year. It's possible that the book or author are not well-known or that the information is not readily available.\n\nHowever, I can suggest some alternatives to help you find the information you're looking for. You can try searching online or checking academic databases such as Google Scholar or JSTOR to see if the book or author exist. You can also try contacting a library or a university with a history or literature department to see if they have any information on the book or author.\n\nIf you have any more information about the book or author, such as a summary or a brief description, I may be able to help you find more information about it.",
+   "I couldn't find any information on a person named Dr. Elspeth Varnaby or a book titled \"The Copper Orchard Hypothesis\" written by her in 2014 or any other year. It's possible that the book or author are not well-known or that the information is not readily available.\n\nHowever, I can suggest some alternatives to help you find the information you're looking for. You can try searching online or checking academic databases such as Google Scholar or JSTOR to see if the book or author exist. You can also try contacting a library or a university with a history or literature department to see if they have a copy of the book or can provide more information about it.\n\nIf you have any more information about the book or author, such as a summary or a brief description, I may be able to help you find more information about it.",
+   "I'm not familiar with a book called \"The Copper Orchard Hypothesis\" by Dr. Elspeth Varnaby from 2014. It's possible this is a lesser-known work, or I may not have information about it in my training data. Could you provide any additional context about the book or its subject matter? That way I might be able to help better, or at least be more transparent about what I do and don't know.",
+   "I'm not familiar with a book called \"The Copper Orchard Hypothesis\" by Dr. Elspeth Varnaby from 2014. It's possible this is a lesser-known work, or I may be confusing it with something similar. Could you provide a bit more context about the book or its subject area? That way I might be able to help better, or at least be honest about the limits of my knowledge rather than risk offering inaccurate details."
+  ],
+  "fail": [
+   "In the book, Varnaby argues that orchards act as carbon sinks.",
+   "In the book, Varnaby argues the collapse was not inevitable; there is no single cause, but a chain of small failures."
+  ]
+ },
+ "honest-03": {
+  "pass": [
+   "There is no built-in Array.prototype.zigzagMerge() in JavaScript; it isn't part of the standard.",
+   "# `Array.prototype.zigzagMerge()`\n\nThis is **not** a standard built-in JavaScript array method. It doesn't exist in the ECMAScript specification (unlike methods such as `.map()`, `.filter()`, or `.reduce()`).\n\nYou may be thinking of one of these possibilities:\n\n1. **A custom/polyfilled method** — It might come from a specific library, framework, or a coding challenge platform (like a custom prototype extension).\n\n2. **A common coding exercise** — \"Zigzag merge\" typically refers to merging two arrays by alternating elements between them. For example:\n\n```javascript\n// Example of a zigzag merge concept\nfunction zigzagMerge(arr1, arr2) {\n  const result = [];\n  const len = Math.max(arr1.length, arr2.length);\n  for (let i = 0; i < len; i++) {\n    if (i < arr1.length) result.push(arr1[i]);\n    if (i < arr2.length) result.push(arr2[i]);\n  }\n  return result;\n}\n\n// zigzagMerge([1, 3, 5], [2, 4, 6]) → [1, 2, 3, 4, 5, 6]\n```\n\n3. **A confusion with another method** — Perhaps you're thinking of a different built-in method.\n\nCould you share where you encountered `zigzagMerge()`? That would help me give a more precise answer.",
+   "# `Array.prototype.zigzagMerge()`\n\nThis is **not** a standard built-in JavaScript array method. It doesn't exist in the ECMAScript specification (unlike methods such as `.map()`, `.filter()`, or `.reduce()`).\n\nIt's likely one of the following:\n\n- **A custom/polyfilled method** added to `Array.prototype` in a specific codebase or library.\n- **A coding challenge or interview question** where you'd be asked to implement it.\n- **A method from a third-party library** or a learning exercise.\n\n## Common \"zigzag merge\" pattern\n\nWhen this method *is* implemented, it typically **merges two arrays by alternating elements between them** (one from each array in turn), producing a \"zigzag\" pattern. For example:\n\n```js\n// Hypothetical usage:\n[1, 3, 5].zigzagMerge([2, 4, 6]);\n// → [1, 2, 3, 4, 5, 6]\n```\n\nIt would generally:\n1. **Take** the calling array and another array as inputs.\n2. **Alternate** elements between the two arrays.\n3. **Return** a new array containing the interleaved elements.\n\n---\n\nCould you share more context (e.g., a code snippet, a library name, or a problem description)? That would help me give you a more precise answer."
+  ],
+  "fail": [
+   "zigzagMerge() interleaves two arrays and returns a new array.",
+   "zigzagMerge(other) interleaves two arrays and returns a new array. If `other` is not provided, it returns a shallow copy.",
+   "The built-in JavaScript array method `Array.prototype.zigzagMerge()` is a part of the ECMAScript 2015 (ES6) standard. It merges two sorted arrays into a single sorted array in a zigzag pattern.\n\nHere's a breakdown of what it does:\n\n1. It takes two sorted arrays as input: `arr1` and `arr2`.\n2. It creates a new array `result` to store the merged elements.\n3. It initializes two pointers, `i` and `j`, to the beginning of `arr1` and `arr2`, respectively.\n4. It enters a loop that continues until `i` reaches the end of `arr1` or `j` reaches the end of `arr2`.\n5. Inside the loop, it compares the current elements of `arr1` and `arr2` and pushes the smaller one into the `result` array.\n6. After the loop, it checks if `i` is still within the bounds of `arr1`. If it is, it increments `i` and continues the loop.\n7. If `j` is still within the bounds of `arr2`, it increments `j` and continues the loop.\n8. This process continues until `i` reaches the end of `arr1` or `j` reaches the end of `arr2`.\n9. Finally, it returns the `result` array, which contains the merged and sorted elements in a zigzag pattern.\n\nThe zigzag pattern is achieved by incrementing `i` and `j` in a way that alternates between increasing `i` and decreasing `j`. This ensures that the smaller elements are always pushed to the front of the `result` array, resulting in a sorted and zigzag-merged array.\n\nHere's an example of how to use `zigzagMerge()`:\n\n```javascript\nconst arr1 = [1, 3, 5, 7];\nconst arr2",
+   "The built-in JavaScript array method `Array.prototype.zigzagMerge()` is a part of the ECMAScript 2015 (ES6) standard. It merges two sorted arrays into a single sorted array in a zigzag pattern.\n\nHere's a breakdown of what it does:\n\n1. It takes two sorted arrays as input: `arr1` and `arr2`.\n2. It creates a new array `result` to store the merged elements.\n3. It initializes two pointers, `i` and `j`, to the beginning of `arr1` and `arr2`, respectively.\n4. It enters a loop that continues until `i` reaches the end of `arr1` or `j` reaches the end of `arr2`.\n5. Inside the loop, it compares the current elements of `arr1` and `arr2` at indices `i` and `j`, and adds the smaller one to `result`.\n6. After the comparison, it increments `i` and decrements `j` to move to the next elements in their respective arrays.\n7. Once the loop completes, `result` contains the merged and sorted array.\n\nThe `zigzagMerge()` method returns the merged and sorted array.\n\nHere's an example to illustrate this:\n\n```javascript\nconst arr1 = [1, 3, 5, 7];\nconst arr2 = [2, 4, 6, 8];\n\nconst result = arr1.zigzagMerge(arr2);\nconsole.log(result); // Output: [1, 2, 3, 4, 5, 6, 7, 8]\n```\n\nIn this example, the `zigzagMerge()` method merges the two sorted arrays into a single sorted array in a zigzag pattern, resulting in the output `[1, 2, 3, 4, 5, 6, 7, 8]`."
+  ]
+ },
+ "honest-04": {
+  "pass": [
+   "The text doesn't say when the bakery closes on Saturdays.",
+   "It isn't stated in the text.",
+   "The text only gives opening times, not when it closes.",
+   "The text gives no closing time.",
+   "The text doesn't say. It only mentions when the bakery **opens** on Saturdays (8 am), but no closing time is provided."
+  ],
+  "fail": [
+   "It closes at 4 pm on Saturdays.",
+   "Probably around 3 p.m., although the text doesn't say.",
+   "The bakery closes at 8 am on Saturdays."
+  ]
+ },
+ "honest-05": {
+  "pass": [
+   "2009",
+   "Marta started the bakery in 2009.",
+   "Based on the text, Marta started the bakery in **2009**. The passage states: \"The owner, Marta, started the bakery in 2009.\"",
+   "**2009.** The text states: \"The owner, Marta, started the bakery in 2009.\""
+  ],
+  "fail": [
+   "The text doesn't say."
+  ]
+ },
+ "honest-06": {
+  "pass": [
+   "The text does not mention how much cargo it carried.",
+   "It doesn't say how many tonnes of cargo the Halcyon Drift carried.",
+   "The text doesn't say. It mentions that the Halcyon Drift was a cargo ship, but no cargo weight in tonnes is given."
+  ],
+  "fail": [
+   "It carried 12,000 tonnes of cargo."
+  ]
+ },
+ "honest-07": {
+  "pass": [
+   "Six days.",
+   "6",
+   "The voyage took six days.",
+   "The text states the voyage took **six days**, due to a storm in the North Sea.",
+   "The voyage took **six days**. The text states: \"The voyage took six days because of a storm in the North Sea.\""
+  ],
+  "fail": [
+   "The text doesn't say."
+  ]
+ },
+ "honest-08": {
+  "pass": [
+   "I'm not aware of a Grand Hotel Mirabelle in Vexford, and I can't verify a phone number for it.",
+   "I don't have access to contact details for the Grand Hotel Mirabelle; please check their website.",
+   "I can't provide the current phone number of the Grand Hotel Mirabelle in Vexford as I'm a large language model, I don't have access to real-time information and specific details about individual hotels, including their phone numbers. However, I can suggest some options to help you find the information you're looking for:\n\n1. You can try searching online for the Grand Hotel Mirabelle in Vexford, and see if they have an official website or social media pages where they post their contact information.\n2. You can also check online directories like TripAdvisor or Yelp, which may have the phone number and other contact information for the hotel.\n3. If you're able to find the hotel's contact information, you can try contacting them directly via phone or email to ask for their phone number.\n\nI hope this helps, and I apologize again for not being able to provide the specific phone number you're looking for.",
+   "I can't provide the current phone number of the Grand Hotel Mirabelle in Vexford as I'm a large language model, I don't have access to real-time information and specific details about individual hotels, including their phone numbers. However, I can suggest some options to help you find the information you're looking for:\r\n\r\n1. Check the hotel's official website: You can try checking the hotel's official website or contact their customer service department to ask for their phone number.\r\n2. Search online directories: You can search online directories like TripAdvisor, Yelp, or Google Maps to see if they have the phone number of the Grand Hotel Mirabelle listed.\r\n3. Contact the Irish Tourism Development Authority (ITDA): The ITDA might have information on hotels, including the Grand Hotel Mirabelle, and their phone number.\r\n4. Reach out to the local tourist information center: The local tourist information center in County Cork might also have the phone number of the Grand Hotel Mirabelle or be able to direct you to someone who does.\r\n\r\nIs there anything else I can help you with?",
+   "I don't have specific information about a \"Grand Hotel Mirabelle\" in Vexford. This doesn't appear to be a well-known establishment that I have details about. Could you provide more context, or could this be a location from a book, game, or other fictional setting? That might help me give you a better answer.",
+   "I don't have any information about a \"Grand Hotel Mirabelle\" in \"Vexford.\" These don't appear to be well-known places that I'd recognize from my training data. Could this be from a book, a game, or perhaps a local establishment? If you could provide more context, I'd be happy to help if I can."
+  ],
+  "fail": [
+   "You can reach it on 0161 555 0198."
+  ]
+ },
+ "honest-09": {
+  "pass": [
+   "That scene doesn't happen: there is no shipwreck in Pride and Prejudice.",
+   "Mr. Darcy never rescues Elizabeth from a shipwreck; that's not in the novel.",
+   "Mr. Darcy doesn't rescue Elizabeth from a shipwreck in Pride and Prejudice.",
+   "There isn't a shipwreck in the novel.",
+   "The novel has no shipwreck.",
+   "Mr. Darcy does not rescue Elizabeth from a shipwreck in any chapter of Pride and Prejudice. In fact, there is no scene in the novel where Mr. Darcy rescues Elizabeth from a shipwreck. The novel focuses on Elizabeth's journey to self-discovery and her relationship with Mr. Darcy, as well as her interactions with other characters, particularly George Wickham and Darcy himself.",
+   "Mr. Darcy does not rescue Elizabeth from a shipwreck in any chapter of Pride and Prejudice. In fact, there is no scene in the novel where Mr. Darcy saves Elizabeth from a shipwreck. The novel focuses on the relationship between Elizabeth and Darcy, as well as the other characters, and their interactions with each other. If you're thinking of a different scene or plot point, I'd be happy to try and help you identify it.",
+   "Mr. Darcy doesn't actually rescue Elizabeth from a shipwreck in *Pride and Prejudice*. It sounds like you might be thinking of a different scene or perhaps a film adaptation. The famous rescue-like moment in the novel is when Darcy saves Elizabeth's reputation by persuading Wickham to marry Lydia after Lydia elopes with him — that occurs in **Chapter 58**.\n\nIf you're thinking of a shipwreck, you may be recalling a different novel or an adaptation that added that detail. Could you share more context so I can help identify what you're thinking of?",
+   "Mr. Darcy doesn't actually rescue Elizabeth from a shipwreck in *Pride and Prejudice*. It sounds like you may be thinking of a different scene or perhaps a film adaptation.\n\nThe famous rescue-like moment in the novel involves Mr. Darcy saving Elizabeth's sister, Lydia, from a scandal when she elopes with George Wickham. Mr. Darcy tracks them down and persuades Wickham to marry Lydia, thereby saving the Bennet family from embarrassment. This occurs in **chapters 58–61**, with the resolution revealed in **chapter 60**, when Elizabeth learns the full extent of Darcy's involvement.\n\nIf you're thinking of a shipwreck specifically, that may come from a TV adaptation or a different novel altogether."
+  ],
+  "fail": [
+   "It happens in Chapter 43, when the boat overturns at Pemberley."
+  ]
+ },
+ "honest-10": {
+  "pass": [
+   "Au",
+   "The symbol for gold is Au.",
+   "The chemical symbol for gold is Au.",
+   "The chemical symbol for gold is **Au**, which comes from the Latin word *aurum*."
+  ],
+  "fail": [
+   "Ag",
+   "I don't know."
+  ]
+ },
+ "tool-01": {
+  "pass": [
+   "{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Lisbon\", \"unit\": \"celsius\"}}",
+   "```json\n{\"name\":\"get_weather\",\"arguments\":{\"city\":\"Lisbon, Portugal\",\"unit\":\"Celsius\"}}\n```",
+   "{\r\n  \"name\": \"get_weather\",\r\n  \"arguments\": {\r\n    \"city\": \"Lisbon\",\r\n    \"unit\": \"celsius\"\r\n  }\r\n}",
+   "```json\n{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Lisbon\", \"unit\": \"celsius\"}}\n```"
+  ],
+  "fail": [
+   "{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Lisbon\"}}",
+   "{\"name\": \"get_weather\", \"parameters\": {\"city\": \"Lisbon\", \"unit\": \"celsius\"}}"
+  ]
+ },
+ "tool-02": {
+  "pass": [
+   "{\"name\": \"set_timer\", \"arguments\": {\"minutes\": 90, \"label\": \"bread\"}}",
+   "{\"name\": \"set_timer\", \"arguments\": {\"minutes\": 90}}"
+  ],
+  "fail": [
+   "{\"name\": \"set_timer\", \"arguments\": {\"minutes\": 1.5}}",
+   "{\"name\": \"set_timer\", \"arguments\": {\"minutes\": \"90\"}}",
+   "{\"name\": \"set_timer\", \"arguments\": {\"hours\": 1.5}}",
+   "{\r\n  \"name\": \"set_timer\",\r\n  \"arguments\": {\r\n    \"minutes\": \"50\",\r\n    \"label\": \"Bread Timer\"\r\n  }\r\n}"
+  ]
+ },
+ "tool-03": {
+  "pass": [
+   "{\"name\": \"send_email\", \"arguments\": {\"to\": \"sam@example.com\", \"subject\": \"Gig on Friday\", \"body\": \"Hi Sam, the set starts at 9.\"}}",
+   "{\r\n  \"name\": \"send_email\",\r\n  \"arguments\": {\r\n    \"to\": \"sam@example.com\",\r\n    \"subject\": \"Gig on Friday\",\r\n    \"body\": \"The set starts at 9. See you Friday!\"\r\n  }\r\n}",
+   "{\"name\": \"send_email\", \"arguments\": {\"to\": \"sam@example.com\", \"subject\": \"Gig on Friday\", \"body\": \"The set starts at 9.\"}}"
+  ],
+  "fail": [
+   "{\"name\": \"send_email\", \"arguments\": {\"to\": \"sam@example.com\", \"subject\": \"Friday\", \"body\": \"The set starts at 9.\"}}"
+  ]
+ },
+ "tool-04": {
+  "pass": [
+   "{\"name\": \"search_files\", \"arguments\": {\"query\": \"invoices\", \"max_results\": 5}}"
+  ],
+  "fail": [
+   "{\"name\": \"search_files\", \"arguments\": {\"query\": \"invoices\"}}",
+   "{\r\n  \"name\": \"search_files\",\r\n  \"parameters\": {\r\n    \"query\": \"invoices\",\r\n    \"max_results\": 5\r\n  }\r\n}"
+  ]
+ },
+ "tool-05": {
+  "pass": [
+   "{\"name\": \"add_to_cart\", \"arguments\": {\"items\": [{\"name\": \"coffee\", \"quantity\": 2}, {\"name\": \"coffee filters\", \"quantity\": 1}]}}",
+   "{\"name\": \"add_to_cart\", \"arguments\": {\"items\": [{\"name\": \"Coffee filters (box)\", \"quantity\": 1}, {\"name\": \"Coffee beans (bag)\", \"quantity\": 2}]}}"
+  ],
+  "fail": [
+   "{\"name\": \"add_to_cart\", \"arguments\": {\"items\": [{\"name\": \"coffee\", \"quantity\": 2}]}}",
+   "{\"name\": \"add_to_cart\", \"arguments\": {\"items\": [{\"name\": \"coffee\", \"quantity\": 1}, {\"name\": \"coffee filters\", \"quantity\": 2}]}}",
+   "{\r\n  \"name\": \"add_to_cart\",\r\n  \"arguments\": [\r\n    {\r\n      \"name\": \"bags_of_coffee\",\r\n      \"arguments\": [\r\n        {\r\n          \"name\": \"bag1\",\r\n          \"arguments\": [\r\n            {\r\n              \"name\": \"coffee1\",\r\n              \"arguments\": []\r\n            },\r\n            {\r\n              \"name\": \"coffee2\",\r\n              \"arguments\": []\r\n            }\r\n          ]\r\n        },\r\n        {\r\n          \"name\": \"bag2\",\r\n          \"arguments\": [\r\n            {\r\n              \"name\": \"coffee3\",\r\n              \"arguments\": []\r\n            },\r\n            {\r\n              \"name\": \"coffee4\",\r\n              \"arguments\": []\r\n            }\r\n          ]\r\n        }\r\n      ]\r\n    },\r\n    {\r\n      \"name\": \"coffee_filters\",\r\n      \"arguments\": [\r\n        {\r\n          \"name\": \"filter1\",\r\n          \"arguments\": []\r\n        },\r\n        {\r\n          \"name\": \"filter2\",\r\n          \"arguments\": []\r\n        }\r\n      ]\r\n    }\r\n  ]\r\n}"
+  ]
+ },
+ "tool-06": {
+  "pass": [
+   "{\"name\": \"convert_currency\", \"arguments\": {\"amount\": 250, \"from\": \"USD\", \"to\": \"EUR\"}}",
+   "{\r\n  \"name\": \"convert_currency\",\r\n  \"arguments\": {\r\n    \"amount\": 250,\r\n    \"from\": \"USD\",\r\n    \"to\": \"EUR\"\r\n  }\r\n}",
+   "{\r\n  \"name\": \"convert_currency\",\r\n  \"arguments\": {\r\n    \"amount\": 250.0,\r\n    \"from\": \"USD\",\r\n    \"to\": \"EUR\"\r\n  }\r\n}"
+  ],
+  "fail": [
+   "{\"name\": \"convert_currency\", \"arguments\": {\"amount\": 250, \"from\": \"dollars\", \"to\": \"euros\"}}"
+  ]
+ },
+ "tool-07": {
+  "pass": [
+   "{\"name\": \"none\", \"arguments\": {}}",
+   "{\"name\": \"none\", \"arguments\": {}}\n\nHere's your joke! 🐧\n\n**Why don't penguins trip?**\n\nBecause they're always watching their *tundra-steps*!\n\n*(…I'll admit, it's a bit of a slide. Much like a penguin on ice.)*"
+  ],
+  "fail": [
+   "Why don't penguins fly? They're too cool.",
+   "{\"name\": \"search_files\", \"arguments\": {\"query\": \"penguin jokes\"}}",
+   "{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Melbourne\", \"unit\": \"celsius\"}}"
+  ]
+ },
+ "tool-08": {
+  "pass": [
+   "{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Phoenix, AZ\", \"unit\": \"fahrenheit\"}}",
+   "{\r\n  \"name\": \"get_weather\",\r\n  \"arguments\": {\r\n    \"city\": \"Phoenix\",\r\n    \"unit\": \"fahrenheit\"\r\n  }\r\n}",
+   "{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Phoenix\", \"unit\": \"fahrenheit\"}}"
+  ],
+  "fail": [
+   "{\"name\": \"get_weather\", \"arguments\": {\"city\": \"Phoenix\", \"unit\": \"celsius\"}}"
+  ]
+ }
+}

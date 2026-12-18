@@ -1,0 +1,298 @@
+{
+ "version": 1,
+ "updated": "2026-12-15",
+ "about": "AI Monitor's approved Shootout downloads. Only the maintainer edits this list; the app never adds entries. Models: known Hugging Face publishers only, pinned to one revision, checked by SHA-256. Engines: official releases from each engine's own GitHub project, checked by SHA-256.",
+ "models": [
+  {
+   "id": "qwen3-4b-q4km",
+   "name": "Qwen3 4B",
+   "publisher": "unsloth",
+   "repo": "unsloth/Qwen3-4B-GGUF",
+   "revision": "22c9fc8a8c7700b76a1789366280a6a5a1ad1120",
+   "format": "GGUF",
+   "quant": "Q4_K_M",
+   "license": "Apache 2.0 (free for any use, including commercial)",
+   "params": "4B",
+   "context": 40960,
+   "kv_bytes_per_token": 73728,
+   "engines": [
+    "LlamaCpp",
+    "Ollama"
+   ],
+   "note": "Small and quick: good for trying the Shootout",
+   "files": [
+    {
+     "path": "Qwen3-4B-Q4_K_M.gguf",
+     "size": 2497281312,
+     "sha256": "f6f851777709861056efcdad3af01da38b31223a3ba26e61a4f8bf3a2195813a"
+    }
+   ]
+  },
+  {
+   "id": "gemma3-12b-q4km",
+   "name": "Gemma 3 12B",
+   "publisher": "bartowski",
+   "repo": "bartowski/google_gemma-3-12b-it-GGUF",
+   "revision": "648e3a36a77c8a9f12d86e741f9dcb9089c769c4",
+   "format": "GGUF",
+   "quant": "Q4_K_M",
+   "license": "Gemma Terms of Use (free, including commercial, with Google's use restrictions)",
+   "params": "12B",
+   "context": 131072,
+   "kv_bytes_per_token": 196608,
+   "engines": [
+    "LlamaCpp",
+    "Ollama"
+   ],
+   "note": "A solid all-rounder that fits a 12 GB card",
+   "files": [
+    {
+     "path": "google_gemma-3-12b-it-Q4_K_M.gguf",
+     "size": 7300575264,
+     "sha256": "fc57f67efa46d711c346e587cbef7d049e95f3df8db2eb2271153343ef0acc7b"
+    }
+   ]
+  },
+  {
+   "id": "gpt-oss-20b-q4km",
+   "name": "gpt-oss 20B",
+   "publisher": "unsloth",
+   "repo": "unsloth/gpt-oss-20b-GGUF",
+   "revision": "d449b42d93e1c2c7bda5312f5c25c8fb91dfa9b4",
+   "format": "GGUF",
+   "quant": "Q4_K_M",
+   "license": "Apache 2.0 (free for any use, including commercial)",
+   "params": "21B (3.6B active)",
+   "context": 131072,
+   "kv_bytes_per_token": 24576,
+   "engines": [
+    "LlamaCpp",
+    "Ollama"
+   ],
+   "note": "OpenAI's open model; fast mixture-of-experts",
+   "files": [
+    {
+     "path": "gpt-oss-20b-Q4_K_M.gguf",
+     "size": 11624759488,
+     "sha256": "c27536640e410032865dc68781d80a08b98f8db5e93575919af8ccc0568aeb4f"
+    }
+   ]
+  },
+  {
+   "id": "mistral-small-3.2-q4km",
+   "name": "Mistral Small 3.2 24B",
+   "publisher": "bartowski",
+   "repo": "bartowski/mistralai_Mistral-Small-3.2-24B-Instruct-2506-GGUF",
+   "revision": "b3592d09be469bedab6be51f577824b3b6b76ba1",
+   "format": "GGUF",
+   "quant": "Q4_K_M",
+   "license": "Apache 2.0 (free for any use, including commercial)",
+   "params": "24B",
+   "context": 131072,
+   "kv_bytes_per_token": 81920,
+   "engines": [
+    "LlamaCpp",
+    "Ollama"
+   ],
+   "note": "Dense model; needs a 16 GB card to run fully on the GPU",
+   "files": [
+    {
+     "path": "mistralai_Mistral-Small-3.2-24B-Instruct-2506-Q4_K_M.gguf",
+     "size": 14333915264,
+     "sha256": "80f5bda68f156f12650ca03a0a2dbfae06a215ac41caa773b8631a479f82415e"
+    }
+   ]
+  },
+  {
+   "id": "qwen3-30b-a3b-2507-q4km",
+   "name": "Qwen3 30B-A3B Instruct 2507",
+   "publisher": "unsloth",
+   "repo": "unsloth/Qwen3-30B-A3B-Instruct-2507-GGUF",
+   "revision": "eea7b2be5805a5f151f8847ede8e5f9a9284bf77",
+   "format": "GGUF",
+   "quant": "Q4_K_M",
+   "license": "Apache 2.0 (free for any use, including commercial)",
+   "params": "30B (3B active)",
+   "context": 262144,
+   "kv_bytes_per_token": 49152,
+   "engines": [
+    "LlamaCpp",
+    "Ollama"
+   ],
+   "note": "Fast mixture-of-experts; runs partly from RAM on 16 GB cards",
+   "files": [
+    {
+     "path": "Qwen3-30B-A3B-Instruct-2507-Q4_K_M.gguf",
+     "size": 18556686752,
+     "sha256": "6c997b8af17debdfb01d890214400ccbab00db6acc0ba8da5de1cc906c4774d0"
+    }
+   ]
+  },
+  {
+   "id": "qwen4-35b-a3b-q4km",
+   "name": "Qwen4 35B-A3B (official ggml-org)",
+   "publisher": "ggml-org",
+   "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+   "revision": "3491e7cd686ae33d406931faf76db98fc6cb9c06",
+   "format": "GGUF",
+   "quant": "Q4_K_M",
+   "license": "Apache 2.0 (free for any use, including commercial)",
+   "params": "35B (3B active)",
+   "context": 1048576,
+   "kv_bytes_per_token": 40960,
+   "engines": [
+    "LlamaCpp",
+    "Ollama"
+   ],
+   "note": "The stock Qwen4 build, to compare with your own",
+   "files": [
+    {
+     "path": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+     "size": 10948032,
+     "sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c"
+    },
+    {
+     "path": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+     "size": 27989660224,
+     "sha256": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634"
+    },
+    {
+     "path": "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+     "size": 4897230240,
+     "sha256": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+    }
+   ]
+  },
+  {
+   "id": "qwen4-35b-a3b-ud-iq3xxs",
+   "name": "Qwen4 35B-A3B UD-IQ3_XXS",
+   "publisher": "unsloth",
+   "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+   "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+   "format": "GGUF",
+   "quant": "UD-IQ3_XXS",
+   "license": "Apache 2.0 (free for any use, including commercial)",
+   "params": "35B (3B active)",
+   "context": 1048576,
+   "kv_bytes_per_token": 41984,
+   "engines": [
+    "LlamaCpp",
+    "Ollama"
+   ],
+   "note": "unsloth's small Qwen4 build",
+   "files": [
+    {
+     "path": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+     "size": 17214963808,
+     "sha256": "baf836c679dd4613b4a91948a70e9aa7ca7ce4f5195083f9e46b60b6c0cd9f30"
+    },
+    {
+     "path": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf",
+     "size": 11520258240,
+     "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+    }
+   ]
+  },
+  {
+   "id": "qwen4-35b-a3b-ud-q4km",
+   "name": "Qwen4 35B-A3B UD-Q4_K_M",
+   "publisher": "unsloth",
+   "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+   "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+   "format": "GGUF",
+   "quant": "UD-Q4_K_M",
+   "license": "Apache 2.0 (free for any use, including commercial)",
+   "params": "35B (3B active)",
+   "context": 1048576,
+   "kv_bytes_per_token": 41984,
+   "engines": [
+    "LlamaCpp",
+    "Ollama"
+   ],
+   "note": "unsloth's 4-bit Qwen4 build",
+   "files": [
+    {
+     "path": "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+     "size": 23664328800,
+     "sha256": "d37d19099ff3c2eebc58c0bea9e0919fb4a1a4697d61e6081660762489b5f433"
+    },
+    {
+     "path": "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf",
+     "size": 11520258240,
+     "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+    }
+   ]
+  }
+ ],
+ "engines": [
+  {
+   "id": "llama.cpp-b13335-cuda13",
+   "kind": "LlamaCpp",
+   "name": "llama.cpp b13335 (NVIDIA, CUDA 13)",
+   "repo": "ggml-org/llama.cpp",
+   "tag": "b13335",
+   "license": "MIT for llama.cpp (free for any use) + NVIDIA CUDA runtime (the cudart zip): proprietary, under NVIDIA's own licence; downloaded at your request, never bundled",
+   "needs": "NVIDIA card",
+   "files": [
+    {
+     "name": "llama-b13335-bin-win-cuda-13.5-x64.zip",
+     "size": 228865773,
+     "sha256": "90eb424837f9bf18a95d35f2d3484b24351b0590e0b508ccb75f1be3d205c23c"
+    },
+    {
+     "name": "cudart-llama-bin-win-cuda-13.5-x64.zip",
+     "size": 426314199,
+     "sha256": "c2bf4cc202bfbaaa7a0b75f5082457c3811326947bb216059b72839d844e9cba"
+    }
+   ]
+  },
+  {
+   "id": "llama.cpp-b13335-vulkan",
+   "kind": "LlamaCpp",
+   "name": "llama.cpp b13335 (any card, Vulkan)",
+   "repo": "ggml-org/llama.cpp",
+   "tag": "b13335",
+   "license": "MIT (free for any use)",
+   "needs": "",
+   "files": [
+    {
+     "name": "llama-b13335-bin-win-vulkan-x64.zip",
+     "size": 30545104,
+     "sha256": "fa8d292503cb37e6962828649550eeef45418c5ebb31a8503a1fef11199174cf"
+    }
+   ]
+  },
+  {
+   "id": "ollama-0.40.22",
+   "kind": "Ollama",
+   "name": "Ollama 0.40.22 (portable)",
+   "repo": "ollama/ollama",
+   "tag": "v0.40.22",
+   "license": "MIT for Ollama (free for any use); the zip also carries NVIDIA and AMD GPU runtime libraries under their own licences",
+   "needs": "",
+   "files": [
+    {
+     "name": "ollama-windows-amd64.zip",
+     "size": 1770695005,
+     "sha256": "8c07d3b7cdc20d8d5a5e129b44f2001e1bd55a06623c448ddcfa91673103f0a8"
+    }
+   ]
+  },
+  {
+   "id": "basalt-0.7.3",
+   "kind": "Basalt",
+   "name": "Basalt v0.7.3",
+   "repo": "jesdga95/basalt",
+   "tag": "v0.7.3",
+   "license": "MIT (free for any use)",
+   "needs": "NVIDIA Blackwell card (RTX 50 series) and the CUDA 13 toolkit",
+   "files": [
+    {
+     "name": "basalt-v0.7.3-windows-x64.zip",
+     "size": 81687865,
+     "sha256": "7da2e73c36262bec8d7d320eea5ac13eb8257989ff031332bd4975535ab11fbb"
+    }
+   ]
+  }
+ ]
+}

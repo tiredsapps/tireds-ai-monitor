@@ -1,0 +1,32 @@
+Tired's AI Monitor (Beta)
+=========================
+
+A free, open-source Windows app to run, watch, test and chat with your own local AI.
+
+START
+  Double-click TiredsAIMonitor.exe. Nothing to install; the .NET runtime is included.
+  A setup wizard finds the AI engine running on this PC (Ollama, llama.cpp, Strata, Basalt,
+  LM Studio...). No engine yet? The wizard shows what to install, with links to the official sites.
+
+WINDOWS OR ANTIVIRUS WARNINGS
+  The app is new and not code-signed yet, so Windows may say "Windows protected your PC"
+  (click More info, then Run anyway) and some antivirus programs may flag it as a guess.
+  Compare the file hashes with SHA256SUMS.txt from the same release page to make sure
+  your copy is the real one.
+
+YOUR DATA
+  Settings, chats and benchmark results are kept in %LOCALAPPDATA%\TiredsAIMonitor,
+  not in this folder. Everything stays on your PC: no accounts, no telemetry.
+  The app goes online only for web lookups you turn on, Shootout downloads you confirm,
+  and a once-a-day update check (notify only; turn it off in Settings > Updates).
+
+REMOVE
+  Delete this folder. To remove your data too, delete %LOCALAPPDATA%\TiredsAIMonitor.
+
+MORE
+  KNOWN-ISSUES.md         what doesn't work perfectly yet
+  LICENSE                 GNU General Public License v3 (no warranty)
+  THIRD-PARTY-NOTICES.md  the open-source projects it builds on
+  https://github.com/tiredsapps/tireds-ai-monitor
+
+Tired's AI Monitor by Tired's.

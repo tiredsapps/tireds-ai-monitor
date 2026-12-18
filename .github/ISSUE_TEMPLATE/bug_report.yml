@@ -1,0 +1,41 @@
+name: Bug report
+description: Something doesn't work or shows the wrong thing
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please check what you paste for private things (chat text, paths with your name, keys).
+  - type: input
+    id: version
+    attributes:
+      label: Tired's AI Monitor version
+      description: Settings › About
+      placeholder: "1.5.0 Beta"
+    validations:
+      required: true
+  - type: input
+    id: engine
+    attributes:
+      label: AI engine, version and model
+      placeholder: "llama.cpp b13053, Qwen3-4B-Q4_K_M"
+    validations:
+      required: true
+  - type: input
+    id: pc
+    attributes:
+      label: Windows version, graphics card and RAM
+      placeholder: "Windows 11 24H2, RTX 4070 12 GB, 32 GB RAM"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error text or log lines
+      description: From the screen, or from %LOCALAPPDATA%\TiredsAIMonitor\data\error.log
+      render: text

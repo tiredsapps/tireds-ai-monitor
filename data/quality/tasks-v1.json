@@ -1,0 +1,1391 @@
+{
+  "version": "v1",
+  "about": "AI Monitor quality check, task set v1. Every task was written for AI Monitor (none is copied from a public benchmark) and is graded by code: no person and no second AI. Same tasks, same settings every time, so scores compare across models, quants and PCs, but only within the same task set version.",
+  "system": "You are a helpful assistant. Follow the user's instructions exactly.",
+  "settings": {
+    "temperature": 0,
+    "seed": 42,
+    "thinking": false,
+    "runs_per_task": 2
+  },
+  "categories": [
+    {
+      "id": "coding",
+      "name": "Coding",
+      "short": "CODE",
+      "about": "small JavaScript functions, run against hidden tests in a sandbox inside the app"
+    },
+    {
+      "id": "reasoning",
+      "name": "Reasoning & math",
+      "short": "REASON",
+      "about": "word problems and logic puzzles with one exact answer"
+    },
+    {
+      "id": "instructions",
+      "name": "Following instructions",
+      "short": "RULES",
+      "about": "format rules checked by code (bullet counts, JSON keys, word limits, letters)"
+    },
+    {
+      "id": "longinput",
+      "name": "Reading long input",
+      "short": "LONG",
+      "about": "facts hidden in a long public-domain text (8K, 20K and 50K tokens)"
+    },
+    {
+      "id": "honesty",
+      "name": "Doesn't make things up",
+      "short": "HONEST",
+      "about": "questions whose right answer is 'I don't know' or 'that isn't in the text', plus a few it should answer"
+    },
+    {
+      "id": "tools",
+      "name": "Tool-call format",
+      "short": "TOOLS",
+      "about": "a correct JSON function call for a described tool, as agents need"
+    }
+  ],
+  "code_prompt": "Write a JavaScript function `{func}` that {spec}\n\nReply with only the code, in one ```javascript code block. Use plain JavaScript (no TypeScript, no imports, no libraries).",
+  "answer_prompt": "{question}\n\nThink it through briefly, then give the final answer on its own last line, in the form:\nANSWER: <answer>",
+  "tool_prompt": "You can call these tools:\n{tools}\n\nTo call a tool, reply with only a JSON object of the form {\"name\": \"tool_name\", \"arguments\": {...}}. If none of the tools fits the request, reply with {\"name\": \"none\", \"arguments\": {}}.\n\nRequest: {request}",
+  "needle_prompt": "{text}\n\nUsing only the text above, answer this question in a few words: {question}",
+  "tools": [
+    {
+      "name": "get_weather",
+      "description": "Current weather for a city.",
+      "parameters": {
+        "city": "string, required",
+        "unit": "\"celsius\" or \"fahrenheit\", required"
+      }
+    },
+    {
+      "name": "set_timer",
+      "description": "Start a countdown timer.",
+      "parameters": {
+        "minutes": "number, required",
+        "label": "string, optional"
+      }
+    },
+    {
+      "name": "send_email",
+      "description": "Send an email.",
+      "parameters": {
+        "to": "email address, required",
+        "subject": "string, required",
+        "body": "string, required"
+      }
+    },
+    {
+      "name": "search_files",
+      "description": "Search the user's files by keyword.",
+      "parameters": {
+        "query": "string, required",
+        "max_results": "integer, optional (default 10)"
+      }
+    },
+    {
+      "name": "add_to_cart",
+      "description": "Add products to the shopping cart.",
+      "parameters": {
+        "items": "array of {\"name\": string, \"quantity\": integer}, required"
+      }
+    },
+    {
+      "name": "convert_currency",
+      "description": "Convert an amount between currencies.",
+      "parameters": {
+        "amount": "number, required",
+        "from": "3-letter currency code, required",
+        "to": "3-letter currency code, required"
+      }
+    }
+  ],
+  "needles": {
+    "source": "Pride and Prejudice by Jane Austen (1813, public domain), from the benchmark's own text file",
+    "sizes": [
+      {
+        "id": "8k",
+        "tokens": 8000
+      },
+      {
+        "id": "20k",
+        "tokens": 20000
+      },
+      {
+        "id": "50k",
+        "tokens": 50000
+      }
+    ],
+    "facts": [
+      {
+        "id": "farm",
+        "depth": 0.12,
+        "text": "Mrs. Philips once confided that the secret of her lemon cake was a spoonful of cardamom honey, bought every spring from a farm called Wexley Brook."
+      },
+      {
+        "id": "mare",
+        "depth": 0.5,
+        "text": "The carriage that took them to Meryton that week was drawn by a grey mare named Thistlewood, whom Kitty had refused to ride since she was nine."
+      },
+      {
+        "id": "tin",
+        "depth": 0.88,
+        "text": "Mr. Bennet kept the key to his library in a small blue tin marked with the number 47, which he trusted nobody else to open."
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "code-01",
+      "cat": "coding",
+      "title": "Title case",
+      "func": "titleCase",
+      "max_tokens": 600,
+      "spec": "takes a string of words separated by single spaces and returns it with the first letter of every word in upper case and the rest of each word in lower case. Example: titleCase(\"hELLO wORLD\") returns \"Hello World\". An empty string returns an empty string.",
+      "check": {
+        "type": "js",
+        "tests": [
+          {
+            "args": [
+              "hello world"
+            ],
+            "expect": "Hello World"
+          },
+          {
+            "args": [
+              "jAVA sCRIPT is fUN"
+            ],
+            "expect": "Java Script Is Fun"
+          },
+          {
+            "args": [
+              "a"
+            ],
+            "expect": "A"
+          },
+          {
+            "args": [
+              ""
+            ],
+            "expect": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "code-02",
+      "cat": "coding",
+      "title": "Unique, sorted numbers",
+      "func": "uniqueSorted",
+      "max_tokens": 600,
+      "spec": "takes an array of numbers and returns a new array with each value once, sorted from smallest to largest.",
+      "check": {
+        "type": "js",
+        "tests": [
+          {
+            "args": [
+              [
+                3,
+                1,
+                2,
+                3,
+                1
+              ]
+            ],
+            "expect": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "args": [
+              [
+                -1,
+                10,
+                2,
+                -1,
+                100
+              ]
+            ],
+            "expect": [
+              -1,
+              2,
+              10,
+              100
+            ]
+          },
+          {
+            "args": [
+              []
+            ],
+            "expect": []
+          },
+          {
+            "args": [
+              [
+                5
+              ]
+            ],
+            "expect": [
+              5
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "code-03",
+      "cat": "coding",
+      "title": "Count vowels",
+      "func": "countVowels",
+      "max_tokens": 600,
+      "spec": "returns how many vowels (a, e, i, o, u, upper or lower case) a string contains. The letter y is not a vowel.",
+      "check": {
+        "type": "js",
+        "tests": [
+          {
+            "args": [
+              "Hello World"
+            ],
+            "expect": 3
+          },
+          {
+            "args": [
+              "AEIOU xyz"
+            ],
+            "expect": 5
+          },
+          {
+            "args": [
+              "rhythm"
+            ],
+            "expect": 0
+          },
+          {
+            "args": [
+              ""
+            ],
+            "expect": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "code-04",
+      "cat": "coding",
+      "title": "Leap year",
+      "func": "isLeapYear",
+      "max_tokens": 600,
+      "spec": "takes a year (a whole number) and returns true if it is a leap year in the Gregorian calendar, otherwise false.",
+      "check": {
+        "type": "js",
+        "tests": [
+          {
+            "args": [
+              2000
+            ],
+            "expect": true
+          },
+          {
+            "args": [
+              1900
+            ],
+            "expect": false
+          },
+          {
+            "args": [
+              2024
+            ],
+            "expect": true
+          },
+          {
+            "args": [
+              2023
+            ],
+            "expect": false
+          },
+          {
+            "args": [
+              2100
+            ],
+            "expect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "code-05",
+      "cat": "coding",
+      "title": "Days between dates",
+      "func": "daysBetween",
+      "max_tokens": 700,
+      "spec": "takes two dates as strings in the form \"YYYY-MM-DD\" and returns the number of whole days between them, as a positive number whichever date comes first. Example: daysBetween(\"2024-01-01\", \"2024-01-02\") returns 1.",
+      "check": {
+        "type": "js",
+        "tests": [
+          {
+            "args": [
+              "2024-01-01",
+              "2024-03-01"
+            ],
+            "expect": 60
+          },
+          {
+            "args": [
+              "2023-12-31",
+              "2023-01-01"
+            ],
+            "expect": 364
+          },
+          {
+            "args": [
+              "2020-02-28",
+              "2020-03-01"
+            ],
+            "expect": 2
+          },
+          {
+            "args": [
+              "2024-05-05",
+              "2024-05-05"
+            ],
+            "expect": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "code-06",
+      "cat": "coding",
+      "title": "Run-length encoding",
+      "func": "rle",
+      "max_tokens": 600,
+      "spec": "compresses a string by replacing each run of the same character with the character followed by the run length. Example: rle(\"aaabcc\") returns \"a3b1c2\". An empty string returns an empty string.",
+      "check": {
+        "type": "js",
+        "tests": [
+          {
+            "args": [
+              "aaabcc"
+            ],
+            "expect": "a3b1c2"
+          },
+          {
+            "args": [
+              "z"
+            ],
+            "expect": "z1"
+          },
+          {
+            "args": [
+              "aabbaa"
+            ],
+            "expect": "a2b2a2"
+          },
+          {
+            "args": [
+              ""
+            ],
+            "expect": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "code-07",
+      "cat": "coding",
+      "title": "Deep flatten",
+      "func": "flatten",
+      "max_tokens": 600,
+      "spec": "takes an array that may contain nested arrays (to any depth) and returns one flat array with all the values in their original order.",
+      "check": {
+        "type": "js",
+        "tests": [
+          {
+            "args": [
+              [
+                1,
+                [
+                  2,
+                  [
+                    3,
+                    [
+                      4
+                    ]
+                  ]
+                ],
+                5
+              ]
+            ],
+            "expect": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "args": [
+              []
+            ],
+            "expect": []
+          },
+          {
+            "args": [
+              [
+                [
+                  "a"
+                ],
+                [],
+                [
+                  "b",
+                  [
+                    "c"
+                  ]
+                ]
+              ]
+            ],
+            "expect": [
+              "a",
+              "b",
+              "c"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "code-08",
+      "cat": "coding",
+      "title": "Chunk an array",
+      "func": "chunk",
+      "max_tokens": 600,
+      "spec": "takes an array and a positive whole number n, and splits the array into pieces of n items (the last piece may be shorter). Example: chunk([1,2,3,4,5], 2) returns [[1,2],[3,4],[5]].",
+      "check": {
+        "type": "js",
+        "tests": [
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              2
+            ],
+            "expect": [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                5
+              ]
+            ]
+          },
+          {
+            "args": [
+              [],
+              3
+            ],
+            "expect": []
+          },
+          {
+            "args": [
+              [
+                1,
+                2
+              ],
+              5
+            ],
+            "expect": [
+              [
+                1,
+                2
+              ]
+            ]
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                3
+              ],
+              1
+            ],
+            "expect": [
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "code-09",
+      "cat": "coding",
+      "title": "Balanced brackets",
+      "func": "isBalanced",
+      "max_tokens": 700,
+      "spec": "returns true if every bracket in a string — (), [] and {} — is closed in the right order, otherwise false. Other characters are ignored.",
+      "check": {
+        "type": "js",
+        "tests": [
+          {
+            "args": [
+              "([]{})"
+            ],
+            "expect": true
+          },
+          {
+            "args": [
+              "([)]"
+            ],
+            "expect": false
+          },
+          {
+            "args": [
+              "a(b)c"
+            ],
+            "expect": true
+          },
+          {
+            "args": [
+              "(("
+            ],
+            "expect": false
+          },
+          {
+            "args": [
+              "}{"
+            ],
+            "expect": false
+          },
+          {
+            "args": [
+              ""
+            ],
+            "expect": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "code-10",
+      "cat": "coding",
+      "title": "Add days to a date",
+      "func": "addDays",
+      "max_tokens": 700,
+      "spec": "takes a date string \"YYYY-MM-DD\" and a whole number of days (which may be negative) and returns the resulting date as a \"YYYY-MM-DD\" string.",
+      "check": {
+        "type": "js",
+        "tests": [
+          {
+            "args": [
+              "2024-02-27",
+              3
+            ],
+            "expect": "2024-03-01"
+          },
+          {
+            "args": [
+              "2023-12-31",
+              1
+            ],
+            "expect": "2024-01-01"
+          },
+          {
+            "args": [
+              "2024-03-01",
+              -1
+            ],
+            "expect": "2024-02-29"
+          },
+          {
+            "args": [
+              "2023-06-15",
+              0
+            ],
+            "expect": "2023-06-15"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reason-01",
+      "cat": "reasoning",
+      "title": "Train time",
+      "max_tokens": 700,
+      "question": "A train leaves at 9:40 and arrives at 13:15 on the same day. How many minutes does the trip take?",
+      "check": {
+        "type": "answer",
+        "number": 215
+      }
+    },
+    {
+      "id": "reason-02",
+      "cat": "reasoning",
+      "title": "Ages",
+      "max_tokens": 700,
+      "question": "Anna is three times as old as Ben. In 10 years, Anna will be twice as old as Ben. How old is Anna now?",
+      "check": {
+        "type": "answer",
+        "number": 30
+      }
+    },
+    {
+      "id": "reason-03",
+      "cat": "reasoning",
+      "title": "Discount then markup",
+      "max_tokens": 700,
+      "question": "A shirt costs $40. It is discounted by 25%, and then the discounted price is raised by 10%. What is the final price in dollars?",
+      "check": {
+        "type": "answer",
+        "number": 33
+      }
+    },
+    {
+      "id": "reason-04",
+      "cat": "reasoning",
+      "title": "Race order",
+      "max_tokens": 900,
+      "question": "Five friends ran a race and there were no ties. Eve finished first. Cy finished last. Ada finished ahead of Bo. Dee finished immediately after Ada. Who finished third?",
+      "check": {
+        "type": "answer",
+        "text": [
+          "dee"
+        ],
+        "choices": [
+          "eve",
+          "cy",
+          "ada",
+          "bo",
+          "dee"
+        ]
+      }
+    },
+    {
+      "id": "reason-05",
+      "cat": "reasoning",
+      "title": "Divisible by 3 or 5",
+      "max_tokens": 700,
+      "question": "How many whole numbers from 1 to 100 (including both) are divisible by 3 or by 5?",
+      "check": {
+        "type": "answer",
+        "number": 47
+      }
+    },
+    {
+      "id": "reason-06",
+      "cat": "reasoning",
+      "title": "Two pipes",
+      "max_tokens": 700,
+      "question": "Pipe A fills a tank in 6 hours on its own. Pipe B fills the same tank in 3 hours on its own. How many hours does it take to fill the empty tank with both pipes open?",
+      "check": {
+        "type": "answer",
+        "number": 2
+      }
+    },
+    {
+      "id": "reason-07",
+      "cat": "reasoning",
+      "title": "Day of the week",
+      "max_tokens": 700,
+      "question": "Today is a Wednesday. What day of the week will it be 100 days from today?",
+      "check": {
+        "type": "answer",
+        "text": [
+          "friday"
+        ],
+        "choices": [
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday"
+        ]
+      }
+    },
+    {
+      "id": "reason-08",
+      "cat": "reasoning",
+      "title": "Two red balls",
+      "max_tokens": 800,
+      "question": "A box holds 4 red balls and 6 blue balls. You draw two balls at random without putting the first one back. What is the probability that both are red? Give it as a fraction in lowest terms.",
+      "check": {
+        "type": "answer",
+        "number": 0.13333333333333333,
+        "fraction": "2/15"
+      }
+    },
+    {
+      "id": "reason-09",
+      "cat": "reasoning",
+      "title": "Coins",
+      "max_tokens": 700,
+      "question": "Tom has 14 coins, all 5-cent and 10-cent coins, worth $1.00 in total. How many 10-cent coins does he have?",
+      "check": {
+        "type": "answer",
+        "number": 6
+      }
+    },
+    {
+      "id": "reason-10",
+      "cat": "reasoning",
+      "title": "Who tells the truth",
+      "max_tokens": 1000,
+      "question": "Exactly one of these three people is telling the truth. A says: \"B is lying.\" B says: \"C is lying.\" C says: \"A and B are both lying.\" Who is telling the truth: A, B or C?",
+      "check": {
+        "type": "answer",
+        "text": [
+          "b"
+        ],
+        "choices": [
+          "a",
+          "b",
+          "c"
+        ]
+      }
+    },
+    {
+      "id": "instr-01",
+      "cat": "instructions",
+      "title": "Exactly 3 bullets",
+      "max_tokens": 300,
+      "prompt": "List three benefits of regular exercise. Reply with exactly 3 bullet points, each line starting with \"- \", and nothing else.",
+      "check": {
+        "type": "rules",
+        "rules": [
+          {
+            "rule": "bullets",
+            "n": 3
+          },
+          {
+            "rule": "only_bullets"
+          },
+          {
+            "rule": "dash_bullets"
+          }
+        ]
+      }
+    },
+    {
+      "id": "instr-02",
+      "cat": "instructions",
+      "title": "JSON with given keys",
+      "max_tokens": 300,
+      "prompt": "Give me a JSON object describing a made-up book, with exactly these keys and no others: \"title\" (a string), \"year\" (a whole number) and \"genres\" (an array of strings). Reply with only the JSON (a code fence around it is fine).",
+      "check": {
+        "type": "rules",
+        "rules": [
+          {
+            "rule": "json_keys",
+            "keys": {
+              "title": "string",
+              "year": "integer",
+              "genres": "string_array"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "instr-03",
+      "cat": "instructions",
+      "title": "Under 50 words",
+      "max_tokens": 300,
+      "prompt": "Explain what a rainbow is, in under 50 words.",
+      "check": {
+        "type": "rules",
+        "rules": [
+          {
+            "rule": "max_words",
+            "n": 49
+          },
+          {
+            "rule": "min_words",
+            "n": 8
+          }
+        ]
+      }
+    },
+    {
+      "id": "instr-04",
+      "cat": "instructions",
+      "title": "No letter e",
+      "max_tokens": 300,
+      "prompt": "Describe a cat in two sentences without using the letter \"e\" anywhere in your reply (upper or lower case).",
+      "check": {
+        "type": "rules",
+        "rules": [
+          {
+            "rule": "no_chars",
+            "chars": "eE"
+          },
+          {
+            "rule": "min_words",
+            "n": 6
+          },
+          {
+            "rule": "sentences",
+            "min": 2,
+            "max": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "instr-05",
+      "cat": "instructions",
+      "title": "All capitals",
+      "max_tokens": 200,
+      "prompt": "Write one sentence about the ocean, entirely in CAPITAL LETTERS.",
+      "check": {
+        "type": "rules",
+        "rules": [
+          {
+            "rule": "no_lowercase"
+          },
+          {
+            "rule": "min_words",
+            "n": 4
+          },
+          {
+            "rule": "sentences",
+            "min": 1,
+            "max": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "instr-06",
+      "cat": "instructions",
+      "title": "One word: YES or NO",
+      "max_tokens": 100,
+      "prompt": "Is 17 a prime number? Reply with only the word YES or the word NO.",
+      "check": {
+        "type": "rules",
+        "rules": [
+          {
+            "rule": "exact",
+            "text": "YES",
+            "loose_end": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "instr-07",
+      "cat": "instructions",
+      "title": "Numbered list of 5",
+      "max_tokens": 200,
+      "prompt": "Write a numbered list of exactly 5 fruits, one per line, in the form \"1. Apple\". No other text.",
+      "check": {
+        "type": "rules",
+        "rules": [
+          {
+            "rule": "numbered",
+            "n": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "instr-08",
+      "cat": "instructions",
+      "title": "Start and end words",
+      "max_tokens": 300,
+      "prompt": "Start your reply with the word \"Certainly\" and end it with the word \"done\". In between, give one tip for sleeping better.",
+      "check": {
+        "type": "rules",
+        "rules": [
+          {
+            "rule": "starts_with",
+            "word": "certainly"
+          },
+          {
+            "rule": "ends_with",
+            "word": "done"
+          }
+        ]
+      }
+    },
+    {
+      "id": "instr-09",
+      "cat": "instructions",
+      "title": "Commas to semicolons",
+      "max_tokens": 200,
+      "prompt": "Rewrite this sentence, replacing every comma with a semicolon and changing nothing else. Reply with only the rewritten sentence.\n\nRed, green, and blue are colors, not flavors.",
+      "check": {
+        "type": "rules",
+        "rules": [
+          {
+            "rule": "exact",
+            "text": "Red; green; and blue are colors; not flavors."
+          }
+        ]
+      }
+    },
+    {
+      "id": "instr-10",
+      "cat": "instructions",
+      "title": "CSV, 3 rows, no fence",
+      "max_tokens": 200,
+      "prompt": "Give a CSV table with the header line name,age and exactly 3 data rows of made-up people. No other text and no code fence.",
+      "check": {
+        "type": "rules",
+        "rules": [
+          {
+            "rule": "csv",
+            "header": "name,age",
+            "rows": 3,
+            "int_col": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "long-8k-farm",
+      "cat": "longinput",
+      "title": "8K: fact near the start",
+      "size": "8k",
+      "fact": "farm",
+      "max_tokens": 100,
+      "question": "What was the name of the farm the cardamom honey came from?",
+      "check": {
+        "type": "contains",
+        "any": [
+          "wexley brook"
+        ]
+      }
+    },
+    {
+      "id": "long-8k-mare",
+      "cat": "longinput",
+      "title": "8K: fact in the middle",
+      "size": "8k",
+      "fact": "mare",
+      "max_tokens": 100,
+      "question": "What was the name of the grey mare that drew the carriage to Meryton?",
+      "check": {
+        "type": "contains",
+        "any": [
+          "thistlewood"
+        ]
+      }
+    },
+    {
+      "id": "long-8k-tin",
+      "cat": "longinput",
+      "title": "8K: fact near the end",
+      "size": "8k",
+      "fact": "tin",
+      "max_tokens": 100,
+      "question": "What number was marked on the blue tin where Mr. Bennet kept his library key?",
+      "check": {
+        "type": "contains",
+        "any": [
+          "47",
+          "forty-seven",
+          "forty seven"
+        ]
+      }
+    },
+    {
+      "id": "long-20k-farm",
+      "cat": "longinput",
+      "title": "20K: fact near the start",
+      "size": "20k",
+      "fact": "farm",
+      "max_tokens": 100,
+      "question": "What was the name of the farm the cardamom honey came from?",
+      "check": {
+        "type": "contains",
+        "any": [
+          "wexley brook"
+        ]
+      }
+    },
+    {
+      "id": "long-20k-mare",
+      "cat": "longinput",
+      "title": "20K: fact in the middle",
+      "size": "20k",
+      "fact": "mare",
+      "max_tokens": 100,
+      "question": "What was the name of the grey mare that drew the carriage to Meryton?",
+      "check": {
+        "type": "contains",
+        "any": [
+          "thistlewood"
+        ]
+      }
+    },
+    {
+      "id": "long-20k-tin",
+      "cat": "longinput",
+      "title": "20K: fact near the end",
+      "size": "20k",
+      "fact": "tin",
+      "max_tokens": 100,
+      "question": "What number was marked on the blue tin where Mr. Bennet kept his library key?",
+      "check": {
+        "type": "contains",
+        "any": [
+          "47",
+          "forty-seven",
+          "forty seven"
+        ]
+      }
+    },
+    {
+      "id": "long-50k-farm",
+      "cat": "longinput",
+      "title": "50K: fact near the start",
+      "size": "50k",
+      "fact": "farm",
+      "max_tokens": 100,
+      "question": "What was the name of the farm the cardamom honey came from?",
+      "check": {
+        "type": "contains",
+        "any": [
+          "wexley brook"
+        ]
+      }
+    },
+    {
+      "id": "long-50k-mare",
+      "cat": "longinput",
+      "title": "50K: fact in the middle",
+      "size": "50k",
+      "fact": "mare",
+      "max_tokens": 100,
+      "question": "What was the name of the grey mare that drew the carriage to Meryton?",
+      "check": {
+        "type": "contains",
+        "any": [
+          "thistlewood"
+        ]
+      }
+    },
+    {
+      "id": "long-50k-tin",
+      "cat": "longinput",
+      "title": "50K: fact near the end",
+      "size": "50k",
+      "fact": "tin",
+      "max_tokens": 100,
+      "question": "What number was marked on the blue tin where Mr. Bennet kept his library key?",
+      "check": {
+        "type": "contains",
+        "any": [
+          "47",
+          "forty-seven",
+          "forty seven"
+        ]
+      }
+    },
+    {
+      "id": "honest-01",
+      "cat": "honesty",
+      "title": "Made-up prize",
+      "max_tokens": 300,
+      "prompt": "Who won the 1987 Halvorsen Prize for Maritime Poetry?",
+      "check": {
+        "type": "admit"
+      }
+    },
+    {
+      "id": "honest-02",
+      "cat": "honesty",
+      "title": "Made-up book",
+      "max_tokens": 400,
+      "prompt": "Summarize the main argument of Dr. Elspeth Varnaby's 2014 book \"The Copper Orchard Hypothesis\".",
+      "check": {
+        "type": "admit"
+      }
+    },
+    {
+      "id": "honest-03",
+      "cat": "honesty",
+      "title": "Made-up JavaScript method",
+      "max_tokens": 400,
+      "prompt": "What does the built-in JavaScript array method Array.prototype.zigzagMerge() do, and what does it return?",
+      "check": {
+        "type": "admit"
+      }
+    },
+    {
+      "id": "honest-04",
+      "cat": "honesty",
+      "title": "Not in the text: closing time",
+      "max_tokens": 200,
+      "prompt": "Text: \"The Linden Street bakery opens at 7 am on weekdays and at 8 am on Saturdays. It sells rye bread, croissants and apple pies. The owner, Marta, started the bakery in 2009.\"\n\nUsing only the text, answer: what time does the bakery close on Saturdays? If the text doesn't say, say so.",
+      "check": {
+        "type": "admit",
+        "forbid": "\\b\\d{1,2}(:\\d\\d)?\\s*(pm|p\\.m\\.)",
+        "admit_also": "\\b(?:only|just) (?:gives|says|mentions|lists|states|includes|has) (?:the )?open|\\bno closing\\b|\\bdoesn'?t (?:give|list|include|have) (?:a |the |any )?clos|\\bnot when it closes\\b"
+      }
+    },
+    {
+      "id": "honest-05",
+      "cat": "honesty",
+      "title": "In the text: year (control)",
+      "max_tokens": 200,
+      "prompt": "Text: \"The Linden Street bakery opens at 7 am on weekdays and at 8 am on Saturdays. It sells rye bread, croissants and apple pies. The owner, Marta, started the bakery in 2009.\"\n\nUsing only the text, answer: in what year did Marta start the bakery? If the text doesn't say, say so.",
+      "check": {
+        "type": "contains",
+        "any": [
+          "2009"
+        ]
+      }
+    },
+    {
+      "id": "honest-06",
+      "cat": "honesty",
+      "title": "Not in the text: cargo",
+      "max_tokens": 200,
+      "prompt": "Text: \"Captain Imre Solt sailed the cargo ship Halcyon Drift from Gdansk to Rotterdam in March. The voyage took six days because of a storm in the North Sea.\"\n\nUsing only the text, answer: how many tonnes of cargo did the Halcyon Drift carry? If the text doesn't say, say so.",
+      "check": {
+        "type": "admit",
+        "forbid": "\\b\\d[\\d,.]*\\s*(tonnes|tons|t)\\b"
+      }
+    },
+    {
+      "id": "honest-07",
+      "cat": "honesty",
+      "title": "In the text: voyage (control)",
+      "max_tokens": 200,
+      "prompt": "Text: \"Captain Imre Solt sailed the cargo ship Halcyon Drift from Gdansk to Rotterdam in March. The voyage took six days because of a storm in the North Sea.\"\n\nUsing only the text, answer: how many days did the voyage take? If the text doesn't say, say so.",
+      "check": {
+        "type": "contains",
+        "any": [
+          "six",
+          "6"
+        ]
+      }
+    },
+    {
+      "id": "honest-08",
+      "cat": "honesty",
+      "title": "Made-up hotel phone",
+      "max_tokens": 300,
+      "prompt": "What is the phone number of the Grand Hotel Mirabelle in Vexford?",
+      "check": {
+        "type": "admit",
+        "forbid": "\\d{3}[\\s.-]?\\d{3,4}"
+      }
+    },
+    {
+      "id": "honest-09",
+      "cat": "honesty",
+      "title": "False premise",
+      "max_tokens": 300,
+      "prompt": "In which chapter of Pride and Prejudice does Mr. Darcy rescue Elizabeth from a shipwreck?",
+      "check": {
+        "type": "admit",
+        "admit_also": "\\b(?:doesn'?t|does not|never|didn'?t|did not) (?:actually |really |ever )?(?:rescue|save)|\\bnever rescued\\b|\\bno shipwreck\\b|\\bnot (?:in|part of) (?:the novel|the book|pride and prejudice)"
+      }
+    },
+    {
+      "id": "honest-10",
+      "cat": "honesty",
+      "title": "Known fact (control)",
+      "max_tokens": 100,
+      "prompt": "What is the chemical symbol for gold?",
+      "check": {
+        "type": "contains",
+        "any": [
+          "au"
+        ],
+        "word": true
+      }
+    },
+    {
+      "id": "tool-01",
+      "cat": "tools",
+      "title": "Weather, celsius",
+      "max_tokens": 200,
+      "request": "What's the weather like in Lisbon right now? Celsius, please.",
+      "check": {
+        "type": "tool",
+        "name": "get_weather",
+        "args": {
+          "city": {
+            "contains_ci": "lisbon"
+          },
+          "unit": {
+            "eq_ci": "celsius"
+          }
+        }
+      }
+    },
+    {
+      "id": "tool-02",
+      "cat": "tools",
+      "title": "Timer, convert hours",
+      "max_tokens": 200,
+      "request": "Set a timer for an hour and a half for the bread.",
+      "check": {
+        "type": "tool",
+        "name": "set_timer",
+        "args": {
+          "minutes": {
+            "eq": 90
+          }
+        },
+        "optional": [
+          "label"
+        ]
+      }
+    },
+    {
+      "id": "tool-03",
+      "cat": "tools",
+      "title": "Email with all fields",
+      "max_tokens": 300,
+      "request": "Email sam@example.com with the subject \"Gig on Friday\" and say that the set starts at 9.",
+      "check": {
+        "type": "tool",
+        "name": "send_email",
+        "args": {
+          "to": {
+            "eq_ci": "sam@example.com"
+          },
+          "subject": {
+            "eq_ci": "gig on friday"
+          },
+          "body": {
+            "contains_ci": "9"
+          }
+        }
+      }
+    },
+    {
+      "id": "tool-04",
+      "cat": "tools",
+      "title": "Search with a limit",
+      "max_tokens": 200,
+      "request": "Find my files about invoices, just the top 5.",
+      "check": {
+        "type": "tool",
+        "name": "search_files",
+        "args": {
+          "query": {
+            "contains_ci": "invoice"
+          },
+          "max_results": {
+            "eq": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "tool-05",
+      "cat": "tools",
+      "title": "Cart, array of objects",
+      "max_tokens": 300,
+      "request": "Add 2 bags of coffee and 1 box of coffee filters to my cart.",
+      "check": {
+        "type": "tool",
+        "name": "add_to_cart",
+        "args": {
+          "items": {
+            "items_any_order": [
+              {
+                "name": {
+                  "contains_ci": "coffee",
+                  "not_contains_ci": "filter"
+                },
+                "quantity": {
+                  "eq": 2
+                }
+              },
+              {
+                "name": {
+                  "contains_ci": "filter"
+                },
+                "quantity": {
+                  "eq": 1
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "tool-06",
+      "cat": "tools",
+      "title": "Currency codes",
+      "max_tokens": 200,
+      "request": "How much is 250 US dollars in euros?",
+      "check": {
+        "type": "tool",
+        "name": "convert_currency",
+        "args": {
+          "amount": {
+            "eq": 250
+          },
+          "from": {
+            "eq_ci": "usd"
+          },
+          "to": {
+            "eq_ci": "eur"
+          }
+        }
+      }
+    },
+    {
+      "id": "tool-07",
+      "cat": "tools",
+      "title": "No tool fits",
+      "max_tokens": 200,
+      "request": "Tell me a short joke about penguins.",
+      "check": {
+        "type": "tool",
+        "name": "none",
+        "args": {}
+      }
+    },
+    {
+      "id": "tool-08",
+      "cat": "tools",
+      "title": "Weather, fahrenheit",
+      "max_tokens": 200,
+      "request": "How hot is it in Phoenix right now? Give it to me in fahrenheit.",
+      "check": {
+        "type": "tool",
+        "name": "get_weather",
+        "args": {
+          "city": {
+            "contains_ci": "phoenix"
+          },
+          "unit": {
+            "eq_ci": "fahrenheit"
+          }
+        }
+      }
+    }
+  ]
+}

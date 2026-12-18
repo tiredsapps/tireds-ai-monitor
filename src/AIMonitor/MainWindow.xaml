@@ -1,0 +1,799 @@
+<Window x:Class="AIMonitor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:AIMonitor"
+        Title="Tired&apos;s AI Monitor" Width="1560" Height="940" MinWidth="1100" MinHeight="640"
+        Background="#05070F" WindowStartupLocation="CenterScreen" UseLayoutRounding="True">
+  <Grid>
+  <Viewbox x:Name="DashView" Stretch="Uniform" Visibility="Collapsed">
+    <Grid Width="1600" Height="1000" x:Name="Root">
+      <Grid.Background>
+        <DrawingBrush>
+          <DrawingBrush.Drawing>
+            <DrawingGroup>
+              <GeometryDrawing Brush="#05070F"><GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,1600,1000"/></GeometryDrawing.Geometry></GeometryDrawing>
+              <GeometryDrawing><GeometryDrawing.Brush>
+                <RadialGradientBrush Center="0.3,0.1" GradientOrigin="0.3,0.1" RadiusX="0.75" RadiusY="0.7">
+                  <GradientStop Color="#12305A" Offset="0"/><GradientStop Color="#0012305A" Offset="1"/>
+                </RadialGradientBrush></GeometryDrawing.Brush>
+                <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,1600,1000"/></GeometryDrawing.Geometry></GeometryDrawing>
+              <GeometryDrawing><GeometryDrawing.Brush>
+                <RadialGradientBrush Center="0.9,0.9" GradientOrigin="0.9,0.9" RadiusX="0.56" RadiusY="0.6">
+                  <GradientStop Color="#3A1257" Offset="0"/><GradientStop Color="#003A1257" Offset="1"/>
+                </RadialGradientBrush></GeometryDrawing.Brush>
+                <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,1600,1000"/></GeometryDrawing.Geometry></GeometryDrawing>
+            </DrawingGroup>
+          </DrawingBrush.Drawing>
+        </DrawingBrush>
+      </Grid.Background>
+      <!-- faint grid -->
+      <Rectangle IsHitTestVisible="False">
+        <Rectangle.Fill>
+          <DrawingBrush TileMode="Tile" Viewport="0,0,40,40" ViewportUnits="Absolute">
+            <DrawingBrush.Drawing>
+              <GeometryDrawing Geometry="M0,0 L40,0 M0,0 L0,40"><GeometryDrawing.Pen><Pen Brush="#0D50A0FF" Thickness="1"/></GeometryDrawing.Pen></GeometryDrawing>
+            </DrawingBrush.Drawing>
+          </DrawingBrush>
+        </Rectangle.Fill>
+      </Rectangle>
+
+      <Grid Margin="32,26,32,26">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="330"/><ColumnDefinition Width="*"/><ColumnDefinition Width="330"/></Grid.ColumnDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="64"/><RowDefinition Height="*"/><RowDefinition Height="300"/></Grid.RowDefinitions>
+
+        <!-- header -->
+        <DockPanel Grid.ColumnSpan="3" LastChildFill="False">
+          <TextBlock FontFamily="Bahnschrift" FontSize="28" Foreground="#7FF3FF" VerticalAlignment="Center"><Run Text="TIRED&apos;S" Foreground="#6FA8D8"/><Run Text=" AI MONITOR"/>
+            <TextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="16" Color="#00E5FF" Opacity="0.9"/></TextBlock.Effect>
+          </TextBlock>
+          <Border x:Name="StatePill" Style="{StaticResource Pill}">
+            <StackPanel Orientation="Horizontal">
+              <Ellipse x:Name="StateDot" Width="8" Height="8" Fill="#39FF9E" Margin="0,0,8,0" VerticalAlignment="Center"/>
+              <TextBlock x:Name="StateText" Text="CONNECTING" FontSize="14" Foreground="#8DFFC6"/>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Pill}"><TextBlock x:Name="QueueText" Text="0 running · 0 waiting" FontSize="14" Foreground="#AEF6FF"/></Border>
+          <Border x:Name="WarnPill" Style="{StaticResource Pill}" Visibility="Collapsed" BorderBrush="#FF4D6A" Background="#26FF4D6A">
+            <TextBlock x:Name="WarnText" FontSize="14" Foreground="#FF9AAA"/>
+          </Border>
+          <Border x:Name="UpdatePill" Style="{StaticResource Pill}" Visibility="Collapsed" BorderBrush="#39FF9E" Background="#1A39FF9E" Cursor="Hand"
+                  MouseLeftButtonUp="UpdatePill_Click" ToolTip="A new version is out: open the chat view for the details and the download link">
+            <TextBlock x:Name="UpdatePillText" FontSize="14" Foreground="#8DFFC6"/>
+          </Border>
+          <Button DockPanel.Dock="Right" x:Name="BenchButton" Style="{StaticResource NeonButton}" Content="RUN BENCHMARK" Click="Bench_Click" VerticalAlignment="Center"/>
+          <Button DockPanel.Dock="Right" x:Name="ResultsButton" Style="{StaticResource GhostButton}" Content="RESULTS &amp; EXPORT" Click="Results_Click" VerticalAlignment="Center"/>
+          <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="◀ CHAT" Click="ShowChat_Click" VerticalAlignment="Center"/>
+          <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="🏁 SHOOTOUT" Click="ShowShootout_Click" VerticalAlignment="Center" ToolTip="Find my fastest setup: test every model and engine back to back"/>
+          <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="🔬 HOOD" Click="ShowHood_Click" VerticalAlignment="Center" ToolTip="Under the hood: what the engine reports about itself: expert hits, MTP drafts, KV cache, where the model lives, VRAM headroom"/>
+          <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="⚙" Click="Settings_Click" VerticalAlignment="Center" ToolTip="Settings"/>
+        </DockPanel>
+
+        <!-- model + last request -->
+        <Border Grid.Row="1" Style="{StaticResource Panel}" Margin="0,20,0,20">
+          <StackPanel>
+            <TextBlock Style="{StaticResource H}" Text="M O D E L"/>
+            <Grid Style="{StaticResource Row}"><TextBlock Style="{StaticResource K}" Text="Model"/><TextBlock x:Name="MModel" Style="{StaticResource V}" Text="–"/></Grid>
+            <Grid Style="{StaticResource Row}"><TextBlock Style="{StaticResource K}" Text="Base"/><TextBlock x:Name="MBase" Style="{StaticResource V}" Text="–"/></Grid>
+            <Grid Style="{StaticResource Row}"><TextBlock Style="{StaticResource K}" Text="Quant"/><TextBlock x:Name="MQuant" Style="{StaticResource V}" Text="–"/></Grid>
+            <Grid Style="{StaticResource Row}"><TextBlock Style="{StaticResource K}" Text="Engine"/><TextBlock x:Name="MEngine" Style="{StaticResource V}" Text="–"/></Grid>
+            <Grid Style="{StaticResource Row}"><TextBlock Style="{StaticResource K}" Text="Context"/><TextBlock x:Name="MContext" Style="{StaticResource V}" Text="–"/></Grid>
+            <Grid Style="{StaticResource Row}"><TextBlock Style="{StaticResource K}" Text="KV cache"/><TextBlock x:Name="MKv" Style="{StaticResource V}" Text="–"/></Grid>
+            <Grid Style="{StaticResource Row}"><TextBlock Style="{StaticResource K}" Text="Drafting"/><TextBlock x:Name="MDraft" Style="{StaticResource V}" Text="–"/></Grid>
+            <TextBlock Style="{StaticResource H}" Text="L A S T   R E Q U E S T" Margin="0,22,0,6"/>
+            <Grid Height="46"><TextBlock Style="{StaticResource K}" Text="Reading speed" FontSize="14" VerticalAlignment="Center"/>
+              <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"><Run x:Name="LRead" Text="–" FontFamily="Bahnschrift" FontSize="30" Foreground="White"/><Run Text=" tok/s" FontSize="15" Foreground="#7F9BB8"/></TextBlock></Grid>
+            <Grid Height="46"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Style="{StaticResource K}" Text="First token" FontSize="14"/>
+                <Border x:Name="LTag" CornerRadius="6" Padding="8,1" Margin="8,0,0,0" BorderThickness="1" BorderBrush="#66FFAA00" Background="#26FFAA00" Visibility="Collapsed">
+                  <TextBlock x:Name="LTagText" Text="WARM" FontSize="12" Foreground="#FFC65C"/></Border></StackPanel>
+              <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"><Run x:Name="LTtft" Text="–" FontFamily="Bahnschrift" FontSize="30" Foreground="White"/><Run Text=" s" FontSize="15" Foreground="#7F9BB8"/></TextBlock></Grid>
+            <Grid Height="46"><TextBlock Style="{StaticResource K}" Text="Prompt" FontSize="14" VerticalAlignment="Center"/>
+              <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"><Run x:Name="LPrompt" Text="–" FontFamily="Bahnschrift" FontSize="30" Foreground="White"/><Run Text=" tok" FontSize="15" Foreground="#7F9BB8"/></TextBlock></Grid>
+            <TextBlock x:Name="LSource" FontSize="11" Foreground="#6F8AA8" TextWrapping="Wrap" Text=" " Margin="0,4,0,0"/>
+            <TextBlock x:Name="ProgText" Style="{StaticResource Small}" Text=" " Margin="0,10,0,0"/>
+            <Border x:Name="ProgTrack" Style="{StaticResource Bar}"><Border x:Name="ProgFill" CornerRadius="6" Background="{StaticResource BarFill}" HorizontalAlignment="Left" Width="0"/></Border>
+          </StackPanel>
+        </Border>
+
+        <!-- centre -->
+        <Grid Grid.Row="1" Grid.Column="1">
+          <Ellipse Width="620" Height="620" StrokeThickness="1" Stroke="#1F00E5FF" Margin="0,40,0,-80" IsHitTestVisible="False">
+            <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#0000E5FF" Offset="0.8"/><GradientStop Color="#1400E5FF" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+          </Ellipse>
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,30,0,0">
+            <TextBlock x:Name="Big" Text="–" FontFamily="Bahnschrift" FontSize="190" Foreground="#EAFFFF" HorizontalAlignment="Center" LineHeight="190" LineStackingStrategy="BlockLineHeight">
+              <TextBlock.Effect><DropShadowEffect x:Name="BigGlow" ShadowDepth="0" BlurRadius="60" Color="#0090FF" Opacity="1"/></TextBlock.Effect>
+            </TextBlock>
+            <TextBlock x:Name="BigUnit" Text="T O K E N S  /  S E C O N D" FontFamily="Bahnschrift" FontSize="26" Foreground="#7FF3FF" HorizontalAlignment="Center" Margin="0,6,0,0">
+              <TextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="10" Color="#00E5FF"/></TextBlock.Effect>
+            </TextBlock>
+            <TextBlock x:Name="BigNote" Text=" " FontSize="14" Foreground="#7F9BB8" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+              <Border Style="{StaticResource Chip}"><TextBlock FontSize="14" Foreground="#9FC4E8">peak today<Run x:Name="CPeak" Text=" –" FontFamily="Bahnschrift" FontSize="18" Foreground="White"/></TextBlock></Border>
+              <Border Style="{StaticResource Chip}"><TextBlock FontSize="14" Foreground="#9FC4E8"><Run x:Name="CAvgLabel" Text="avg this answer"/><Run x:Name="CAvg" Text=" –" FontFamily="Bahnschrift" FontSize="18" Foreground="White"/></TextBlock></Border>
+              <Border Style="{StaticResource Chip}"><TextBlock FontSize="14" Foreground="#9FC4E8">drafts accepted<Run x:Name="CDraft" Text=" –" FontFamily="Bahnschrift" FontSize="18" Foreground="White"/></TextBlock></Border>
+            </StackPanel>
+          </StackPanel>
+        </Grid>
+
+        <!-- GPU -->
+        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Panel}" Margin="0,20,0,20">
+          <StackPanel>
+            <TextBlock x:Name="GName" Style="{StaticResource H}" Text="G P U" Margin="0,0,0,2"/>
+            <TextBlock x:Name="GDriver" FontSize="11" Foreground="#6F8AA8" TextTrimming="CharacterEllipsis" Margin="0,0,0,10"/>
+            <TextBlock x:Name="GNoGpu" Visibility="Collapsed" TextWrapping="Wrap" FontSize="14" Foreground="#9FC4E8" Margin="0,20,0,0"
+                       Text="No graphics card found. The AI runs on the processor: see the CPU and RAM dials below."/>
+            <StackPanel x:Name="GPanelBody">
+            <UniformGrid Columns="2">
+              <StackPanel><local:RingGauge x:Name="G1"/><TextBlock Text="CORE TEMP" FontSize="12" Foreground="#7F9BB8" HorizontalAlignment="Center" Margin="0,2,0,8"/></StackPanel>
+              <StackPanel><local:RingGauge x:Name="G2"/><TextBlock Text="CORE CLOCK" FontSize="12" Foreground="#7F9BB8" HorizontalAlignment="Center" Margin="0,2,0,8"/></StackPanel>
+              <StackPanel><local:RingGauge x:Name="G3"/><TextBlock Text="POWER" FontSize="12" Foreground="#7F9BB8" HorizontalAlignment="Center"/></StackPanel>
+              <StackPanel><local:RingGauge x:Name="G4"/><TextBlock Text="VRAM" FontSize="12" Foreground="#7F9BB8" HorizontalAlignment="Center"/></StackPanel>
+            </UniformGrid>
+            <Grid Style="{StaticResource Row}" Margin="0,8,0,0"><TextBlock Style="{StaticResource K}" Text="Fan"/><TextBlock x:Name="GClock" Style="{StaticResource V}" Text="–"/></Grid>
+            <Grid Style="{StaticResource Row}"><TextBlock Style="{StaticResource K}" Text="Memory clock"/><TextBlock x:Name="GMem" Style="{StaticResource V}" Text="–"/></Grid>
+            <TextBlock x:Name="GLoadText" Style="{StaticResource Small}" Text="GPU load –" Margin="0,10,0,0"/>
+            <Border x:Name="GLoadTrack" Style="{StaticResource Bar}"><Border x:Name="GLoadFill" CornerRadius="6" Background="{StaticResource BarFill}" HorizontalAlignment="Left" Width="0"/></Border>
+            <Grid Style="{StaticResource Row}"><TextBlock Style="{StaticResource K}" Text="PCIe"/><TextBlock x:Name="GPcie" Style="{StaticResource V}" Text="–"/></Grid>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- bottom -->
+        <Grid Grid.Row="2" Grid.ColumnSpan="3">
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="20"/><ColumnDefinition Width="420"/></Grid.ColumnDefinitions>
+          <Border Style="{StaticResource Panel}">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Top" Style="{StaticResource H}" Text="L I V E" Margin="0,0,0,6"/>
+              <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                <Rectangle Width="18" Height="3" Fill="#00E5FF" Margin="0,0,6,0"/><TextBlock Text="writing tok/s" FontSize="13" Foreground="#9FC4E8" Margin="0,0,20,0"/>
+                <StackPanel x:Name="LegendGpuUtil" Orientation="Horizontal" VerticalAlignment="Center"><Rectangle Width="18" Height="3" Fill="#B44DFF" Margin="0,0,6,0"/><TextBlock Text="GPU %" FontSize="13" Foreground="#9FC4E8" Margin="0,0,20,0"/></StackPanel>
+                <StackPanel x:Name="LegendGpuTemp" Orientation="Horizontal" VerticalAlignment="Center"><Rectangle Width="18" Height="3" Fill="#FFB347" Margin="0,0,6,0"/><TextBlock Text="GPU °C" FontSize="13" Foreground="#9FC4E8" Margin="0,0,20,0"/></StackPanel><TextBlock Text="· last 2 minutes" FontSize="13" Foreground="#4D6A88"/>
+              </StackPanel>
+              <local:LiveChart x:Name="Chart"/>
+            </DockPanel>
+          </Border>
+          <Border Grid.Column="2" Style="{StaticResource Panel}">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#12FFFFFF" Offset="0"/><GradientStop Color="#203A1257" Offset="1"/></LinearGradientBrush>
+            </Border.Background>
+            <StackPanel>
+              <TextBlock Style="{StaticResource H}" Text="T O D A Y"/>
+              <UniformGrid Columns="2" Rows="2">
+                <StackPanel Margin="0,0,0,10"><TextBlock x:Name="TReq" Text="0" FontFamily="Bahnschrift" FontSize="34" Foreground="White"/><TextBlock Text="REQUESTS" FontSize="13" Foreground="#7F9BB8"/></StackPanel>
+                <StackPanel><TextBlock x:Name="TIn" Text="0" FontFamily="Bahnschrift" FontSize="34" Foreground="White"/><TextBlock Text="TOKENS IN" FontSize="13" Foreground="#7F9BB8"/></StackPanel>
+                <StackPanel><TextBlock x:Name="TOut" Text="0" FontFamily="Bahnschrift" FontSize="34" Foreground="White"/><TextBlock Text="TOKENS OUT" FontSize="13" Foreground="#7F9BB8"/></StackPanel>
+                <StackPanel><TextBlock x:Name="TPeak" Text="–" FontFamily="Bahnschrift" FontSize="34" Foreground="White"/><TextBlock Text="PEAK TOK/S" FontSize="13" Foreground="#7F9BB8"/></StackPanel>
+              </UniformGrid>
+              <TextBlock x:Name="CpuText" Style="{StaticResource Small}" Text="CPU –" Margin="0,12,0,0"/>
+              <Border x:Name="CpuTrack" Style="{StaticResource Bar}"><Border x:Name="CpuFill" CornerRadius="6" Background="{StaticResource BarFill}" HorizontalAlignment="Left" Width="0"/></Border>
+              <TextBlock x:Name="RamText" Style="{StaticResource Small}" Text="RAM –"/>
+              <Border x:Name="RamTrack" Style="{StaticResource Bar}" Margin="0,6,0,0"><Border x:Name="RamFill" CornerRadius="6" Background="{StaticResource BarFill}" HorizontalAlignment="Left" Width="0"/></Border>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Grid>
+      <TextBlock x:Name="SelfText" Text=" " FontSize="11" Foreground="#4D6A88" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,40,6"/>
+
+      <!-- benchmark / results overlay -->
+      <Grid x:Name="Overlay" Visibility="Collapsed" Background="#FA05070F">
+        <Border Style="{StaticResource Panel}" Margin="60,50" Padding="30,24" Background="#F00A1020">
+          <DockPanel>
+            <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="0,0,0,10">
+              <TextBlock x:Name="OvTitle" Text="BENCHMARK" FontFamily="Bahnschrift" FontSize="26" Foreground="#7FF3FF" VerticalAlignment="Center">
+                <TextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="14" Color="#00E5FF"/></TextBlock.Effect></TextBlock>
+              <Button DockPanel.Dock="Right" x:Name="OvClose" Style="{StaticResource GhostButton}" Content="CLOSE" Click="OvClose_Click"/>
+              <Button DockPanel.Dock="Right" x:Name="OvCancel" Style="{StaticResource GhostButton}" Content="CANCEL RUN" Click="OvCancel_Click"/>
+              <Button DockPanel.Dock="Right" x:Name="OvReceipt" Style="{StaticResource GhostButton}" Content="RECEIPT" Click="OvReceipt_Click"/>
+              <Button DockPanel.Dock="Right" x:Name="OvExport" Style="{StaticResource NeonButton}" Content="SHARE IMAGE" Click="OvShare_Click"/>
+            </DockPanel>
+            <!-- which results to look at -->
+            <StackPanel DockPanel.Dock="Top" x:Name="OvViews" Orientation="Horizontal" Margin="0,0,0,10">
+              <RadioButton x:Name="ViewSpeed" Style="{StaticResource TabPill}" Content="SPEED" Tag="speed" GroupName="view" IsChecked="True" Checked="View_Checked" FontSize="16"/>
+              <RadioButton x:Name="ViewQuality" Style="{StaticResource TabPill}" Content="QUALITY" Tag="quality" GroupName="view" Checked="View_Checked" FontSize="16"/>
+              <RadioButton x:Name="ViewSxS" Style="{StaticResource TabPill}" Content="SPEED × SMARTS" Tag="sxs" GroupName="view" Checked="View_Checked" FontSize="16"/>
+              <RadioButton x:Name="ViewCompare" Style="{StaticResource TabPill}" Content="COMPARE RUNS" Tag="compare" GroupName="view" Checked="View_Checked" FontSize="16"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Top" x:Name="OvProgressBox">
+              <TextBlock x:Name="OvProgress" Text=" " FontSize="15" Foreground="#9FC4E8"/>
+              <Border x:Name="OvTrack" Style="{StaticResource Bar}"><Border x:Name="OvFill" CornerRadius="6" Background="{StaticResource BarFill}" HorizontalAlignment="Left" Width="0"/></Border>
+            </StackPanel>
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" x:Name="OvBottom">
+              <TextBlock DockPanel.Dock="Left" Text="Compare with:" FontSize="14" Foreground="#7F9BB8" VerticalAlignment="Center" Margin="0,0,10,0"/>
+              <WrapPanel x:Name="OvHistory" DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,10,0"/>
+              <TextBlock x:Name="OvFine" FontSize="11.5" Foreground="#6F8AA8" TextWrapping="Wrap" Margin="20,0,0,0" VerticalAlignment="Center"/>
+            </DockPanel>
+            <Grid>
+            <Grid x:Name="OvBody">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/><RowDefinition Height="320"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+              </Grid.RowDefinitions>
+              <!-- prompt-size selector -->
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,2,0,6">
+                <TextBlock Text="PROMPT SIZE" FontFamily="Bahnschrift" FontSize="13" Foreground="#6FA8D8" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                <RadioButton x:Name="Sz500" Style="{StaticResource SizePill}" Content="500 tokens" Tag="short" GroupName="sz" Checked="Size_Checked" IsChecked="True"/>
+                <RadioButton x:Name="Sz20K" Style="{StaticResource SizePill}" Content="20K" Tag="medium" GroupName="sz" Checked="Size_Checked"/>
+                <RadioButton x:Name="Sz50K" Style="{StaticResource SizePill}" Content="50K" Tag="long" GroupName="sz" Checked="Size_Checked"/>
+                <RadioButton x:Name="Sz100K" Style="{StaticResource SizePill}" Content="100K" Tag="verylong" GroupName="sz" Checked="Size_Checked"/>
+              </StackPanel>
+              <!-- dials -->
+              <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="360"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <local:BigDial x:Name="DWrite"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Text="FIRST-WORD WAIT" FontFamily="Bahnschrift" FontSize="16" Foreground="#6FA8D8" HorizontalAlignment="Center"/>
+                  <TextBlock x:Name="DTtft" Text="–" FontFamily="Bahnschrift" FontSize="96" Foreground="#EAFFFF" HorizontalAlignment="Center" Margin="0,4,0,0">
+                    <TextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="40" Color="#0090FF"/></TextBlock.Effect>
+                  </TextBlock>
+                  <TextBlock x:Name="DTtftUnit" Text="SECONDS · COLD" FontFamily="Bahnschrift" FontSize="18" Foreground="#7FF3FF" HorizontalAlignment="Center"/>
+                  <Border Style="{StaticResource Chip}" HorizontalAlignment="Center" Margin="0,14,0,0">
+                    <TextBlock FontSize="14" Foreground="#9FC4E8">warm (cached)<Run x:Name="DTtftWarm" Text=" –" FontFamily="Bahnschrift" FontSize="18" Foreground="White"/></TextBlock>
+                  </Border>
+                  <TextBlock x:Name="DTtftSub" Text=" " FontSize="13" Foreground="#7F9BB8" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                </StackPanel>
+                <local:BigDial x:Name="DRead" Grid.Column="2"/>
+              </Grid>
+              <!-- tabs -->
+              <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,8">
+                <RadioButton x:Name="TabDetails" Style="{StaticResource TabPill}" Content="DETAILS" GroupName="tab" IsChecked="True" Checked="Tab_Checked"/>
+                <RadioButton x:Name="TabInfo" Style="{StaticResource TabPill}" Content="RUN INFO" GroupName="tab" Checked="Tab_Checked"/>
+              </StackPanel>
+              <Border Grid.Row="3" BorderThickness="1" BorderBrush="#2E7FC8FF" CornerRadius="12" Padding="16,12" Background="#08FFFFFF">
+                <Grid>
+                  <Grid x:Name="PaneDetails">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="30"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <local:BenchChart x:Name="OvWrite"/>
+                    <local:BenchChart x:Name="OvRead" Grid.Column="2"/>
+                    <TextBlock x:Name="OvTable" Grid.Row="1" Grid.ColumnSpan="3" FontFamily="Cascadia Mono, Consolas" FontSize="13" Foreground="#CFE8FF" Margin="0,10,0,0"/>
+                  </Grid>
+                  <ScrollViewer x:Name="PaneInfo" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <TextBlock x:Name="OvInfo" FontFamily="Cascadia Mono, Consolas" FontSize="13" Foreground="#CFE8FF" TextWrapping="Wrap"/>
+                  </ScrollViewer>
+                </Grid>
+              </Border>
+            </Grid>
+
+            <!-- start: pick what to measure -->
+            <Grid x:Name="OvStart" Visibility="Collapsed">
+              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="900">
+                <TextBlock Text="What should the benchmark measure?" FontFamily="Bahnschrift" FontSize="30" Foreground="#EAFFFF" HorizontalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,26,0,0">
+                  <RadioButton x:Name="ModeSpeed" Style="{StaticResource SizePill}" Content="SPEED ONLY" Tag="speed" GroupName="mode" Checked="Mode_Checked" FontSize="18"/>
+                  <RadioButton x:Name="ModeQuality" Style="{StaticResource SizePill}" Content="QUALITY ONLY" Tag="quality" GroupName="mode" Checked="Mode_Checked" FontSize="18"/>
+                  <RadioButton x:Name="ModeBoth" Style="{StaticResource SizePill}" Content="BOTH" Tag="both" GroupName="mode" Checked="Mode_Checked" FontSize="18" IsChecked="True"/>
+                </StackPanel>
+                <TextBlock x:Name="ModeAbout" FontSize="17" Foreground="#9FC4E8" TextWrapping="Wrap" TextAlignment="Center" Margin="0,26,0,0" LineHeight="26"/>
+                <TextBlock x:Name="ModeCats" FontSize="14" Foreground="#6F8AA8" TextWrapping="Wrap" TextAlignment="Center" Margin="0,14,0,0" LineHeight="22"/>
+                <Button x:Name="ModeStart" Style="{StaticResource NeonButton}" Content="START" Click="ModeStart_Click" HorizontalAlignment="Center" Margin="0,30,0,0" FontSize="18"/>
+                <TextBlock Text="Nothing about the AI's settings is changed. You can cancel at any time." FontSize="13" Foreground="#5F7A96" HorizontalAlignment="Center" Margin="0,14,0,0"/>
+              </StackPanel>
+            </Grid>
+
+            <!-- quality results -->
+            <Grid x:Name="QBody" Visibility="Collapsed">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="500"/><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <StackPanel>
+                <local:BigDial x:Name="QDial" Height="330"/>
+                <UniformGrid x:Name="QMinis" Columns="3" Margin="0,4,0,0"/>
+                <TextBlock x:Name="QNote" FontSize="12" Foreground="#6F8AA8" TextWrapping="Wrap" Margin="6,10,6,0" LineHeight="18"/>
+              </StackPanel>
+              <Border Grid.Column="2" BorderThickness="1" BorderBrush="#2E7FC8FF" CornerRadius="12" Padding="16,12" Background="#08FFFFFF">
+                <Grid>
+                  <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" LastChildFill="False">
+                      <TextBlock Text="TASKS" FontFamily="Bahnschrift" FontSize="16" Foreground="#6FA8D8" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                      <RadioButton x:Name="QfAll" Style="{StaticResource SizePill}" Content="ALL" Tag="all" GroupName="qf" IsChecked="True" Checked="QFilter_Checked" FontSize="13"/>
+                      <RadioButton x:Name="QfFailed" Style="{StaticResource SizePill}" Content="FAILED" Tag="failed" GroupName="qf" Checked="QFilter_Checked" FontSize="13"/>
+                      <RadioButton x:Name="QfIncons" Style="{StaticResource SizePill}" Content="INCONSISTENT" Tag="incons" GroupName="qf" Checked="QFilter_Checked" FontSize="13"/>
+                      <TextBlock DockPanel.Dock="Right" Text="Click a task to see what the model answered" FontSize="12" Foreground="#5F7A96" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="QList"/></ScrollViewer>
+                  </DockPanel>
+                  <Border x:Name="QDetail" Visibility="Collapsed" Background="#0B1224" CornerRadius="10" BorderThickness="1" BorderBrush="#597FF3FF" Padding="18,14">
+                    <DockPanel>
+                      <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="0,0,0,8">
+                        <TextBlock x:Name="QDetailTitle" FontFamily="Bahnschrift" FontSize="20" Foreground="#7FF3FF" VerticalAlignment="Center"/>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="BACK TO TASKS" Click="QDetailClose_Click"/>
+                      </DockPanel>
+                      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="QDetailBody"/></ScrollViewer>
+                    </DockPanel>
+                  </Border>
+                </Grid>
+              </Border>
+            </Grid>
+
+            <!-- speed and quality on one screen -->
+            <Grid x:Name="SxSBody" Visibility="Collapsed">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="430"/><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+              <local:BigDial x:Name="SxSWrite"/>
+              <local:BigDial x:Name="SxSQual" Grid.Row="1"/>
+              <Border Grid.Column="2" Grid.RowSpan="2" BorderThickness="1" BorderBrush="#2E7FC8FF" CornerRadius="12" Padding="18,14" Background="#08FFFFFF">
+                <local:ScatterChart x:Name="SxSChart"/>
+              </Border>
+            </Grid>
+
+            <!-- compare saved runs side by side -->
+            <DockPanel x:Name="CmpBody" Visibility="Collapsed">
+              <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                <TextBlock x:Name="CmpHint" FontSize="14" Foreground="#9FC4E8" Margin="0,0,0,8"/>
+                <WrapPanel x:Name="CmpPick"/>
+              </StackPanel>
+              <TextBlock DockPanel.Dock="Bottom" x:Name="CmpFoot" FontSize="12" Foreground="#6F8AA8" TextWrapping="Wrap" Margin="0,8,0,0"/>
+              <Border BorderThickness="1" BorderBrush="#2E7FC8FF" CornerRadius="12" Padding="16,10" Background="#08FFFFFF">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><Grid x:Name="CmpGrid"/></ScrollViewer>
+              </Border>
+            </DockPanel>
+            </Grid>
+          </DockPanel>
+        </Border>
+      </Grid>
+
+      <!-- share image: preview, size, privacy -->
+      <Grid x:Name="ShareOverlay" Visibility="Collapsed" Background="#F505070F">
+        <Border Style="{StaticResource Panel}" Margin="70,50" Padding="28,22" Background="#F00A1020">
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="28"/><ColumnDefinition Width="380"/></Grid.ColumnDefinitions>
+            <Border BorderThickness="1" BorderBrush="#2E7FC8FF" CornerRadius="12" Background="#05000000" Padding="10">
+              <Image x:Name="SharePreview" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+            </Border>
+            <StackPanel Grid.Column="2">
+              <TextBlock Text="SHARE IMAGE" FontFamily="Bahnschrift" FontSize="26" Foreground="#7FF3FF">
+                <TextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="14" Color="#00E5FF"/></TextBlock.Effect></TextBlock>
+              <TextBlock Text="Saves a PNG and copies it, so you can paste it straight into a Facebook post or comment (Ctrl+V)." FontSize="13" Foreground="#9FC4E8" TextWrapping="Wrap" Margin="0,8,0,18"/>
+              <TextBlock Text="SIZE" FontFamily="Bahnschrift" FontSize="13" Foreground="#6FA8D8" Margin="0,0,0,8"/>
+              <RadioButton x:Name="ShareSquare" Style="{StaticResource SizePill}" Content="SQUARE 1080 × 1080 · feeds" Tag="square" GroupName="share" IsChecked="True" Checked="ShareOpt_Changed" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+              <RadioButton x:Name="ShareWide" Style="{StaticResource SizePill}" Content="WIDE 1200 × 630 · links" Tag="wide" GroupName="share" Checked="ShareOpt_Changed" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+              <RadioButton x:Name="ShareDetail" Style="{StaticResource SizePill}" Content="DETAILED CARD (speed charts)" Tag="detail" GroupName="share" Checked="ShareOpt_Changed" HorizontalAlignment="Left" Margin="0,0,0,18"/>
+              <TextBlock Text="PRIVACY" FontFamily="Bahnschrift" FontSize="13" Foreground="#6FA8D8" Margin="0,0,0,8"/>
+              <ToggleButton x:Name="ShareHideModel" Style="{StaticResource TogglePill}" Content="Hide the model's own name" Checked="ShareOpt_Changed" Unchecked="ShareOpt_Changed" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+              <ToggleButton x:Name="ShareHidePc" Style="{StaticResource TogglePill}" Content="Hide PC details (graphics card)" Checked="ShareOpt_Changed" Unchecked="ShareOpt_Changed" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+              <TextBlock Text="Never on the image: your user name, folders, file paths or chat text." FontSize="12" Foreground="#6F8AA8" TextWrapping="Wrap" Margin="0,4,0,22"/>
+              <Button x:Name="ShareSave" Style="{StaticResource NeonButton}" Content="SAVE &amp; COPY" Click="ShareSave_Click" HorizontalAlignment="Left"/>
+              <TextBlock x:Name="ShareStatus" FontSize="13" Foreground="#8DFFC6" TextWrapping="Wrap" Margin="0,14,0,0"/>
+              <Button Style="{StaticResource GhostButton}" Content="CLOSE" Click="ShareClose_Click" HorizontalAlignment="Left" Margin="0,22,0,0"/>
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+  </Viewbox>
+
+  <!-- ===================== CHAT VIEW (default) ===================== -->
+  <Grid x:Name="ChatView">
+    <Grid.Background>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#0B1A36" Offset="0"/><GradientStop Color="#05070F" Offset="0.45"/><GradientStop Color="#1C0A2E" Offset="1"/>
+      </LinearGradientBrush>
+    </Grid.Background>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="270"/><ColumnDefinition Width="*"/><ColumnDefinition Width="340"/></Grid.ColumnDefinitions>
+
+    <!-- chat list -->
+    <Border Margin="16,16,8,16" Style="{StaticResource Panel}" Padding="14,16">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" FontFamily="Bahnschrift" FontSize="22" Foreground="#7FF3FF" Margin="2,0,0,14"><Run Text="TIRED&apos;S" Foreground="#6FA8D8"/><Run Text=" AI MONITOR"/>
+          <TextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="14" Color="#00E5FF"/></TextBlock.Effect></TextBlock>
+        <Button DockPanel.Dock="Top" Style="{StaticResource NeonButton}" Content="+  NEW CHAT" Margin="0,0,0,12" Click="NewChat_Click"/>
+        <TextBox DockPanel.Dock="Top" x:Name="ChatSearch" Style="{StaticResource InputBox}" Margin="0,0,0,10" TextChanged="ChatSearch_Changed" Tag="Search chats"/>
+        <TextBlock DockPanel.Dock="Bottom" Text="Right-click a chat to rename or delete it." FontSize="11" Foreground="#4D6A88" Margin="2,8,0,0" TextWrapping="Wrap"/>
+        <ListBox x:Name="ChatList" Style="{StaticResource ChatListBox}" SelectionChanged="ChatList_Changed">
+          <ListBox.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="Rename…" Click="RenameChat_Click"/>
+              <MenuItem Header="Delete…" Click="DeleteChat_Click"/>
+            </ContextMenu>
+          </ListBox.ContextMenu>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <!-- conversation -->
+    <DockPanel Grid.Column="1" Margin="8,16,8,16">
+      <Border DockPanel.Dock="Top" Style="{StaticResource Panel}" Padding="18,12" Margin="0,0,0,12">
+        <DockPanel>
+          <ToggleButton DockPanel.Dock="Right" x:Name="UnsureToggle" Style="{StaticResource TogglePill}" Content="UNSURE WORDS ON" Checked="UnsureToggle_Changed" Unchecked="UnsureToggle_Changed" Margin="12,0,0,0" Visibility="Collapsed"
+                        ToolTip="Underline the words the AI was unsure about (amber; very unsure in red). Hover one to see what it almost wrote. It shows uncertainty, not truth."/>
+          <ToggleButton DockPanel.Dock="Right" x:Name="ThinkToggle" Style="{StaticResource TogglePill}" Content="THINKING OFF" Checked="Think_Changed" Unchecked="Think_Changed" Margin="12,0,0,0"/>
+          <TextBlock DockPanel.Dock="Left" Text="PERSONA" FontFamily="Bahnschrift" FontSize="13" Foreground="#6FA8D8" VerticalAlignment="Center" Margin="0,0,10,0"/>
+          <!-- wraps onto a second row when the window is too narrow for all the personas -->
+          <WrapPanel x:Name="PersonaBar" VerticalAlignment="Center"/>
+        </DockPanel>
+      </Border>
+      <Border DockPanel.Dock="Bottom" Style="{StaticResource Panel}" Padding="14,12" Margin="0,12,0,0">
+        <DockPanel>
+          <!-- 🛠 WORKSPACE: the chat's project folder and the files the AI made (read-only here) -->
+          <Border DockPanel.Dock="Top" x:Name="WsPanel" Visibility="Collapsed" Margin="0,0,0,10" Padding="10,6" CornerRadius="8" Background="#1400E5FF" BorderBrush="#5500E5FF" BorderThickness="1">
+            <StackPanel>
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Left" x:Name="WsPanelTitle" Text="🛠 WORKSPACE" FontFamily="Bahnschrift" FontSize="12" Foreground="#7FF3FF" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <WrapPanel DockPanel.Dock="Right" HorizontalAlignment="Right">
+                  <Button x:Name="WsUndoButton" Style="{StaticResource GhostButton}" Content="↶ UNDO LAST TURN" Click="WsUndo_Click" Margin="6,2,0,2" IsEnabled="False"
+                          ToolTip="Put this chat's project files back as they were before the AI's last answer (build output like bin and obj is left alone)."/>
+                  <Button x:Name="WsFilesButton" Style="{StaticResource GhostButton}" Content="FILES" Click="WsFiles_Click" Margin="6,2,0,2" ToolTip="The files in this chat's project (● = made or changed in the last answer). Click one to view it."/>
+                  <Button Style="{StaticResource GhostButton}" Content="OPEN FOLDER" Click="WsOpenFolder_Click" Margin="6,2,0,2"/>
+                  <Button Style="{StaticResource GhostButton}" Content="COPY TO…" Click="WsCopyTo_Click" Margin="6,2,0,2" ToolTip="Copy the project (without build output) to a folder you pick outside the workspace."/>
+                  <Button Style="{StaticResource GhostButton}" Content="CHANGE…" Click="WsChange_Click" Margin="6,2,0,2" ToolTip="Work on an existing project in the workspace instead of this chat's own folder."/>
+                </WrapPanel>
+              </DockPanel>
+              <TextBlock x:Name="WsPath" FontSize="12" Foreground="#9FC4E8" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="WsUndoStatus" Visibility="Collapsed" FontSize="12" Foreground="#9FC4E8" TextWrapping="Wrap" Margin="0,4,0,0"/>
+              <WrapPanel x:Name="WsFileList" Visibility="Collapsed" Margin="0,4,0,0"/>
+            </StackPanel>
+          </Border>
+          <!-- what the AI may use in the next answer -->
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+              <ToggleButton x:Name="WebToggle" Style="{StaticResource TogglePill}" Content="🌐 WEB OFF" Margin="0,0,0,0" VerticalAlignment="Center" Checked="WebToggle_Changed" Unchecked="WebToggle_Changed"
+                            ToolTip="Let the AI search the web and read pages. Only the search words and the pages it opens leave this PC; this PC and your home network are never reached."/>
+              <ToggleButton x:Name="ImagesToggle" Style="{StaticResource TogglePill}" Content="🎨 IMAGES ON" IsChecked="True" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" Checked="ImagesToggle_Changed" Unchecked="ImagesToggle_Changed"/>
+              <ToggleButton x:Name="WorkspaceToggle" Style="{StaticResource TogglePill}" Content="🛠 WORKSPACE OFF" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" Checked="WorkspaceToggle_Changed" Unchecked="WorkspaceToggle_Changed"/>
+              <Button x:Name="WsModeButton" Style="{StaticResource GhostButton}" Content="MODE: ASK ▾" Margin="6,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" Click="WsMode_Click"
+                      ToolTip="How much the Workspace AI may do without asking: Ask, Auto or Read-only."/>
+            </StackPanel>
+          <WrapPanel DockPanel.Dock="Top" x:Name="AttachBar"/>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <Button Style="{StaticResource GhostButton}" Content="📎 ATTACH" Click="Attach_Click" VerticalAlignment="Bottom" Margin="0,0,12,0" ToolTip="Attach a picture (PNG/JPG) or a text or code file. Ctrl+V in the message box pastes a screenshot."/>
+            <TextBox Grid.Column="1" x:Name="Input" Style="{StaticResource InputBox}" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="220"
+                     VerticalScrollBarVisibility="Auto" PreviewKeyDown="Input_KeyDown" Tag="Message the AI   (Enter sends, Shift+Enter for a new line)"/>
+            <Grid Grid.Column="2" VerticalAlignment="Bottom">
+              <Button x:Name="SendButton" Style="{StaticResource NeonButton}" Content="SEND" Click="Send_Click"/>
+              <Button x:Name="StopButton" Style="{StaticResource StopButton}" Content="■  STOP" Click="Stop_Click" Visibility="Collapsed"/>
+            </Grid>
+          </Grid>
+        </DockPanel>
+      </Border>
+      <Grid>
+        <ScrollViewer x:Name="MsgScroll" VerticalScrollBarVisibility="Auto" Padding="6,0,10,0">
+          <StackPanel x:Name="MsgPanel" MaxWidth="980"/>
+        </ScrollViewer>
+        <StackPanel x:Name="EmptyHint" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+          <TextBlock Text="Chat with your local AI" FontFamily="Bahnschrift" FontSize="30" Foreground="#7FF3FF" HorizontalAlignment="Center">
+            <TextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="20" Color="#00E5FF"/></TextBlock.Effect></TextBlock>
+          <TextBlock x:Name="EmptyModel" Text=" " FontSize="15" Foreground="#7F9BB8" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+          <TextBlock x:Name="EmptyWhere" Text=" " TextWrapping="Wrap" TextAlignment="Center" MaxWidth="760" FontSize="13" Foreground="#4D6A88" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+        </StackPanel>
+      </Grid>
+    </DockPanel>
+
+    <!-- live side panel -->
+    <Border Grid.Column="2" Margin="8,16,16,16" Style="{StaticResource Panel}" Padding="18,16">
+      <DockPanel>
+        <!-- the bottom lines come first, so they always get their room: when a card shows, the top part gives way, never these -->
+        <Grid DockPanel.Dock="Bottom" Margin="0,10,0,0">   <!-- three buttons share the panel's width, so none is cut off -->
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <Button Grid.Column="0" Style="{StaticResource GhostButton}" Content="⚙ SETTINGS" Margin="0,0,8,0" Padding="4,10" FontSize="13" Click="Settings_Click"/>
+          <Button Grid.Column="1" Style="{StaticResource GhostButton}" Content="🏁" Margin="0,0,8,0" Padding="12,10" FontSize="13" Click="ShowShootout_Click" ToolTip="Shootout: find my fastest setup"/>
+          <Button Grid.Column="2" Style="{StaticResource GhostButton}" Content="DASHBOARD ▶" Margin="0" Padding="4,10" FontSize="13" Click="ShowDash_Click"/>
+        </Grid>
+        <TextBlock DockPanel.Dock="Bottom" x:Name="SSelf" Text=" " FontSize="11" Foreground="#6F8AA8" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+        <TextBlock DockPanel.Dock="Bottom" x:Name="SToday" Text=" " FontSize="12" Foreground="#9FC4E8" Margin="0,6,0,0" TextWrapping="Wrap"/>
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+          <TextBlock Text="L A S T   R E Q U E S T" FontFamily="Bahnschrift" FontSize="12" Foreground="#6FA8D8" Margin="0,0,0,4"/>
+          <TextBlock x:Name="SLast" Text="–" FontSize="13" Foreground="#DCEEFF" TextWrapping="Wrap"/>
+        </StackPanel>
+        <local:LiveChart DockPanel.Dock="Bottom" x:Name="SChart" Margin="0,10,0,0" Height="90"/>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+          <Border x:Name="SPill" Style="{StaticResource Pill}" Margin="0">
+            <StackPanel Orientation="Horizontal">
+              <Ellipse x:Name="SDot" Width="8" Height="8" Fill="#39FF9E" Margin="0,0,8,0" VerticalAlignment="Center"/>
+              <TextBlock x:Name="SState" Text="CONNECTING" FontSize="13" Foreground="#8DFFC6"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Top" x:Name="SQueue" Text=" " FontSize="13" Foreground="#AEF6FF" Margin="2,8,0,0"/>
+        <Border DockPanel.Dock="Top" x:Name="SWarn" Style="{StaticResource Pill}" Margin="0,8,0,0" HorizontalAlignment="Left" Visibility="Collapsed" BorderBrush="#FF4D6A" Background="#26FF4D6A">
+          <TextBlock x:Name="SWarnText" FontSize="13" Foreground="#FF9AAA"/>
+        </Border>
+        <!-- Strata updated itself: the speed check after it, and the one-click rollback -->
+        <Border DockPanel.Dock="Top" x:Name="StrataCard" Visibility="Collapsed" Margin="0,10,0,0" Padding="12,10" CornerRadius="10" BorderThickness="1" BorderBrush="#5500E5FF" Background="#1400E5FF">
+          <StackPanel>
+            <TextBlock x:Name="StrataTitle" FontFamily="Bahnschrift" FontSize="13" Foreground="#7FF3FF" TextWrapping="Wrap"/>
+            <TextBlock x:Name="StrataText" FontSize="12" Foreground="#C8DCF0" TextWrapping="Wrap" Margin="0,4,0,0"/>
+            <WrapPanel x:Name="StrataButtons" Margin="0,6,0,0"/>
+          </StackPanel>
+        </Border>
+        <!-- a newer Tired's AI Monitor is out (notify only: nothing is downloaded) -->
+        <Border DockPanel.Dock="Top" x:Name="UpdateCard" Visibility="Collapsed" Margin="0,10,0,0" Padding="12,10" CornerRadius="10" BorderThickness="1" BorderBrush="#7739FF9E" Background="#1439FF9E">
+          <StackPanel>
+            <TextBlock x:Name="UpdateTitle" FontFamily="Bahnschrift" FontSize="13" Foreground="#8DFFC6" TextWrapping="Wrap"/>
+            <TextBlock x:Name="UpdateText" FontSize="12" Foreground="#C8DCF0" TextWrapping="Wrap" Margin="0,4,0,0" MaxHeight="110" TextTrimming="CharacterEllipsis"/>
+            <WrapPanel Margin="0,6,0,0">
+              <Button x:Name="UpdateOpen" Style="{StaticResource SmallGhostButton}" Content="OPEN DOWNLOAD PAGE" Margin="0,4,6,0" Click="UpdateOpen_Click" ToolTip="Opens the release page in your browser. Nothing is downloaded or installed by Tired's AI Monitor."/>
+              <Button x:Name="UpdateSkip" Style="{StaticResource SmallGhostButton}" Content="SKIP THIS VERSION" Margin="0,4,6,0" Click="UpdateSkip_Click" ToolTip="Don't show this version again (a newer one will still show)."/>
+              <Button x:Name="UpdateLater" Style="{StaticResource SmallGhostButton}" Content="REMIND ME LATER" Margin="0,4,6,0" Click="UpdateLater_Click" ToolTip="Hide it for 3 days."/>
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+        <TextBlock DockPanel.Dock="Top" x:Name="SBig" Text="–" FontFamily="Bahnschrift" FontSize="104" Foreground="#EAFFFF" HorizontalAlignment="Center" Margin="0,6,0,-10">
+          <TextBlock.Effect><DropShadowEffect x:Name="SBigGlow" ShadowDepth="0" BlurRadius="45" Color="#0090FF"/></TextBlock.Effect>
+        </TextBlock>
+        <TextBlock DockPanel.Dock="Top" Text="T O K E N S  /  S E C O N D" FontFamily="Bahnschrift" FontSize="15" Foreground="#7FF3FF" HorizontalAlignment="Center">
+          <TextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="8" Color="#00E5FF"/></TextBlock.Effect></TextBlock>
+        <TextBlock DockPanel.Dock="Top" x:Name="SNote" Text=" " FontSize="12" Foreground="#7F9BB8" HorizontalAlignment="Center" Margin="0,4,0,6" TextTrimming="CharacterEllipsis"/>
+        <TextBlock DockPanel.Dock="Top" x:Name="SProg" Text=" " FontSize="12" Foreground="#7F9BB8"/>
+        <Border DockPanel.Dock="Top" x:Name="SProgTrack" Style="{StaticResource Bar}" Margin="0,4,0,8"><Border x:Name="SProgFill" CornerRadius="6" Background="{StaticResource BarFill}" HorizontalAlignment="Left" Width="0"/></Border>
+        <TextBlock DockPanel.Dock="Top" x:Name="SNoGpu" Visibility="Collapsed" TextWrapping="Wrap" FontSize="12" Foreground="#9FC4E8" Margin="0,6,0,0"
+                   Text="No graphics card readings: the AI runs on the processor (CPU and RAM are on the dashboard)."/>
+        <!-- the gauges take what's left and shrink when a card needs the room (never clipped) -->
+        <Viewbox Stretch="Uniform" StretchDirection="DownOnly" VerticalAlignment="Top">
+          <UniformGrid Columns="2" Width="270">
+            <StackPanel><local:RingGauge x:Name="SG1"/><TextBlock Text="GPU TEMP" FontSize="11" Foreground="#7F9BB8" HorizontalAlignment="Center"/></StackPanel>
+            <StackPanel><local:RingGauge x:Name="SG2"/><TextBlock Text="GPU LOAD" FontSize="11" Foreground="#7F9BB8" HorizontalAlignment="Center"/></StackPanel>
+            <StackPanel Margin="0,6,0,0"><local:RingGauge x:Name="SG3"/><TextBlock Text="POWER" FontSize="11" Foreground="#7F9BB8" HorizontalAlignment="Center"/></StackPanel>
+            <StackPanel Margin="0,6,0,0"><local:RingGauge x:Name="SG4"/><TextBlock Text="VRAM" FontSize="11" Foreground="#7F9BB8" HorizontalAlignment="Center"/></StackPanel>
+          </UniformGrid>
+        </Viewbox>
+      </DockPanel>
+    </Border>
+  </Grid>
+
+  <!-- ===================== SETUP WIZARD (first run; Settings > Run setup again) ===================== -->
+  <Grid x:Name="WizardOverlay" Visibility="Collapsed">
+    <Grid.Background>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FA0B1A36" Offset="0"/><GradientStop Color="#FA05070F" Offset="0.5"/><GradientStop Color="#FA1C0A2E" Offset="1"/>
+      </LinearGradientBrush>
+    </Grid.Background>
+    <Border Style="{StaticResource Panel}" Width="900" Height="640" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="40,32" Background="#E60A1020">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="0,0,0,6">
+          <TextBlock FontFamily="Bahnschrift" FontSize="22" Foreground="#7FF3FF"><Run Text="TIRED&apos;S" Foreground="#6FA8D8"/><Run Text=" AI MONITOR"/>
+            <TextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="14" Color="#00E5FF"/></TextBlock.Effect></TextBlock>
+          <TextBlock DockPanel.Dock="Right" x:Name="WzStep" FontFamily="Bahnschrift" FontSize="14" Foreground="#6FA8D8" VerticalAlignment="Center"/>
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Top" x:Name="WzTitle" FontFamily="Bahnschrift" FontSize="34" Foreground="#EAFFFF" Margin="0,18,0,6">
+          <TextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="24" Color="#0090FF"/></TextBlock.Effect></TextBlock>
+        <TextBlock DockPanel.Dock="Top" x:Name="WzText" FontSize="15" Foreground="#9FC4E8" TextWrapping="Wrap" Margin="0,0,0,18"/>
+        <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="0,16,0,0">
+          <Button x:Name="WzBack" Style="{StaticResource GhostButton}" Content="BACK" Margin="0" Click="WzBack_Click"/>
+          <Button DockPanel.Dock="Right" x:Name="WzNext" Style="{StaticResource NeonButton}" Content="NEXT" Click="WzNext_Click"/>
+          <Button DockPanel.Dock="Right" x:Name="WzSkip" Style="{StaticResource GhostButton}" Content="SKIP" Click="WzSkip_Click"/>
+        </DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto"><ContentControl x:Name="WzBody"/></ScrollViewer>
+      </DockPanel>
+    </Border>
+  </Grid>
+
+  <!-- ===================== SETTINGS ===================== -->
+  <Grid x:Name="SettingsOverlay" Visibility="Collapsed" Background="#F005070F">
+    <Border Style="{StaticResource Panel}" Width="900" MaxHeight="760" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="36,28" Background="#F00A1020">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="0,0,0,14">
+          <TextBlock Text="SETTINGS" FontFamily="Bahnschrift" FontSize="26" Foreground="#7FF3FF" VerticalAlignment="Center">
+            <TextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="14" Color="#00E5FF"/></TextBlock.Effect></TextBlock>
+          <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="CLOSE" Click="SettingsClose_Click"/>
+          <Button DockPanel.Dock="Right" Style="{StaticResource NeonButton}" Content="SAVE" Click="SettingsSave_Click"/>
+          <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="ABOUT" Click="ShowAbout_Click" ToolTip="Version, licence, notices and known issues"/>
+        </DockPanel>
+        <ScrollViewer x:Name="SetScroll" VerticalScrollBarVisibility="Auto">
+          <StackPanel>
+            <TextBlock Style="{StaticResource H}" Text="A I   E N G I N E"/>
+            <DockPanel Margin="0,0,0,18">
+              <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="RUN SETUP AGAIN" Click="SetupAgain_Click"/>
+              <TextBlock x:Name="SetEngine" FontSize="15" Foreground="#DCEEFF" TextWrapping="Wrap" VerticalAlignment="Center"/>
+            </DockPanel>
+            <TextBlock Style="{StaticResource H}" Text="P E R S O N A S"/>
+            <TextBlock Text="Persona folder (each persona is a folder with system.txt + persona.json)" FontSize="13" Foreground="#7F9BB8" Margin="0,0,0,6"/>
+            <DockPanel Margin="0,0,0,10">
+              <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="EDIT PERSONAS" Click="EditPersonas_Click"/>
+              <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="BROWSE" Click="BrowsePersonaFolder_Click"/>
+              <TextBox x:Name="SetPersonaFolder" Style="{StaticResource InputBox}" Tag="(the default folder in your profile)"/>
+            </DockPanel>
+            <TextBlock Text="Identity line (optional): goes first in every persona, and alone for &quot;no persona&quot;. For example: You are ___, running locally on ___'s PC." FontSize="13" Foreground="#7F9BB8" TextWrapping="Wrap" Margin="0,4,0,6"/>
+            <TextBox x:Name="SetIdentity" Style="{StaticResource InputBox}" AcceptsReturn="False" TextWrapping="Wrap" Tag="(none)" Margin="0,0,0,18"/>
+            <TextBlock Style="{StaticResource H}" Text="G R A P H I C S   C A R D"/>
+            <TextBlock x:Name="SetGpuNow" FontSize="14" Foreground="#DCEEFF" TextWrapping="Wrap" Margin="0,0,0,8"/>
+            <WrapPanel x:Name="SetGpuPills" Margin="0,0,0,6"/>
+            <TextBlock FontSize="12" Foreground="#6F8AA8" TextWrapping="Wrap" Margin="0,0,0,18"
+                       Text="auto = NVIDIA's own library when there's an NVIDIA card, else what Windows reports (load and memory for any card). No drivers are installed. Takes effect after a restart."/>
+            <TextBlock Style="{StaticResource H}" Text="W H E N   I   C L O S E   A I   M O N I T O R"/>
+            <WrapPanel x:Name="SetStopPills" Margin="0,0,0,8"/>
+            <TextBlock FontSize="12" Foreground="#6F8AA8" TextWrapping="Wrap" Margin="0,0,0,8"
+                       Text="If another app still has a request running or waiting, Tired&apos;s AI Monitor asks first. &quot;Always&quot; needs a stop command."/>
+            <TextBlock Text="Start command (optional: runs when Tired&apos;s AI Monitor opens and the AI isn't running)" FontSize="13" Foreground="#7F9BB8" Margin="0,0,0,6"/>
+            <TextBox x:Name="SetStartCmd" Style="{StaticResource InputBox}" Tag="e.g. ollama serve" Margin="0,0,0,10"/>
+            <TextBlock Text="Stop command (optional: without one, Tired&apos;s AI Monitor ends only the engine it started itself)" FontSize="13" Foreground="#7F9BB8" Margin="0,0,0,6"/>
+            <TextBox x:Name="SetStopCmd" Style="{StaticResource InputBox}" Tag="e.g. &quot;C:\MyEngine\stop.cmd&quot;" Margin="0,0,0,18"/>
+            <TextBlock Style="{StaticResource H}" Text="C O N F I D E N C E   M E T E R"/>
+            <ToggleButton x:Name="SetConfOn" Style="{StaticResource TogglePill}" Content="Show where the AI was unsure" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+            <TextBlock x:Name="SetConfNote" FontSize="13" Foreground="#9FC4E8" TextWrapping="Wrap" Margin="0,0,0,8"/>
+            <TextBlock Text="Sensitivity (how unsure a word must be to be marked)" FontSize="13" Foreground="#7F9BB8" Margin="0,0,0,6"/>
+            <WrapPanel x:Name="SetConfPills" Margin="0,0,0,6"/>
+            <TextBlock FontSize="12" Foreground="#4D6A88" TextWrapping="Wrap" Margin="0,0,0,18"
+                       Text="Built from the engine's own word probabilities. It shows where the AI was unsure; it doesn't know what's true. In our test an answer with a flagged number, date or name was wrong a bit more often (52% vs 38%), and many wrong answers weren't flagged at all: unsure doesn't mean wrong, and sure doesn't mean right."/>
+            <TextBlock Style="{StaticResource H}" Text="W E B   A N D   P I C T U R E S"/>
+            <ToggleButton x:Name="SetWebDefault" Style="{StaticResource TogglePill}" Content="🌐 WEB is on when Tired&apos;s AI Monitor opens" HorizontalAlignment="Left" Margin="0,0,0,10"/>
+            <TextBlock Text="Search with" FontSize="13" Foreground="#7F9BB8" Margin="0,0,0,6"/>
+            <WrapPanel x:Name="SetSearchPills" Margin="0,0,0,8"/>
+            <TextBlock Text="SearXNG address (on this PC) and start command (optional: Tired&apos;s AI Monitor starts it hidden when a search needs it, and stops it on close)" FontSize="13" Foreground="#7F9BB8" TextWrapping="Wrap" Margin="0,0,0,6"/>
+            <TextBox x:Name="SetSearxUrl" Style="{StaticResource InputBox}" Tag="http://127.0.0.1:8888" Margin="0,0,0,6"/>
+            <TextBox x:Name="SetSearxCmd" Style="{StaticResource InputBox}" Tag="e.g. &quot;C:\searxng\start-searxng.cmd&quot;" Margin="0,0,0,8"/>
+            <TextBlock Text="Brave Search API key (only for &quot;Brave&quot;; your own account; saved encrypted for your Windows account)" FontSize="13" Foreground="#7F9BB8" TextWrapping="Wrap" Margin="0,0,0,6"/>
+            <PasswordBox x:Name="SetBraveKey" Margin="0,0,0,8" Padding="8,6" Background="#14FFFFFF" Foreground="#DCEEFF" BorderBrush="#334D6A88" CaretBrush="#7FF3FF"/>
+            <TextBlock FontSize="12" Foreground="#4D6A88" TextWrapping="Wrap" Margin="0,0,0,14"
+                       Text="Pages are read in a headless browser with a fresh, empty profile every time (no logins, no forms, read-only). Only public internet addresses: this PC and your home network are always refused. Only the search words leave this PC, and they're shown in the chat."/>
+            <StackPanel x:Name="SetWebReader" Margin="0,0,0,8"/>
+            <TextBlock x:Name="SetImageNow" FontSize="14" Foreground="#DCEEFF" TextWrapping="Wrap" Margin="0,0,0,8"/>
+            <WrapPanel x:Name="SetImagePills" Margin="0,0,0,8"/>
+            <TextBlock Text="Image engine start command (optional: Tired&apos;s AI Monitor starts it hidden when a picture is asked for, and stops it on close)" FontSize="13" Foreground="#7F9BB8" TextWrapping="Wrap" Margin="0,0,0,6"/>
+            <TextBox x:Name="SetImageCmd" Style="{StaticResource InputBox}" Tag="e.g. &quot;C:\SwarmUI\launch-windows.bat&quot; --launch_mode none" Margin="0,0,0,8"/>
+            <ToggleButton x:Name="SetFreeAi" Style="{StaticResource TogglePill}" Content="Pause the chat AI while a picture is made (when both don't fit the graphics card)" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+            <ToggleButton x:Name="SetAdult" Style="{StaticResource TogglePill}" Content="Allow adult content (18+): OFF" HorizontalAlignment="Left" Margin="0,0,0,6" Checked="SetAdult_Checked" Unchecked="SetAdult_Unchecked"/>
+            <TextBlock x:Name="SetAdultNote" FontSize="12" Foreground="#DCEEFF" TextWrapping="Wrap" Margin="0,0,24,18"/>
+            <TextBlock Style="{StaticResource H}" Text="W O R K S P A C E"/>
+            <StackPanel x:Name="SetWorkspace" Margin="0,0,0,8"/>
+            <TextBlock Style="{StaticResource H}" Text="U P D A T E S"/>
+            <ToggleButton x:Name="SetUpdateOn" Style="{StaticResource TogglePill}" Content="Check for a new version once a day" HorizontalAlignment="Left" Margin="0,0,0,8"/>
+            <TextBlock Text="GitHub repository to check (owner/name)" FontSize="13" Foreground="#7F9BB8" Margin="0,0,0,6"/>
+            <DockPanel Margin="0,0,0,8">
+              <Button DockPanel.Dock="Right" x:Name="SetUpdateNow" Style="{StaticResource GhostButton}" Content="CHECK NOW" Click="UpdateCheckNow_Click"/>
+              <TextBox x:Name="SetUpdateRepo" Style="{StaticResource InputBox}" Tag="tiredsapps/tireds-ai-monitor"/>
+            </DockPanel>
+            <TextBlock x:Name="SetUpdateStatus" FontSize="13" Foreground="#9FC4E8" TextWrapping="Wrap" Margin="0,0,0,8"/>
+            <TextBlock FontSize="12" Foreground="#6F8AA8" TextWrapping="Wrap" Margin="0,0,0,18"
+                       Text="Notify only: when a newer version is out, a small card links to its download page. Nothing is downloaded or installed by itself. The check asks GitHub&apos;s public release list and sends nothing about you or this PC (no ID, no stats)."/>
+            <TextBlock Style="{StaticResource H}" Text="Y O U R   D A T A"/>
+            <TextBlock x:Name="SetData" FontSize="13" Foreground="#9FC4E8" TextWrapping="Wrap" Margin="0,0,0,8"/>
+            <TextBlock FontSize="12" Foreground="#6F8AA8" TextWrapping="Wrap"
+                       Text="Everything stays on this PC: no accounts, no telemetry. Tired&apos;s AI Monitor talks to the engine address you set, and goes online only for web lookups when 🌐 WEB is on, Shootout downloads you confirm, and the update check above."/>
+            <TextBlock Style="{StaticResource H}" Text="A B O U T" Margin="0,18,0,8"/>
+            <TextBlock x:Name="SetAbout" FontSize="13" Foreground="#9FC4E8" TextWrapping="Wrap" Margin="0,0,24,8"/>
+            <Button Style="{StaticResource GhostButton}" Content="ABOUT TIRED&apos;S AI MONITOR" HorizontalAlignment="Left" Margin="0" Click="ShowAbout_Click"/>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </Grid>
+
+  <!-- ===================== ABOUT (Settings › ABOUT) ===================== -->
+  <Grid x:Name="AboutOverlay" Visibility="Collapsed" Background="#F005070F">
+    <Border Style="{StaticResource Panel}" Width="820" MaxHeight="760" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="36,28" Background="#F00A1020">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="0,0,0,10">
+          <TextBlock FontFamily="Bahnschrift" FontSize="26" Foreground="#7FF3FF" VerticalAlignment="Center"><Run Text="TIRED&apos;S" Foreground="#6FA8D8"/><Run Text=" AI MONITOR"/>
+            <TextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="14" Color="#00E5FF"/></TextBlock.Effect></TextBlock>
+          <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="CLOSE" Click="AboutClose_Click"/>
+        </DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel>
+            <TextBlock x:Name="AboutVersion" FontFamily="Bahnschrift" FontSize="18" Foreground="#EAFFFF" Margin="0,0,0,2"/>
+            <TextBlock Text="by Tired&apos;s" FontSize="14" Foreground="#9FC4E8" Margin="0,0,0,14"/>
+            <TextBlock FontSize="13" Foreground="#DCEEFF" TextWrapping="Wrap" Margin="0,0,0,14"
+                       Text="Free, open-source software under the GNU General Public License, version 3 (GPLv3): you can use, share and change it, and anyone who shares a changed copy must share its source under the same licence."/>
+            <TextBlock Style="{StaticResource H}" Text="L I N K S"/>
+            <StackPanel Margin="0,0,0,14">
+              <DockPanel Margin="0,0,0,6">
+                <TextBlock Text="Source code and downloads" Width="230" FontSize="13" Foreground="#7F9BB8" VerticalAlignment="Center"/>
+                <TextBlock x:Name="AboutRepo" FontSize="13" VerticalAlignment="Center" TextWrapping="Wrap"/>
+              </DockPanel>
+              <DockPanel Margin="0,0,0,6">
+                <TextBlock Text="Licence (GPLv3)" Width="230" FontSize="13" Foreground="#7F9BB8" VerticalAlignment="Center"/>
+                <TextBlock FontSize="13" VerticalAlignment="Center"><Hyperlink Tag="LICENSE" Click="AboutFile_Click" Foreground="#7FF3FF">LICENSE</Hyperlink></TextBlock>
+              </DockPanel>
+              <DockPanel Margin="0,0,0,6">
+                <TextBlock Text="Open-source parts it builds on" Width="230" FontSize="13" Foreground="#7F9BB8" VerticalAlignment="Center"/>
+                <TextBlock FontSize="13" VerticalAlignment="Center"><Hyperlink Tag="THIRD-PARTY-NOTICES.md" Click="AboutFile_Click" Foreground="#7FF3FF">THIRD-PARTY-NOTICES</Hyperlink></TextBlock>
+              </DockPanel>
+              <DockPanel Margin="0,0,0,6">
+                <TextBlock Text="What doesn't work perfectly yet" Width="230" FontSize="13" Foreground="#7F9BB8" VerticalAlignment="Center"/>
+                <TextBlock FontSize="13" VerticalAlignment="Center"><Hyperlink Tag="KNOWN-ISSUES.md" Click="AboutFile_Click" Foreground="#7FF3FF">KNOWN-ISSUES</Hyperlink></TextBlock>
+              </DockPanel>
+            </StackPanel>
+            <TextBlock Style="{StaticResource H}" Text="P I C T U R E S"/>
+            <TextBlock x:Name="AboutImages" FontSize="13" Foreground="#DCEEFF" TextWrapping="Wrap" Margin="0,0,0,14"/>
+            <TextBlock Style="{StaticResource H}" Text="N O   W A R R A N T Y"/>
+            <TextBlock x:Name="AboutWarranty" FontSize="12" Foreground="#9FC4E8" TextWrapping="Wrap" Margin="0,0,0,14"/>
+            <TextBlock FontSize="12" Foreground="#6F8AA8" TextWrapping="Wrap"
+                       Text="Third-party parts keep their own authors&apos; names and licences (see THIRD-PARTY-NOTICES). AI engines, models and image engines aren&apos;t included: you install them yourself."/>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </Grid>
+
+  <!-- ===================== PERSONA EDITOR ===================== -->
+  <Grid x:Name="PersonaOverlay" Visibility="Collapsed" Background="#F005070F">
+    <Border Style="{StaticResource Panel}" Margin="60,40" Padding="30,24" Background="#F00A1020">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="0,0,0,14">
+          <TextBlock Text="PERSONAS" FontFamily="Bahnschrift" FontSize="26" Foreground="#7FF3FF" VerticalAlignment="Center">
+            <TextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="14" Color="#00E5FF"/></TextBlock.Effect></TextBlock>
+          <TextBlock x:Name="PeFolder" FontSize="12" Foreground="#6F8AA8" VerticalAlignment="Center" Margin="16,0,0,0"/>
+          <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="CLOSE" Click="PersonaClose_Click"/>
+        </DockPanel>
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="280"/><ColumnDefinition Width="24"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+          <DockPanel>
+            <WrapPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+              <Button Style="{StaticResource GhostButton}" Content="NEW" Margin="0,0,8,8" Click="PeNew_Click"/>
+              <Button Style="{StaticResource GhostButton}" Content="COPY" Margin="0,0,8,8" Click="PeCopy_Click"/>
+              <Button Style="{StaticResource GhostButton}" Content="DELETE" Margin="0,0,8,8" Click="PeDelete_Click"/>
+              <Button Style="{StaticResource GhostButton}" Content="IMPORT" Margin="0,0,8,8" Click="PeImport_Click"/>
+              <Button Style="{StaticResource GhostButton}" Content="EXPORT" Margin="0,0,8,8" Click="PeExport_Click"/>
+            </WrapPanel>
+            <ListBox x:Name="PeList" Style="{StaticResource ChatListBox}" SelectionChanged="PeList_Changed"/>
+          </DockPanel>
+          <DockPanel Grid.Column="2">
+            <Grid DockPanel.Dock="Top">
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition Width="110"/><ColumnDefinition Width="14"/><ColumnDefinition Width="110"/><ColumnDefinition Width="14"/><ColumnDefinition Width="130"/></Grid.ColumnDefinitions>
+              <StackPanel><TextBlock Text="Name (folder)" FontSize="12" Foreground="#7F9BB8" Margin="0,0,0,4"/><TextBox x:Name="PeName" Style="{StaticResource InputBox}" Tag="e.g. coder"/></StackPanel>
+              <StackPanel Grid.Column="2"><TextBlock Text="Label on the button" FontSize="12" Foreground="#7F9BB8" Margin="0,0,0,4"/><TextBox x:Name="PeLabel" Style="{StaticResource InputBox}" Tag="e.g. Coder"/></StackPanel>
+              <StackPanel Grid.Column="4"><TextBlock Text="Temperature" FontSize="12" Foreground="#7F9BB8" Margin="0,0,0,4"/><TextBox x:Name="PeTemp" Style="{StaticResource InputBox}" Tag="default"/></StackPanel>
+              <StackPanel Grid.Column="6"><TextBlock Text="Top-p" FontSize="12" Foreground="#7F9BB8" Margin="0,0,0,4"/><TextBox x:Name="PeTopP" Style="{StaticResource InputBox}" Tag="default"/></StackPanel>
+              <StackPanel Grid.Column="8"><TextBlock Text="Answer tokens" FontSize="12" Foreground="#7F9BB8" Margin="0,0,0,4"/><TextBox x:Name="PeBudget" Style="{StaticResource InputBox}" Tag="4096"/></StackPanel>
+            </Grid>
+            <StackPanel DockPanel.Dock="Top" Margin="0,10,0,10"><TextBlock Text="What it's for (shown as a tooltip)" FontSize="12" Foreground="#7F9BB8" Margin="0,0,0,4"/><TextBox x:Name="PeRole" Style="{StaticResource InputBox}" Tag="e.g. software help"/></StackPanel>
+            <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="0,10,0,0">
+              <TextBlock x:Name="PeStatus" FontSize="13" Foreground="#9FC4E8" VerticalAlignment="Center" MaxWidth="560" TextTrimming="CharacterEllipsis"/>
+              <Button DockPanel.Dock="Right" Style="{StaticResource NeonButton}" Content="SAVE PERSONA" Click="PeSave_Click"/>
+            </DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="System prompt (who it is, what it knows, how to answer, what to watch out for)" FontSize="12" Foreground="#7F9BB8" Margin="0,0,0,4"/>
+            <TextBox x:Name="PePrompt" Style="{StaticResource InputBox}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" FontSize="14"/>
+          </DockPanel>
+        </Grid>
+      </DockPanel>
+    </Border>
+  </Grid>
+
+  <!-- ===================== LOADING SCREEN (AI Monitor starts the engine) ===================== -->
+  <Grid x:Name="LoadOverlay" Visibility="Collapsed">
+    <Grid.Background>
+      <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF0B1A36" Offset="0"/><GradientStop Color="#FF05070F" Offset="0.5"/><GradientStop Color="#FF1C0A2E" Offset="1"/>
+      </LinearGradientBrush>
+    </Grid.Background>
+    <Ellipse Width="760" Height="760" StrokeThickness="1" Stroke="#2600E5FF" IsHitTestVisible="False">
+      <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#0000E5FF" Offset="0.75"/><GradientStop Color="#1A00E5FF" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+    </Ellipse>
+    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="820">
+      <TextBlock FontFamily="Bahnschrift" FontSize="22" Foreground="#7FF3FF" HorizontalAlignment="Center"><Run Text="TIRED&apos;S" Foreground="#6FA8D8"/><Run Text=" AI MONITOR"/>
+        <TextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="14" Color="#00E5FF"/></TextBlock.Effect></TextBlock>
+      <TextBlock x:Name="LoadTitle" Text="Starting the AI" FontFamily="Bahnschrift" FontSize="46" Foreground="#EAFFFF" HorizontalAlignment="Center" Margin="0,14,0,4">
+        <TextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="30" Color="#0090FF"/></TextBlock.Effect></TextBlock>
+      <TextBlock x:Name="LoadEngine" FontSize="17" Foreground="#9FC4E8" HorizontalAlignment="Center" Margin="0,0,0,30"/>
+      <StackPanel x:Name="LoadProgressBox">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <StackPanel x:Name="LoadSteps" Margin="60,0,0,0"/>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,60,0">
+            <TextBlock x:Name="LoadElapsed" Text="0:00" FontFamily="Bahnschrift" FontSize="84" Foreground="#EAFFFF" HorizontalAlignment="Center">
+              <TextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="40" Color="#0090FF"/></TextBlock.Effect></TextBlock>
+            <TextBlock Text="E L A P S E D" FontFamily="Bahnschrift" FontSize="15" Foreground="#7FF3FF" HorizontalAlignment="Center"/>
+          </StackPanel>
+        </Grid>
+        <Border x:Name="LoadTrack" Style="{StaticResource Bar}" Margin="60,34,60,0" Height="12">
+          <Border x:Name="LoadFill" CornerRadius="6" Background="{StaticResource BarFill}" HorizontalAlignment="Left" Width="0"/></Border>
+        <TextBlock x:Name="LoadBarNote" FontSize="13" Foreground="#6F8AA8" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+        <TextBlock x:Name="LoadStep" Text=" " FontFamily="Consolas" FontSize="13" Foreground="#7FA3C4" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="600" Margin="0,18,0,0"/>
+      </StackPanel>
+      <StackPanel x:Name="LoadError" Visibility="Collapsed">
+        <Border CornerRadius="12" BorderThickness="1" BorderBrush="#FF4D6D" Background="#26FF4D6D" Padding="22,16" Margin="60,0">
+          <TextBlock x:Name="LoadErrorText" FontSize="16" Foreground="#FFD6DE" TextWrapping="Wrap"/>
+        </Border>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,22,0,0">
+          <Button Style="{StaticResource NeonButton}" Content="OPEN LOG" Click="LoadOpenLog_Click" Margin="0,0,12,0" ToolTip="The engine's own log"/>
+          <Button Style="{StaticResource GhostButton}" Content="START OUTPUT" Click="LoadStartLog_Click" Margin="0,0,12,0" ToolTip="What the start command printed"/>
+          <Button Style="{StaticResource GhostButton}" Content="TRY AGAIN" Click="LoadRetry_Click" Margin="0,0,12,0"/>
+          <Button Style="{StaticResource GhostButton}" Content="CLOSE" Click="LoadClose_Click" Margin="0"/>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </Grid>
+
+  <!-- ===================== QUESTION ON CLOSE ("still working") ===================== -->
+  <Grid x:Name="AskOverlay" Visibility="Collapsed" Background="#E605070F">
+    <Border Style="{StaticResource Panel}" Width="720" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="36,30" Background="#F00A1020" BorderBrush="#FFB000">
+      <StackPanel>
+        <TextBlock x:Name="AskTitle" FontFamily="Bahnschrift" FontSize="28" Foreground="#FFC94D">
+          <TextBlock.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="16" Color="#FFB000"/></TextBlock.Effect></TextBlock>
+        <TextBlock x:Name="AskText" FontSize="16" Foreground="#DCEEFF" TextWrapping="Wrap" Margin="0,14,0,24"/>
+        <DockPanel LastChildFill="False">
+          <Button Style="{StaticResource GhostButton}" Content="CANCEL" Tag="cancel" Click="Ask_Click" Margin="0" ToolTip="Keep Tired&apos;s AI Monitor open"/>
+          <Button DockPanel.Dock="Right" Style="{StaticResource NeonButton}" Content="STOP ANYWAY" Tag="stop" Click="Ask_Click"/>
+          <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="LEAVE RUNNING" Tag="leave" Click="Ask_Click" Margin="0,0,12,0"/>
+        </DockPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+  </Grid>
+</Window>

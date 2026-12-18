@@ -1,0 +1,32 @@
+{
+ "source": "Pride and Prejudice by Jane Austen (1813, public domain)",
+ "source_file": "pride-and-prejudice-pg1342.txt",
+ "tokenizer": "llama-tokenize with a Qwen4-35B-A3B GGUF (Qwen tokenizer)",
+ "note": "tokens = the user message text; the chat template adds a few more",
+ "prompts": {
+  "short": {
+   "target_tokens": 500,
+   "tokens": 495,
+   "chars": 2546,
+   "sha256": "6c40c2ce36ead6eacd093063459a036185f2ab3187f8322e251d6c7fdff13820"
+  },
+  "medium": {
+   "target_tokens": 20000,
+   "tokens": 19844,
+   "chars": 83458,
+   "sha256": "7dcbf8c13852ff4a9d3a6ea586efed521f72f50ea5d881154e7e4a5c6f039614"
+  },
+  "long": {
+   "target_tokens": 50000,
+   "tokens": 49958,
+   "chars": 207283,
+   "sha256": "510286c559c1de53fdd3a2bac204a00f7c6d60b2b2c7161460cf52e94ac20a84"
+  },
+  "verylong": {
+   "target_tokens": 100000,
+   "tokens": 99626,
+   "chars": 416920,
+   "sha256": "0a77c012f491fa2cfe2172069413680fc84f95ee2c11f91b68cd40f1c22d420c"
+  }
+ }
+}

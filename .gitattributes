@@ -1,0 +1,5 @@
+# benchmark text must stay byte-for-byte identical (hashes and token counts in manifest.json)
+data/prompts/** -text
+data/source/** -text
+*.cmd text eol=crlf
+*.bat text eol=crlf

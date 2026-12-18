@@ -1,0 +1,79 @@
+# ---- build output ----
+**/bin/
+**/obj/
+*.pdb
+
+# ---- personal data: chats, history, logs, pictures, receipts (never committed) ----
+data/aimonitor.db*
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.log
+data/tmp/
+data/receipts/
+data/shortcut-backup/
+data/db-backup/
+data/images/
+data/logs/
+data/exports/
+data/personas/
+data/workspace-chats.json
+data/workspace-undo/
+data/strata-engines/
+data/strata-preset-backup-*/
+data/strata-versions.json
+data/engine-stats-format.json
+data/shootout/live-engines.json
+data/shootout/runs/
+data/confidence/RESULTS-*.md
+data/confidence/eval-*.jsonl
+exports/
+screens/
+
+# ---- tests, backups, antivirus scan copies ----
+test-profiles/
+backup-*/
+scan-test/
+MBScanTest/
+variants/
+
+# ---- downloads and caches (browser, engines, models) ----
+browsers/
+.playwright-browsers/
+ms-playwright/
+shootout-cache/
+*-shootout-cache/
+kept-models/
+kept-engines/
+*.gguf
+*.safetensors
+*.basalt
+
+# ---- keys and secrets ----
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.p12
+*.cred
+id_rsa*
+id_ed25519*
+secrets.json
+
+
+# ---- private dev tools that read the real data folder ----
+tools/filesnap.py
+tools/fingerprint.py
+
+# ---- git worktrees for branches ----
+worktrees/
+
+# personal notes kept beside the data
+data/private-notes/
+
+# ---- release packages (built by tools\build-release.ps1; published as release files, not committed) ----
+dist/
+public-export/
+public-export.marker

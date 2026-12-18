@@ -1,0 +1,72 @@
+# Builds the download packages for a tagged version and attaches them to a DRAFT GitHub release.
+# Push a tag like v1.5.0 or v1.5.0-beta (the number must match <Version> in src/Directory.Build.props).
+# If a release for the tag already exists (made by hand from tested packages), it is left alone: the build still runs
+# and its packages are kept as a workflow artifact.
+# Nothing is published automatically: open the draft on GitHub, check it, then press "Publish release".
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:        # "Run workflow" button: builds the packages as a downloadable artifact, no release
+
+permissions:
+  contents: write           # needed only to create the draft release
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Install Inno Setup 6
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { throw "Inno Setup didn't install" }
+
+      - name: Check the tag matches the version
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          [xml]$p = Get-Content src/Directory.Build.props
+          $ver = ($p.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
+          $tag = "${{ github.ref_name }}".TrimStart('v') -replace '-.*$', ''   # v1.5.0-beta -> 1.5.0
+          if ($tag -ne $ver) { throw "tag v$tag doesn't match <Version>$ver</Version> in src/Directory.Build.props" }
+          "VERSION=$ver" >> $env:GITHUB_ENV
+          $label = ($p.Project.PropertyGroup | Where-Object { $_.ReleaseLabel } | Select-Object -First 1).ReleaseLabel
+          "LABEL=$label" >> $env:GITHUB_ENV
+
+      - name: Build zip, installer and SHA256SUMS
+        shell: pwsh
+        run: ./tools/build-release.ps1
+
+      - name: Keep the packages as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: dist/*/*
+          if-no-files-found: error
+
+      - name: Create a draft release with the packages
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "${{ github.ref_name }}" *> $null
+          if ($LASTEXITCODE -eq 0) { "A release for ${{ github.ref_name }} already exists: left as it is (packages are in this run's artifact)."; exit 0 }
+          $global:LASTEXITCODE = 0
+          $notes = "docs/RELEASE-NOTES-$env:VERSION.md"
+          if (-not (Test-Path $notes)) { throw "missing $notes" }
+          $title = "Tired's AI Monitor $env:VERSION" + $(if ($env:LABEL) { " $env:LABEL" } else { "" })
+          $a = @("release", "create", "${{ github.ref_name }}") + (Get-ChildItem "dist/$env:VERSION/*").FullName + @("--draft", "--title", $title, "--notes-file", $notes)
+          # A tag with a suffix (v1.5.0-beta) makes a pre-release. GitHub's "latest release", which the app's update
+          # check asks for, skips pre-releases, so the update check only sees full releases.
+          if ("${{ github.ref_name }}".Contains('-')) { $a += "--prerelease" }
+          & gh @a
+          if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }

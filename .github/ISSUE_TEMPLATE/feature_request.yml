@@ -1,0 +1,19 @@
+name: Feature request
+description: An idea for something new or better
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: What would you like to do?
+      description: The task or problem, in your own words.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why does it matter to you?
+  - type: input
+    id: engine
+    attributes:
+      label: Which AI engine do you use? (if it matters)

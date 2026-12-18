@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- AIMonitor.Downloads.dll: the one place AI Monitor fetches files from the internet (the Shootout's approved model
+       and engine files, checked against their SHA-256; Playwright's headless browser). Everything lands in AI Monitor's
+       own folders, never in Temp. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>TiredsAIMonitor.Downloads</AssemblyName>
+    <RootNamespace>AIMonitor.Downloading</RootNamespace>
+    <AssemblyTitle>Tired's AI Monitor: downloads</AssemblyTitle>
+    <Description>Tired's AI Monitor component that downloads approved files (models and engines from the Shootout list, checked by SHA-256; the headless browser for reading web pages) into Tired's AI Monitor's own folders.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Playwright" Version="1.65.2" />
+  </ItemGroup>
+</Project>

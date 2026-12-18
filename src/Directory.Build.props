@@ -1,0 +1,31 @@
+<Project>
+  <!-- File details shown in each .exe/.dll's Properties > Details (and read by antivirus scanners):
+       who made it and what it is, the same for every Tired's AI Monitor file. Put your own name in Company/Authors if you like. -->
+  <PropertyGroup>
+    <Product>Tired's AI Monitor</Product>
+    <Company>Tired's AI Monitor contributors</Company>
+    <Authors>Tired's AI Monitor contributors</Authors>
+    <Copyright>Copyright © 2026 Tired's AI Monitor contributors</Copyright>
+    <Version>1.5.0</Version>
+    <FileVersion>1.5.0.0</FileVersion>
+    <AssemblyVersion>1.5.0.0</AssemblyVersion>
+    <!-- shown after the number ("1.5.0 Beta"); empty for a normal release. The version itself stays plain digits. -->
+    <ReleaseLabel>Beta</ReleaseLabel>
+    <NeutralLanguage>en</NeutralLanguage>
+    <!-- the app is in English: no translated .NET/WPF resource folders (cs, de, fr…) in the output -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- the version shown is just the number (no build commit id) -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- a normal folder of files: no single-file bundle, no self-extracting or compressed exe, no trimming -->
+    <PublishSingleFile>false</PublishSingleFile>
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>false</IncludeNativeLibrariesForSelfExtract>
+    <PublishTrimmed>false</PublishTrimmed>
+    <Deterministic>true</Deterministic>
+    <!-- no build-folder paths in the shipped files (PDB path, stack traces): sources show as /_/ -->
+    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))=/_/</PathMap>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="ReleaseLabel" Value="$(ReleaseLabel)" />
+  </ItemGroup>
+</Project>
