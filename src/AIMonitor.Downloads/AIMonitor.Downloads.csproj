@@ -1,7 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- AIMonitor.Downloads.dll: the one place AI Monitor fetches files from the internet (the Shootout's approved model
-       and engine files, checked against their SHA-256; Playwright's headless browser). Everything lands in AI Monitor's
-       own folders, never in Temp. -->
+  <!-- The one place AI Monitor downloads files (Shootout models and engines, the headless browser). -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>

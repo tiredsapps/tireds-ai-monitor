@@ -100,7 +100,7 @@ public sealed class BenchmarkRunner
             ["hardware"] = Hardware(),
         };
 
-        // model files + hashes, where the engine tells us which local files it loaded (cached after the first time)
+        // model files + hashes, when the engine reports which local files it loaded (cached after the first time)
         var files = new JsonArray();
         var paths = new List<string>();
         if (engineReceipt["model_file_paths"] is JsonArray fp) paths.AddRange(fp.Select(x => x?.ToString() ?? "").Where(File.Exists));
@@ -184,7 +184,6 @@ public sealed class BenchmarkRunner
             try { await telTask; } catch { }
         }
 
-        // stats
         var stats = new List<BenchStat>();
         foreach (var size in Sizes)
             foreach (var kind in new[] { "cold", "warm" })

@@ -1,6 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- AIMonitor.Commands.dll: the one place AI Monitor starts other programs (engines, tools, and the workspace's
-       programs as the restricted Workspace account). Plain, readable command lines; no PowerShell; no hidden windows. -->
+  <!-- The one place AI Monitor starts other programs, including as the restricted Workspace account. -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>

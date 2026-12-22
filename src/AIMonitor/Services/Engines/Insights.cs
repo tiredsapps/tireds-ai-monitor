@@ -17,9 +17,8 @@ public static class Sane
     internal static double? Num(string s) => double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : null;
 }
 
-/// <summary>Reads Strata's engine log (%LOCALAPPDATA%\Strata\launch\PRESET.engine.log, the engine's own console output):
-/// the start-up lines say where each part of the model went (RAM or the card), and after each reply the engine writes its
-/// expert-cache hit rate and the share of KV cache reads that hit VRAM. Read-only; the file is opened shared.</summary>
+/// <summary>Reads Strata's engine log (%LOCALAPPDATA%\Strata\launch\PRESET.engine.log): where each part of the model went
+/// at start-up, and the expert-cache and KV hit rates after each reply. Read-only; the file is opened shared.</summary>
 public sealed class StrataLog
 {
     /// <summary>One reply as the engine log records it.</summary>
@@ -138,10 +137,8 @@ public sealed class StrataLog
         f.Replies.LastOrDefault(r => r.Prompt == prompt && r.Reused == reused && r.Generated == generated);
 }
 
-/// <summary>The update watchdog's stats-format check. For each engine it remembers which stats the current version
-/// reports; after an update (a new version), a stat the old version reported and the new one doesn't is named in a
-/// plain note, and its dial stays hidden. Stats that only appear after a reply are only judged once a reply was seen.
-/// Kept in the data folder (engine-stats-format.json).</summary>
+/// <summary>Remembers which stats each engine version reports, so a stat dropped by an update is named in a note and its
+/// dial stays hidden. Stored in engine-stats-format.json in the data folder.</summary>
 public sealed class StatsFormat
 {
     public sealed class Entry

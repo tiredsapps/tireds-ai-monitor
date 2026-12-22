@@ -13,10 +13,8 @@ using AIMonitor.Services.Workspace;
 
 namespace AIMonitor;
 
-/// <summary>🛠 WORKSPACE: the chat's own project folder. The work is done by opencode with the same persona and
-/// model, started AS THE RESTRICTED WORKSPACE ACCOUNT, so every wall around that account applies: AI Monitor never writes into the
-/// workspace and never runs the AI's commands as the user. It only shows what happened, lists and shows the files (read-only,
-/// links checked), opens what was built to screenshot it, and copies a project out when the user picks where.</summary>
+/// <summary>🛠 WORKSPACE: the chat's own project folder, worked on by opencode running as the restricted Workspace account.
+/// AI Monitor never writes into the workspace or runs the AI's commands as the user; it only shows and reads.</summary>
 public partial class MainWindow
 {
     WsSetup _ws = new();
@@ -225,7 +223,9 @@ public partial class MainWindow
         UpdateWsPanel();
         WsUndoButton.IsEnabled = false; WsUndoStatus.Visibility = Visibility.Collapsed;
         bubble.OnStop = () => _sendCts?.Cancel();
+#if DEVTOOLS
         _wsBubble = bubble;
+#endif
         bubble.AddStep($"🛠 Workspace · {WsPolicy.Label(run.Mode)}: {_wsDir}  ·  opencode with your model, as {_ws.Account}  ·  {agent}");
         if (run.Mode == WsMode.Auto) WsAutoLog.Write(chatId, _wsDir, "TURN", typed);
         // ↶ an undo point: the project as it is before this answer (kept only if the answer changes something)
@@ -333,13 +333,12 @@ public partial class MainWindow
     }
 
     string? _wsLastError;
+#if DEVTOOLS
     AnswerBubble? _wsBubble;                    // the Workspace answer being written (tests press its STOP)
+#endif
 
-    /// <summary>One opencode run, and what happens to anything the workspace rules wanted an OK for: opencode itself can only
-    /// refuse, so AI Monitor decides here, then carries on in the same session with exactly that allowed (for one run, or
-    /// for this chat) or told it was refused.
-    ///  Ask: a card for each.  Auto: AI Monitor allows what's inside the walls by itself, asks (card) only for the short
-    ///  list, and blocks for good what must never happen (no card, no Allow).  Read-only: every change is refused, no card.</summary>
+    /// <summary>One opencode run. opencode can only refuse what needs an OK, so this decides (Ask: a card; Auto: allow, card
+    /// or block; Read-only: refuse) and carries on in the same session with exactly that allowed or refused.</summary>
     async Task<string?> WsAskingRoundAsync(string message, string agent, WsRun run, AnswerBubble bubble, CancellationToken ct)
     {
         var text = await WsRoundAsync(message, agent, run, bubble, ct);
@@ -350,7 +349,7 @@ public partial class MainWindow
             string note;
             run.Once.Clear();
             if (run.LastAsks.Count == 0)
-            {   // refused without a readable question (shouldn't happen): tell it once, the old way
+            {   // refused without a readable question (shouldn't happen): tell it once
                 fallback = true;
                 note = "[Tired's AI Monitor] This was turned down by the workspace rules: " + string.Join("; ", run.LastRefused.Distinct().Take(6))
                      + $". Keep every file you make inside {_wsDir}, and carry on with the task another way.";
@@ -438,7 +437,7 @@ public partial class MainWindow
         BaseDenies = WsPermissions.Denies(_ws.Config), BlockedPlaces = WsPolicy.DefaultBlockedPlaces(_ws.Config),
         Vars = WsPolicy.VarsIn(run?.Steps.Where(st => st.Command.Length > 0).TakeLast(6).Select(st => st.Command) ?? Enumerable.Empty<string>()),
     };
-    /// <summary>C:\Users\(Workspace account): the account's own profile (its temp folder and package caches).</summary>
+    /// <summary>The Workspace account's own profile (its temp folder and package caches).</summary>
     string AccountProfile => Path.Combine(Path.GetDirectoryName(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)) ?? @"C:\Users", _ws.Account);
 
     /// <summary>The opencode.exe processes of this chat (only they may use AI Monitor's web tools).</summary>
@@ -860,8 +859,10 @@ public partial class MainWindow
             if (live != null) _steps.Children.Add(live);
         }
 
+#if DEVTOOLS
         public static Queue<string>? TestAnswers;        // self-test only: answers to click on the next cards
         public static Action<string>? AskedLog;
+#endif
 
         /// <summary>The workspace wants the user's OK: a card with Allow once / Always allow for this chat / Deny. Waits for the click
         /// (Stop counts as Deny). Returns "once", "always" or "deny".</summary>
@@ -914,14 +915,16 @@ public partial class MainWindow
             _steps.Children.Add(box);
             if (live != null) _steps.Children.Add(live);
             var reg = ct.Register(() => owner.Dispatcher.BeginInvoke(() => tcs.TrySetResult("deny")));
+#if DEVTOOLS
             AskedLog?.Invoke($"{ask.Permission}: {string.Join(" | ", ask.Patterns)}");
             if (TestAnswers is { } q)
-            {   // self-test: click the real button, as a person would (no answer queued = Deny)
+            {   // self-test: click the real button (no answer queued = Deny)
                 var want = q.Count > 0 ? q.Dequeue() : "deny";
                 var btn = bar.Children.OfType<Button>().FirstOrDefault(b =>(want == "once" && b.Content?.ToString() == "ALLOW ONCE") || (want == "always" && b.Content?.ToString()!.StartsWith("ALWAYS") == true) || (want == "deny" && b.Content?.ToString() == "DENY"))
                           ?? bar.Children.OfType<Button>().First(b => b.Content?.ToString() == "DENY");   // "always" isn't offered on a broad request
                 _ = Task.Delay(1500).ContinueWith(_ => owner.Dispatcher.BeginInvoke(() => btn.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent))));
             }
+#endif
             return tcs.Task.ContinueWith(t =>
             {
                 reg.Dispose();

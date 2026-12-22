@@ -26,7 +26,7 @@ static class Neon
         new(s, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, t, size, b, dpi);
 }
 
-/// <summary>A 270-degree ring gauge with a two-colour gradient and a soft glow (as in the neon mockup).</summary>
+/// <summary>A 270-degree ring gauge with a two-colour gradient and a soft glow.</summary>
 public sealed class RingGauge : FrameworkElement
 {
     public double Fraction { get; private set; }
@@ -124,7 +124,7 @@ public sealed class LiveChart : FrameworkElement
         dc.DrawGeometry(fill, null, Line(d => d.tok, TokMax, true));
         dc.DrawGeometry(null, new Pen(Neon.B(Neon.Violet, 0.85), 1.6), Line(d => d.gpu, 100, false));
         dc.DrawGeometry(null, new Pen(Neon.B(Neon.Amber, 0.85), 1.6), Line(d => d.temp, 100, false));
-        // confidence trace (only while an answer with the confidence meter is being written): green, 0..100%
+        // confidence trace, only while an answer with the confidence meter is being written
         var cs = _conf.ToArray();
         if (cs.Length == pts.Length && cs.Any(c => c >= 0))
         {
@@ -155,7 +155,6 @@ public sealed class BenchChart : FrameworkElement
     public sealed record Group(string Label, List<Bar> Bars);
     public List<Group> Groups { get; set; } = new();
     public string Title { get; set; } = "";
-    public string Unit { get; set; } = "tok/s";
     public double FontScale { get; set; } = 1;
 
     public void Refresh() => InvalidateVisual();
@@ -190,7 +189,6 @@ public sealed class BenchChart : FrameworkElement
                 double x = x0 + bi * (bw + 6), y = bottom - b.Avg / max * (bottom - top);
                 var brush = new LinearGradientBrush(b.Color, Color.FromArgb(70, b.Color.R, b.Color.G, b.Color.B), 90);
                 dc.DrawRoundedRectangle(brush, new Pen(Neon.B(b.Color), 1), new Rect(x, y, bw, Math.Max(1, bottom - y)), 3, 3);
-                // min–max whisker
                 double yMin = bottom - b.Min / max * (bottom - top), yMax = bottom - b.Max / max * (bottom - top);
                 var wp = new Pen(Brushes.White, 1.4);
                 dc.DrawLine(wp, new Point(x + bw / 2, yMin), new Point(x + bw / 2, yMax));
@@ -252,7 +250,7 @@ public sealed class ScatterChart : FrameworkElement
             var tx = Neon.Text((xMax * i / 5).ToString("0"), Neon.Segoe, 12, axisBrush);
             dc.DrawText(tx, new Point(x - tx.Width / 2, plot.Bottom + 8));
         }
-        // the corner everyone wants to be in (above the plot, so point labels never run into it)
+        // above the plot, so point labels never run into it
         var best = Neon.Text("FASTER + SMARTER ↗", Neon.Bahn, 13, Neon.B(Neon.Green, 0.55));
         dc.DrawText(best, new Point(plot.Right - best.Width, plot.Top - best.Height - 4));
         var xt = Neon.Text(XTitle, Neon.Segoe, 13, Neon.B(Color.FromRgb(0x9F, 0xC4, 0xE8)));
@@ -278,8 +276,7 @@ public sealed class ScatterChart : FrameworkElement
             }
             else dc.DrawEllipse(Neon.B(Neon.Violet, 0.85), null, c, 7, 7);
         }
-        // labels after all dots, this run's first; each takes the nearest free spot (right or left of its dot, then a row
-        // further down or up) so labels of runs with near-equal scores don't print on top of each other
+        // each label takes the nearest free spot beside its dot, so runs with near-equal scores don't overlap
         var taken = new List<Rect>();
         foreach (var p in Points.OrderByDescending(p => p.Mine))
         {

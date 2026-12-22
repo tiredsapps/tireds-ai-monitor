@@ -6,9 +6,8 @@ using AIMonitor.Services.Engines;
 
 namespace AIMonitor;
 
-/// <summary>Starting the engine when AI Monitor opens (optional start command) and stopping it when AI Monitor closes
-/// (setting StopOnClose: off / started = only an engine AI Monitor started itself / always). Before stopping, other
-/// apps' work is checked: if anything else is running or waiting, the user is asked first.</summary>
+/// <summary>Starts the engine when AI Monitor opens and stops it on close (per StopOnClose).
+/// If other apps still have requests running or waiting, the user is asked first.</summary>
 public partial class MainWindow
 {
     Process? _startedProc;      // the start command AI Monitor ran (its process tree is ended on close if there's no stop command)

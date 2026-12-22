@@ -7,11 +7,9 @@ using System.Text.Json.Nodes;
 
 namespace AIMonitor.Services.Workspace;
 
-/// <summary>AI Monitor's web tools (web_search and read_page: SearXNG, the home-network block, "only links from results") served to
-/// opencode as a tiny MCP server, so a Workspace answer can use the web with the chat's own safety instead of opencode's webfetch.
-/// Walls: it listens on 127.0.0.1 only, on a new random port and secret path per answer, and it answers ONLY the opencode process
-/// of the current answer (the connection's owning process is looked up and must be opencode.exe in this answer's job), so the
-/// programs the AI writes and runs can't use it even if they find the address.</summary>
+/// <summary>The chat's web tools (web_search, read_page) served to opencode as a tiny MCP server on 127.0.0.1, with a random
+/// port and path per answer. It answers only this answer's opencode.exe (checked by the connection's owning process), so
+/// programs the AI writes can't use it even if they find the address.</summary>
 public sealed class WsWebBridge : IDisposable
 {
     readonly TcpListener _l = new(IPAddress.Loopback, 0);

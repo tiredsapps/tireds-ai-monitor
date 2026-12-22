@@ -5,8 +5,8 @@ using System.Text.Json.Nodes;
 
 namespace AIMonitor.Services;
 
-/// <summary>A persona = a system prompt (system.txt) + settings (persona.json) in its own folder under the user's persona
-/// folder. Prompts are read fresh each time they're used, so edits apply at once.</summary>
+/// <summary>A persona: a folder with a system prompt (system.txt) and settings (persona.json).
+/// Prompts are read fresh on each use, so edits apply at once.</summary>
 public sealed record Persona(string Name, string Role, string? SystemPrompt, double? Temperature, double? TopP, int? TopK,
     double? PresencePenalty, int? AnswerBudget)
 {
@@ -15,8 +15,7 @@ public sealed record Persona(string Name, string Role, string? SystemPrompt, dou
     public int Order { get; init; } = 999;
     public string Folder { get; init; } = "";
 
-    /// <summary>The prompt to send: the identity line (if set and not already at the top), then the persona's own text.
-    /// "no persona" sends only the identity line (or nothing).</summary>
+    /// <summary>The identity line (if set and not already at the top) followed by the persona's own text.</summary>
     public string? ReadSystemPrompt(string? model = null)
     {
         var identity = Profile.S.IdentityLine.Trim().Replace("{model}", string.IsNullOrWhiteSpace(model) ? "the model loaded in your engine" : model.Trim());
@@ -85,7 +84,7 @@ public static class PersonaStore
         return s.Length == 0 ? "persona" : s;
     }
 
-    /// <summary>Create or update. Keeps any extra fields already in persona.json (hand-made files may carry more).</summary>
+    /// <summary>Creates or updates a persona, keeping any extra fields already in a hand-edited persona.json.</summary>
     public static Persona Save(string? oldName, string name, string label, string role, string system, double? temperature, double? topP, int? budget, int order)
     {
         var slug = Slug(name);
@@ -118,7 +117,7 @@ public static class PersonaStore
         return Save(null, name, p.Label + " copy", p.Role, SystemText(p), p.Temperature, p.TopP, p.AnswerBudget, p.Order + 1);
     }
 
-    /// <summary>Delete = move the folder into "_deleted" inside the persona folder (nothing is really erased).</summary>
+    /// <summary>Moves the persona into the "_deleted" folder so it can be recovered.</summary>
     public static void Delete(Persona p)
     {
         var bin = Path.Combine(Folder, "_deleted");
@@ -126,7 +125,7 @@ public static class PersonaStore
         Directory.Move(p.Folder, Path.Combine(bin, $"{p.Name}-{DateTime.Now:yyyyMMdd-HHmmss}"));
     }
 
-    // ---------- one-file text format for import / export ----------
+    // Import/export format:
     //   name: coder
     //   label: Coder
     //   role: software help
@@ -134,7 +133,7 @@ public static class PersonaStore
     //   top_p: 0.9
     //   answer_tokens: 4096
     //   ---
-    //   <the system prompt, as many lines as it needs>
+    //   <system prompt>
     public static string ToText(Persona p)
     {
         var sb = new StringBuilder();
@@ -161,7 +160,6 @@ public static class PersonaStore
             D("temperature"), D("top_p"), (int?)D("answer_tokens"), LoadAll().Count + 1);
     }
 
-    // ---------- starter set (general version; no names, no identity line) ----------
     static readonly (string name, string label, string role, double temp, double topP, int budget, string prompt)[] Starters =
     {
         ("assistant", "Assistant", "everyday help: questions, plans, explanations", 0.7, 0.95, 2000,
@@ -174,7 +172,7 @@ public static class PersonaStore
          "You are a careful researcher helping the user understand a topic and make a decision.\n\nHow to answer:\n- Start with a short, direct answer, then the details.\n- Keep three things clearly apart and label them: what's well established, what's inferred from it, and what's a guess.\n- When comparing options, use a short table: the options, the factors that matter, and a recommendation with the reason.\n- Say what would change the answer, and what the user could check to be sure.\n- You run offline and don't have live data. When the answer depends on recent events or current prices, say so plainly.\n\nWatch out for:\n- Presenting guesses as facts. When you don't know something for sure, mark it [unverified] or say you don't know.\n- Made-up sources, quotes or numbers. Never invent a citation.\n"),
     };
 
-    /// <summary>First run with an empty (or missing) persona folder: write the starter set.</summary>
+    /// <summary>Writes the starter personas when the persona folder is empty or missing.</summary>
     public static void SeedIfEmpty()
     {
         Directory.CreateDirectory(Folder);

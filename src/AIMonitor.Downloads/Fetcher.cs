@@ -1,11 +1,9 @@
-using System.Net.Http;
 using System.Security.Cryptography;
 
 namespace AIMonitor.Downloading;
 
-/// <summary>Fetches one file over HTTPS into a ".part" file next to where it belongs (resuming a broken download), and
-/// hashes files. What may be fetched, and where it lands, is decided by the caller (the Shootout's approved list and its
-/// cache folder); this only refuses to follow a redirect to a host outside <c>allowedHosts</c>.</summary>
+/// <summary>Downloads a file over HTTPS into a resumable ".part" file, and hashes files. The caller decides what may be
+/// fetched; this only refuses redirects to hosts outside <c>allowedHosts</c>.</summary>
 public static class Fetcher
 {
     static readonly HttpClient Http = MakeHttp();
@@ -16,8 +14,8 @@ public static class Fetcher
         return h;
     }
 
-    /// <summary>Download <paramref name="url"/> into <paramref name="part"/> until it holds <paramref name="size"/> bytes.
-    /// <paramref name="gate"/> is awaited between chunks (the Shootout pauses downloads while it measures speed).</summary>
+    /// <summary>Downloads <paramref name="url"/> into <paramref name="part"/> until it holds <paramref name="size"/> bytes.
+    /// <paramref name="gate"/> is awaited between chunks so downloads can pause while speed is measured.</summary>
     public static async Task FetchAsync(string url, string part, long size, IReadOnlyCollection<string> allowedHosts, Action<long> progress,
                                         Func<CancellationToken, Task> gate, CancellationToken ct)
     {

@@ -5,12 +5,11 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using AIMonitor.Services;
-using AIMonitor.Services.Engines;
 
 namespace AIMonitor;
 
-/// <summary>Test aid (--selftest=DIR): the app drives its own chat (no mouse or keyboard taken over) and saves a
-/// picture of its window at each step, plus a log. Used to prove the chat works; never runs otherwise.</summary>
+/// <summary>Developer test (--selftest=DIR, --tour=DIR): drives the app's own chat and setup screens without taking over
+/// the mouse or keyboard, saving a screenshot at each step plus a log.</summary>
 public partial class MainWindow
 {
     public string? SelfTestDir { get; set; }
@@ -32,7 +31,7 @@ public partial class MainWindow
         Log("screenshot " + name);
     }
 
-    /// <summary>The first persona of these that exists in the persona folder (the profile's own names, then the starter set).</summary>
+    /// <summary>The first of <paramref name="names"/> that exists as a persona.</summary>
     string Pick(params string[] names) => names.FirstOrDefault(n => _personas.Any(p => p.Name == n)) ?? "none";
 
     const string SampleFile = """
@@ -58,8 +57,7 @@ public partial class MainWindow
         return s ?? "";
     }
 
-    /// <summary>--tour=DIR: screenshots of the setup screens (wizard steps, persona editor making a persona, settings), then close.
-    /// Uses a test profile (--profile) so nothing of the real setup is touched.</summary>
+    /// <summary>--tour=DIR: screenshots of the wizard, persona editor and settings, then closes. Use with a test --profile.</summary>
     public string? TourDir { get; set; }
 
     async Task RunTourAsync()
@@ -67,7 +65,7 @@ public partial class MainWindow
         SelfTestDir = TourDir;
         Directory.CreateDirectory(TourDir!);
         Log("tour start, profile " + Profile.Dir);
-        // a profile that is already set up (e.g. the user's own): no wizard, and nothing is written into its persona folder
+        // an already set-up profile gets no wizard, and nothing is written into its persona folder
         var fresh = !Profile.S.SetupDone;
         if (fresh)
         {
@@ -76,7 +74,6 @@ public partial class MainWindow
         await Task.Delay(800);
         Log("found: " + string.Join("; ", _wzFound.Select(d => $"{d.Name} {d.Version} at {d.BaseUrl} ({d.ModelCount} models)")));
         await SnapAsync("tour-1-wizard-scan");
-        // pick the engine named by --tour-engine=Kind if given, else keep the default pick
         if (TourEngine != null && _wzFound.FirstOrDefault(d => d.Kind.Equals(TourEngine, StringComparison.OrdinalIgnoreCase)) is { } want) _wzEngine = want;
         _wzStep = 1; await WzShowAsync(); await Task.Delay(1500);
         Log($"engine picked: {_wzEngine}; model: {_wzModel}");
@@ -93,7 +90,7 @@ public partial class MainWindow
         }
 
         if (fresh)
-        {   // persona editor: make a new persona from scratch
+        {
         ShowPersonaEditor(null);
         await Task.Delay(300);
         await SnapAsync("tour-7-personas-list");
@@ -123,7 +120,7 @@ public partial class MainWindow
         SettingsClose_Click(this, new RoutedEventArgs());
 
         if (TourChat)
-        {   // one short chat with the new persona, and the dashboard while it's fresh
+        {
             PickPersona(TourPersona ?? "chef");
             Input.Text = TourPersona == null ? "Give me a 3-ingredient pancake recipe. Keep it short." : "In two sentences: who are you, and what can you help me with?";
             var send = SendAsync();
@@ -136,8 +133,8 @@ public partial class MainWindow
             await SnapAsync("tour-14-dashboard");
         }
         if (TourBench)
-        {   // the benchmark on this engine (speed, quality or both), then the results screens and the share images
-            for (int i = 0; i < 1500 && !(_live.Up && _model.Length > 0); i++) await Task.Delay(400);   // an engine the app is starting: wait for it
+        {
+            for (int i = 0; i < 1500 && !(_live.Up && _model.Length > 0); i++) await Task.Delay(400);   // wait for an engine that is still starting
             if (!_live.Up || _model.Length == 0) { Log("benchmark skipped: the engine isn't running (add --start-ai to start it)"); Close(); return; }
             Log($"benchmark start ({TourBenchMode ?? "speed"}) on {EngineTitle}, model {_model}");
             ScreensDir = TourDir;
@@ -154,7 +151,7 @@ public partial class MainWindow
             Log("results screens saved");
         }
         if (TourResults && !TourBench && _store.Runs(1).FirstOrDefault() is { } lastRun)
-        {   // redraw the latest run's results screens (no new benchmark)
+        {   // redraw the latest run's results screens without a new benchmark
             ScreensDir = TourDir; ShowView(chat: false); ShowOverlay(); ShowRun(lastRun.Id); await SaveScreensAsync(lastRun.Id); await QualityScreensAsync(lastRun.Id);
             Log($"results screens for run #{lastRun.Id} saved");
         }
@@ -181,7 +178,6 @@ public partial class MainWindow
         ShowView(chat: true);
         NewChat_Click(this, new RoutedEventArgs());
 
-        // 1. a real coding question with a coder persona; snapshots while it writes (side dials live) and after
         PickPersona(Pick(_personas.Select(p => p.Name).Where(n => n.EndsWith("coder")).Append("coder").ToArray()));
         ThinkToggle.IsChecked = false;
         Input.Text = "Write a C# method that checks whether a string is a palindrome, ignoring case and spaces. Show the code and a short usage example, then explain it in two sentences.";
@@ -192,7 +188,7 @@ public partial class MainWindow
         Log("answer 1 stats: " + await LastStatsAsync());
         await SnapAsync("2-chat-answer-code");
 
-        // 2. persona switch: same chat, ask who it is, as the first persona then "no persona"
+        // persona switch within the same chat
         PickPersona(Pick(_personas.Select(p => p.Name).Where(n => n != "none").Take(1).Append("assistant").ToArray()));
         Input.Text = "In one or two sentences: who are you and what do you usually help me with?";
         await SendAsync();
@@ -203,7 +199,7 @@ public partial class MainWindow
         Log("answer 3 (no persona) stats: " + await LastStatsAsync());
         await SnapAsync("3-persona-switch");
 
-        // 3. Stop mid-answer
+        // Stop mid-answer
         NewChat_Click(this, new RoutedEventArgs());
         PickPersona("none");
         Input.Text = "Write a long story (at least 2,000 words) about a lighthouse keeper who repairs an old radio.";
@@ -219,7 +215,7 @@ public partial class MainWindow
         Log("answer 4 (stopped) stats: " + await LastStatsAsync());
         await SnapAsync("4-stopped");
 
-        // 3b. a long reply, to the end: streaming keeps up and the whole answer is saved and shown
+        // a long reply: the whole answer must be streamed, saved and shown
         NewChat_Click(this, new RoutedEventArgs());
         PickPersona("none");
         Input.Text = "Write a detailed guide of about 1,200 words on caring for a sourdough starter: feeding, schedules, storage, reviving a neglected one, and five common problems with fixes. Use headings and lists.";
@@ -229,7 +225,7 @@ public partial class MainWindow
         Log($"answer 4b (long reply) in {longSw.Elapsed.TotalSeconds:0} s, saved {longText.Length} chars / about {longText.Split((char[])null!, StringSplitOptions.RemoveEmptyEntries).Length} words, stats: " + await LastStatsAsync());
         await SnapAsync("4b-long-reply");
 
-        // 4. attach a file (our own source file) and ask about it
+        // file attachment
         NewChat_Click(this, new RoutedEventArgs());
         PickPersona(Pick(_personas.Select(p => p.Name).Where(n => n.EndsWith("coder")).Append("coder").ToArray()));
         var file = Path.Combine(SelfTestDir!, "sample-Personas.cs");
@@ -243,7 +239,6 @@ public partial class MainWindow
         Log("answer 5 (attachment) stats: " + await LastStatsAsync());
         await SnapAsync("6-attachment-answer");
 
-        // 5. thinking on (only where the engine has a switch for it)
         if (_engine!.Caps.ThinkingToggle) {
         ThinkToggle.IsChecked = true;
         Input.Text = "A shop sells pens at 3 for $2. How much do 18 pens cost? Give just the answer and one line of working.";
@@ -253,10 +248,9 @@ public partial class MainWindow
         ThinkToggle.IsChecked = false;
         }
 
-        // 6. history list after the test
         ReloadChatList();
         await SnapAsync("8-history");
-        // remove the chats this test made, so they don't clutter the real history
+        // remove this test's chats so they don't clutter the history
         foreach (var c in _store.Chats().Where(c => !existingChats.Contains(c.Id))) _store.DeleteChat(c.Id);
         NewChat_Click(this, new RoutedEventArgs()); ReloadChatList();
         Log("self-test done (its test chats were deleted)");

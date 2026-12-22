@@ -14,7 +14,7 @@ public sealed class WsSetup
         string Or(string v, string d) => string.IsNullOrWhiteSpace(v) ? d : Environment.ExpandEnvironmentVariables(v.Trim());
         return new WsSetup
         {
-            // nothing is assumed: each part comes from Settings (empty = not set up, and the WORKSPACE pill stays hidden)
+            // empty = not set up, and the WORKSPACE pill stays hidden
             Root = s.WorkspaceRoot.Trim().Length > 0 ? Path.GetFullPath(Or(s.WorkspaceRoot, "")).TrimEnd('\\') : "",
             Runner = Or(s.WorkspaceRunner, ""),
             Config = Or(s.WorkspaceConfig, ""),
@@ -99,10 +99,8 @@ public sealed class WsTurn
     public double Seconds;
 }
 
-/// <summary>Runs one chat turn in the workspace: opencode's agent with the same persona and model, started as the
-/// restricted account through the read-only runner. The message goes in on standard input; opencode's JSON events (tool calls,
-/// text) come back on standard output, and its log (on standard error) says live which tool is about to run.
-/// No server port is opened, and anything opencode's rules mark "ask" is refused (there is nobody to ask).</summary>
+/// <summary>Runs one chat turn in the workspace: opencode's agent, started as the restricted account through the read-only
+/// runner. No server port is opened, and anything marked "ask" is refused (there is nobody to ask).</summary>
 public static class WorkspaceRunner
 {
     static readonly Regex Evaluated = new(@"message=evaluated permission=(\w+) pattern=(""(?:[^""\\]|\\.)*""|\S+).*?action\.action=(\w+)");

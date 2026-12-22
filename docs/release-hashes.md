@@ -1,6 +1,6 @@
 # Tired's AI Monitor release files and SHA-256 hashes
 
-Built 2026-12-17 from the release folder `publish-1.5.0`. Look up any hash at `https://www.virustotal.com/gui/file/<sha256>` (a look-up sends only the hash, not the file).
+Built 2026-12-22 from the release folder `publish-1.5.1`. Look up any hash at `https://www.virustotal.com/gui/file/<sha256>` (a look-up sends only the hash, not the file).
 
 | File | Size | Maker | Version | Signed | SHA-256 |
 |---|---:|---|---|---|---|
@@ -232,10 +232,10 @@ Built 2026-12-17 from the release folder `publish-1.5.0`. Look up any hash at `h
 | `System.Xml.XmlSerializer.dll` | 17,744 | Microsoft Corporation | 10.0.1126.37416 | yes | `96d2ef2d9503bcb06d4aa9f8e15efdf3ae94c30b9db4211da75020d0690238d2` |
 | `System.Xml.dll` | 23,376 | Microsoft Corporation | 10.0.1126.37416 | yes | `3bf8cf7c17a8ec51ef64a48707dbcbb0359e466a7903bb564a4c74228d895e32` |
 | `System.dll` | 50,512 | Microsoft Corporation | 10.0.1126.37416 | yes | `72f6fa05b4c1696d7d50f8a93086165980276ce6661f0f8a77fe426028309720` |
-| `TiredsAIMonitor.Commands.dll` | 20,480 | Tired's AI Monitor contributors | 1.5.0.0 | no | `b8f8440b74042eec549ab5ecd5708669c8e4afdadc87dc74e1f05b597a138b40` |
-| `TiredsAIMonitor.Downloads.dll` | 16,384 | Tired's AI Monitor contributors | 1.5.0.0 | no | `cb83f94dd7fac68938406c7d8c9d9295935ec27613a869cdc59a62c557498ccf` |
-| `TiredsAIMonitor.dll` | 1,472,000 | Tired's AI Monitor contributors | 1.5.0.0 | no | `7bce610e02366d0fb83fc36f75dd40f4140c7cd123705eaaf001db7c80ca2fbf` |
-| `TiredsAIMonitor.exe` | 198,656 | Tired's AI Monitor contributors | 1.5.0.0 | no | `9876dec2bff490abd381039a4eea25ffe2fe78a16beb0107a543f1006878f543` |
+| `TiredsAIMonitor.Commands.dll` | 20,480 | Tired's AI Monitor contributors | 1.5.1.0 | no | `06510db0c340d29aa2328b503426fd822ff0f8e6f5a063591ed2b23d46660d34` |
+| `TiredsAIMonitor.Downloads.dll` | 16,384 | Tired's AI Monitor contributors | 1.5.1.0 | no | `dffd1da3a47931e5f58d3bea0800cc6b64a601173ba4614cccd0c3e01bffd6c6` |
+| `TiredsAIMonitor.dll` | 1,465,856 | Tired's AI Monitor contributors | 1.5.1.0 | no | `4aead06619d64d254ed67e290d61cf18376cbb6abfc4cdc9ee6b5441156cb344` |
+| `TiredsAIMonitor.exe` | 198,656 | Tired's AI Monitor contributors | 1.5.1.0 | no | `c1f23be75610342597623da882dbb32ff28e230caa7c24094598adfca9256341` |
 | `UIAutomationClient.dll` | 407,336 | Microsoft Corporation | 10.0.1126.37416 | yes | `be8e03688f1c1158b6a1a9b091ca864d9e7f338390537d71a1080f8a454bb2e4` |
 | `UIAutomationClientSideProviders.dll` | 857,896 | Microsoft Corporation | 10.0.1126.37416 | yes | `c60be0bba0652ff58fb38db1b0535e4bb9f6bd8bf035e56d89b7d87690963f19` |
 | `UIAutomationProvider.dll` | 63,312 | Microsoft Corporation | 10.0.1126.37416 | yes | `4c7676ed72bdcb17714ad11ee838d416fcbbdac4101ec1af9248cca91e9470b0` |

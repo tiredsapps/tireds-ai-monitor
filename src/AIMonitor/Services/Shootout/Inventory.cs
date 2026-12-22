@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -54,7 +53,6 @@ public static class Inventory
         };
     }
 
-    static string Fmt(EngineInstall e) => e.Name;
     static string Fmt(ModelItem m) => m.Format switch { FmtGguf => "GGUF", FmtStrata => "a Strata preset", FmtBasalt => "Basalt packs", FmtOllama => "Ollama's own models", _ => m.Format };
 
     // ---------------- engines ----------------
@@ -122,7 +120,6 @@ public static class Inventory
             list.Add(new EngineInstall { Kind = "Basalt", Exe = exe, Version = ver });
         }
 
-        // Ollama
         foreach (var exe in extra.Where(p => p.EndsWith("ollama.exe", StringComparison.OrdinalIgnoreCase))
                      .Concat(new[] { System.IO.Path.Combine(LocalApp, "Programs", "Ollama", "ollama.exe") }.Where(File.Exists))
                      .Concat(OnPath("ollama.exe")).Concat(FindExe(new[] { EnginesCache }, "ollama.exe", 3)).Distinct(StringComparer.OrdinalIgnoreCase))

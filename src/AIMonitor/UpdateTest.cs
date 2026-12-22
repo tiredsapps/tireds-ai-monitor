@@ -6,9 +6,8 @@ using AIMonitor.Services;
 
 namespace AIMonitor;
 
-/// <summary>Test aid (--update-test=DIR, test builds and a test --profile only): the update check against a local stand-in
-/// for GitHub's API on 127.0.0.1. Newer release → card; Skip; Remind later; once a day; off; 404, rate limit, no
-/// connection, bad answers → nothing on screen and a log line; what the request sends. Screenshots + update-test.txt.</summary>
+/// <summary>Test aid (--update-test=DIR, test builds and a test --profile only): runs the update check against a local
+/// stand-in for GitHub's API on 127.0.0.1 and writes screenshots and update-test.txt.</summary>
 public partial class MainWindow
 {
     public string? UpdateTestDir { get; set; }
@@ -82,7 +81,7 @@ public partial class MainWindow
         ShowView(chat: true); await Task.Delay(800);
         Log($"update test: this copy {UpdateCheck.Current.ToString(3)}, fake GitHub on port {gh.Port}");
 
-        // 1. a newer release shows the card, once
+        // newer release
         gh.Mode = "newer"; gh.Tag = "v1.9.0";
         await MaybeCheckForUpdateAsync(); await Task.Delay(300);
         Check("newer release shows the card", CardOn() && UpdateTitle.Text.Contains("1.9.0"), $"title '{UpdateTitle.Text}', requests {gh.Requests}");
@@ -101,16 +100,16 @@ public partial class MainWindow
               && !headerNames.Contains("cookie") && !headerNames.Contains("authorization"), "headers: " + string.Join(", ", headerNames));
         Check("User-Agent is generic", lines.Any(l => l.Equals("User-Agent: TiredsAIMonitor", StringComparison.OrdinalIgnoreCase)));
 
-        // 2. once a day
+        // once a day
         var n = gh.Requests;
         await MaybeCheckForUpdateAsync(); await MaybeCheckForUpdateAsync();
         Check("at most once a day (no second request)", gh.Requests == n, $"requests {gh.Requests}");
 
-        // 3. open download page: only a github.com release page of the repo
+        // open download page
         UpdateOpen_Click(this, new RoutedEventArgs());
         Check("download page = the release page on github.com", UpdatePage == $"https://github.com/{UpdateCheck.DefaultRepo}/releases/tag/v1.9.0", UpdatePage);
 
-        // 4. skip this version
+        // skip this version
         UpdateSkip_Click(this, new RoutedEventArgs()); await Task.Delay(200);
         Check("Skip hides the card (and the pill)", !CardOn() && UpdatePill.Visibility != Visibility.Visible);
         await Force(); await Task.Delay(200);
@@ -119,7 +118,7 @@ public partial class MainWindow
         gh.Tag = "v1.9.1"; await Force(); await Task.Delay(200);
         Check("a newer version than the skipped one shows again", CardOn() && UpdateTitle.Text.Contains("1.9.1"), UpdateTitle.Text);
 
-        // 5. remind me later
+        // remind me later
         UpdateLater_Click(this, new RoutedEventArgs()); await Task.Delay(200);
         Check("Remind me later hides the card", !CardOn());
         await Force(); await Task.Delay(200);
@@ -127,16 +126,15 @@ public partial class MainWindow
         _upd.RemindAfterUtc = DateTime.UtcNow.AddMinutes(-1); ShowUpdateCardIfDue();
         Check("comes back after the 3 days", CardOn());
 
-        // 6. a link elsewhere is never used
+        // a link elsewhere is never used
         gh.Tag = "v1.9.2"; gh.HtmlUrl = "https://evil.example/download"; await Force(); await Task.Delay(200);
         Check("a release link off github.com is replaced", UpdatePage == UpdateCheck.ReleasesPage(UpdateCheck.DefaultRepo), UpdatePage);
         gh.HtmlUrl = "";
 
-        // 7. same version: no card
         gh.Tag = "v" + UpdateCheck.Current.ToString(3); await Force(); await Task.Delay(200);
         Check("same version: no card", !CardOn(), _upd.LastResult);
 
-        // 8. turned off: no requests at all, and no card
+        // turned off: no requests at all, and no card
         gh.Tag = "v1.9.3"; _upd = new UpdateState(); UpdateCheck.Save(_upd);
         Profile.S.UpdateCheck = false; n = gh.Requests;
         await MaybeCheckForUpdateAsync(); await MaybeCheckForUpdateAsync(); await Task.Delay(300);
@@ -145,7 +143,7 @@ public partial class MainWindow
         Check("off: no card even with a newer version known", !CardOn());
         Profile.S.UpdateCheck = true; _upd = new UpdateState(); UpdateCheck.Save(_upd);
 
-        // 9-13. errors: nothing on screen, one log line each
+        // errors: nothing on screen, one log line each
         foreach (var (mode, name, logWord, apiBase) in new[]
         {
             ("404", "404 (repository not public yet)", "404", ""),
@@ -166,7 +164,7 @@ public partial class MainWindow
         }
         UpdateCheck.ApiBase = $"http://127.0.0.1:{gh.Port}/";
 
-        // 14. About: "coming soon" until the repository answers, then a link
+        // About: "coming soon" until the repository answers, then a link
         _upd = new UpdateState(); ShowAbout(); await Task.Delay(300);
         Check("About: repo shown as coming soon", AboutRepo.Inlines.OfType<System.Windows.Documents.Run>().Any(r => r.Text.Contains("coming soon")));
         await SnapAsync("upd-3-about-coming-soon");
@@ -181,7 +179,7 @@ public partial class MainWindow
         await SnapAsync("upd-4-about-live");
         AboutClose_Click(this, new RoutedEventArgs());
 
-        // 15. Settings › Updates
+        // Settings › Updates
         Settings_Click(this, new RoutedEventArgs()); SetUpdateOn.BringIntoView(); await Task.Delay(400);
         Check("Settings shows the update switch on, and the repo", SetUpdateOn.IsChecked == true && SetUpdateRepo.Text == UpdateCheck.DefaultRepo);
         await SnapAsync("upd-5-settings");

@@ -1,15 +1,11 @@
-using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace AIMonitor.Services.Engines;
 
-// ============================== Basalt ==============================
-/// <summary>Basalt (github.com/jesdga95/basalt, a Strata fork for NVIDIA Blackwell cards): OpenAI-compatible chat whose last
-/// stream chunk carries llama.cpp-style "timings" (prompt and decode rates, draft counts), plus a JSON /metrics with live
-/// state, its own record of every request from every client, per-card hardware readings and where the experts live
-/// (VRAM, a second card, RAM). Every number from those is engine-reported. /health says "service": "basalt".</summary>
+/// <summary>Basalt (github.com/jesdga95/basalt, a Strata fork for Blackwell cards): OpenAI-compatible chat with llama.cpp-style
+/// "timings" in the last stream chunk, plus a JSON /metrics (state, all clients' requests, hardware, expert placement).</summary>
 public sealed class BasaltEngine : OpenAiEngine
 {
     HashSet<string> _before = new();

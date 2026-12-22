@@ -7,9 +7,8 @@ using System.Text.Json.Nodes;
 
 namespace AIMonitor.Services.Engines;
 
-/// <summary>Any OpenAI-compatible server (/v1/models, /v1/chat/completions with streaming). The base for most engines:
-/// it measures time to first token and tokens per second from the stream itself (source = App); engine drivers override
-/// hooks to swap in the engine's own figures when it reports them (source = Engine).</summary>
+/// <summary>Any OpenAI-compatible server, and the base for most engines: measures TTFT and tokens/s from the stream
+/// (source = App); drivers override hooks to use the engine's own figures (source = Engine).</summary>
 public class OpenAiEngine : IEngine
 {
     protected readonly HttpClient Http;
@@ -30,7 +29,6 @@ public class OpenAiEngine : IEngine
             foreach (var h in new[] { Http, Quick }) h.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
     }
 
-    // ---------- helpers ----------
     protected async Task<JsonDocument?> GetJsonAsync(string path, CancellationToken ct)
     {
         try
@@ -95,7 +93,6 @@ public class OpenAiEngine : IEngine
         return null;
     }
 
-    // ---------- models ----------
     public virtual async Task<List<ModelEntry>> ListModelsAsync(CancellationToken ct)
     {
         var list = new List<ModelEntry>();
@@ -150,7 +147,6 @@ public class OpenAiEngine : IEngine
         return new TokenProb(Str(e, "token") ?? "", lp, alts.ToArray());
     }
 
-    // ---------- chat ----------
     protected virtual JsonObject BuildBody(ChatCall call)
     {
         var msgs = new JsonArray();

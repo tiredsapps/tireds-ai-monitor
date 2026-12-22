@@ -159,7 +159,6 @@ public static class ShareImage
         root.Children.Add(col);
         bool hasQ = d.Quality != null, hasS = d.Write != null;
 
-        // header: what was measured, on what
         var head = new StackPanel();
         var meta = string.Join(" · ", new[] { d.Pc, d.Date }.Where(x => x.Length > 0));
         if (wide)
@@ -184,7 +183,6 @@ public static class ShareImage
         col.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         col.Children.Add(head);
 
-        // body
         FrameworkElement body;
         if (wide)
         {
@@ -215,7 +213,6 @@ public static class ShareImage
         }
         Grid.SetRow(body, 1); col.Children.Add(body);
 
-        // footer: the badge, and the AI Monitor mark
         var foot = new DockPanel { LastChildFill = false };
         foot.Children.Add(Badge(d.Badge, wide ? 20 : 26));
         if (!wide) { var mk = Mark(28); DockPanel.SetDock(mk, Dock.Right); foot.Children.Add(mk); }

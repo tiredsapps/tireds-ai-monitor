@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -20,11 +19,8 @@ public sealed class UpdateState
     public string RepoChecked { get; set; } = "";       // which repo RepoIsLive was seen for
 }
 
-/// <summary>The update check: notify only. At most once a day, when it's on (Settings › Updates), it asks GitHub's public
-/// "latest release" API of the repository in settings. Nothing about the user is sent: no ID, no stats, no settings; just a
-/// plain GET with a generic User-Agent (GitHub requires one). It never downloads or runs anything: a newer version shows
-/// a card with a link to its download page. Every failure (offline, a 404 while the repository isn't public, rate limits)
-/// is one line in &lt;data&gt;\logs\update-check.log and nothing on screen.</summary>
+/// <summary>Notify-only update check: at most once a day, a plain GET of GitHub's "latest release" API that sends nothing
+/// about the user. Never downloads or runs anything; failures go to &lt;data&gt;\logs\update-check.log only.</summary>
 public static class UpdateCheck
 {
     public static readonly TimeSpan Interval = TimeSpan.FromHours(24);
@@ -110,7 +106,7 @@ public static class UpdateCheck
             using var http = new HttpClient(new SocketsHttpHandler { UseCookies = false, AllowAutoRedirect = true, MaxAutomaticRedirections = 3 })
             { BaseAddress = new Uri(ApiBase), Timeout = TimeSpan.FromSeconds(20) };
             using var req = new HttpRequestMessage(HttpMethod.Get, $"repos/{repo}/releases/latest");
-            req.Headers.UserAgent.ParseAdd("TiredsAIMonitor");                 // GitHub refuses requests without one; nothing else is sent
+            req.Headers.UserAgent.ParseAdd("TiredsAIMonitor");                 // GitHub refuses requests without a User-Agent
             req.Headers.Accept.ParseAdd("application/vnd.github+json");
             using var resp = await http.SendAsync(req, ct);
             var code = (int)resp.StatusCode;

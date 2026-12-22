@@ -237,9 +237,8 @@ public static class WsInstaller
         File.WriteAllText(Runner, text.ReplaceLineEndings("\r\n") + "\r\n", new UTF8Encoding(false));
     }
 
-    /// <summary>opencode's config for the managed Workspace: the engine and model in use, the personas as agents (their prompts
-    /// copied in, since the AI's account can't read your persona folder), and the permission rules. Rewritten before each
-    /// Workspace answer when the model, engine or personas changed.</summary>
+    /// <summary>opencode's config: engine, model, personas as agents (prompts copied in, since the AI's account can't read
+    /// the persona folder) and the permission rules. Rewritten when any of them changed.</summary>
     public static void WriteConfig(string baseUrl, string apiKey, string model, IEnumerable<Persona> personas)
     {
         var api = baseUrl.TrimEnd('/');
@@ -318,14 +317,14 @@ public static class WsInstaller
     }
 
     // ======================= self-check =======================
-    /// <summary>Runs a small script AS THE WORKSPACE ACCOUNT: it must be able to write in its work folder and run opencode, and
-    /// must NOT be able to open your Documents, Desktop or other drives, write on the system drive's root, or reach your router.</summary>
+    /// <summary>Runs a script as the Workspace account: it must write in its work folder and run opencode, and must NOT open
+    /// the user's Documents, Desktop or other drives, write on the system drive's root, or reach the router.</summary>
     public static async Task<List<Check>> SelfCheckAsync(string account, CancellationToken ct)
     {
         var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var sysRoot = Path.GetPathRoot(Environment.SystemDirectory)!;
         var drives = DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady && d.DriveFormat == "NTFS" && !d.Name.Equals(sysRoot, StringComparison.OrdinalIgnoreCase)).Select(d => d.Name).ToList();
-        var lan = await OpenLanPortAsync(ct);      // a port on the router that answers YOU (so a refusal for the AI proves the wall)
+        var lan = await OpenLanPortAsync(ct);      // a router port that answers this account, so a refusal for the AI proves the wall
         var sb = new StringBuilder();
         sb.AppendLine("@echo off");
         sb.AppendLine($"set \"W={WsPlaces.Work}\\_selfcheck\"");

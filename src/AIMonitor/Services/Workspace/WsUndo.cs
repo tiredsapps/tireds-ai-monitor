@@ -19,10 +19,8 @@ public sealed class WsSnapshot
 }
 public sealed record WsFileStamp(long Size, long Ticks);
 
-/// <summary>UNDO LAST TURN: before every Workspace answer AI Monitor copies the chat's project (not build output: bin, obj,
-/// node_modules, .venv…) into its own data folder, and keeps the last 10 copies per chat that really changed something.
-/// Copying is reading, done as the user, never following links out of the project. Putting files back is done AS THE
-/// WORKSPACE ACCOUNT (robocopy, links excluded), so even then nothing is written outside its walls by anyone but it.</summary>
+/// <summary>Undo last turn: copies the chat's project (without build output or links) before each Workspace answer, keeping
+/// the last 10 that changed something. Restoring runs as the Workspace account, so nothing is written outside its walls.</summary>
 public static class WsUndo
 {
     public const int Keep = 10;

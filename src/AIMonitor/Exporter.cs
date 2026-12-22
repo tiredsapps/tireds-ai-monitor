@@ -41,7 +41,6 @@ static class Exporter
         col.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         root.Children.Add(col);
 
-        // headline: best writing speed + what it ran on
         var bestWrite = stats.Where(s => s.Kind == "warm" || s.Kind == "cold").Select(s => s.Write.Avg).DefaultIfEmpty(0).Max();
         var shortCold = stats.FirstOrDefault(s => s.Size == "short" && s.Kind == "cold");
         var head = new DockPanel();
@@ -63,12 +62,11 @@ static class Exporter
         sub.Margin = new Thickness(0, -6, 0, 14);
         Grid.SetRow(sub, 1); col.Children.Add(sub);
 
-        // two charts
         var charts = new Grid();
         charts.ColumnDefinitions.Add(new ColumnDefinition());
         charts.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(30) });
         charts.ColumnDefinitions.Add(new ColumnDefinition());
-        var writeChart = new BenchChart { Margin = new Thickness(0, 24, 0, 0) }; var rc = new BenchChart { Margin = new Thickness(0, 24, 0, 0) };   // fill the card
+        var writeChart = new BenchChart { Margin = new Thickness(0, 24, 0, 0) }; var rc = new BenchChart { Margin = new Thickness(0, 24, 0, 0) };
         foreach (var size in BenchmarkRunner.Sizes)
         {
             var label = BenchmarkRunner.SizeLabel[size] + " tokens";
@@ -88,7 +86,6 @@ static class Exporter
         charts.Children.Add(writeChart); charts.Children.Add(rc);
         Grid.SetRow(charts, 2); col.Children.Add(charts);
 
-        // first-token row
         var ttft = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 8) };
         ttft.Children.Add(Txt("Time to first token   ", 15, "#6FA8D8"));
         foreach (var size in BenchmarkRunner.Sizes)
@@ -104,7 +101,6 @@ static class Exporter
         fine.TextWrapping = TextWrapping.Wrap;
         Grid.SetRow(fine, 4); col.Children.Add(fine);
 
-        // legend colours in the chart titles
         root.Measure(new Size(W, H)); root.Arrange(new Rect(0, 0, W, H)); root.UpdateLayout();
         var bmp = new RenderTargetBitmap((int)(W * 2), (int)(H * 2), 192, 192, PixelFormats.Pbgra32);
         bmp.Render(root);

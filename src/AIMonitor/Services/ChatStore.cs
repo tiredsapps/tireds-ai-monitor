@@ -1,36 +1,33 @@
-using Microsoft.Data.Sqlite;
-
 namespace AIMonitor.Services;
 
 public sealed record ChatInfo(long Id, string Title, string Persona, bool Thinking, string Updated);
 public sealed record ChatMessage(long Id, string Role, string Content, string? Reasoning, string? AttachmentName, string? Stats, string? Extras = null);
 
-/// <summary>What a message carries besides its text (stored as JSON in messages.extras): pictures the user attached,
-/// the tool steps shown while answering, the sources list, and pictures the AI made.</summary>
+/// <summary>What a message carries besides its text, stored as JSON in messages.extras.</summary>
 public sealed class MsgExtras
 {
-    public List<string>? Images { get; set; }                 // user: picture files (in <data>\images\in)
+    public List<string>? Images { get; set; }                 // user: attached picture files
     public List<string>? Steps { get; set; }                  // assistant: "Searching: …", "Reading: site.com", …
     public List<SourceRef>? Sources { get; set; }             // assistant: numbered sources
     public List<MadeRef>? Made { get; set; }                  // assistant: pictures it made
-    public string? ModelNote { get; set; }                    // older chats only: no longer written or sent (the model copied it as text)
-    public List<ToolLogRef>? ToolLog { get; set; }
-    public WsRef? Ws { get; set; }                            // assistant: a 🛠 WORKSPACE answer (folder, session, files, steps with output, screenshots)
-    public ConfRef? Conf { get; set; }                        // assistant: confidence (when the meter was on)            // assistant: the tool calls it made and their (short) results                    // assistant: extra context kept for the model's next turns (sources, images made)
+    public string? ModelNote { get; set; }                    // read from older chats only; never sent, the model copied it as text
+    public List<ToolLogRef>? ToolLog { get; set; }            // assistant: tool calls and their short results
+    public WsRef? Ws { get; set; }                            // assistant: a Workspace answer
+    public ConfRef? Conf { get; set; }                        // assistant: confidence, when the meter was on
     public string ToJson() => System.Text.Json.JsonSerializer.Serialize(this, new System.Text.Json.JsonSerializerOptions { DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull });
     public static MsgExtras? Parse(string? s) { if (string.IsNullOrEmpty(s)) return null; try { return System.Text.Json.JsonSerializer.Deserialize<MsgExtras>(s); } catch { return null; } }
 }
 public sealed record SourceRef(int N, string Title, string Url);
 public sealed record WsRef(string Dir, string? Session, List<string>? Files, List<WsStepRef>? Work, List<string>? Shots);
 public sealed record WsStepRef(string Line, string? Output, bool Failed);
-/// <summary>An answer's confidence as stored: the score, how many words, and the words below the strictest threshold
-/// (text, probability, kind, up to 3 alternatives with their probabilities), so any sensitivity can be shown later.</summary>
+/// <summary>A stored confidence result. Keeps every word below the strictest threshold, with up to 3 alternatives,
+/// so any sensitivity can be shown later.</summary>
 public sealed record ConfRef(double Score, int Words, List<ConfWord> Unsure);
 public sealed record ConfWord(int I, string T, double P, string? K, List<string> A, List<double> AP);
 public sealed record ToolLogRef(string Id, string Name, string Args, string Result);
 public sealed record MadeRef(string Path, string Prompt, string Engine, string Model, int Width, int Height, double Seconds);
 
-/// <summary>Chat history, in the same local database (<data>\aimonitor.db; the workspace account can't read it).</summary>
+/// <summary>Chat history, in the local database (which the Workspace account can't read).</summary>
 public sealed partial class Store
 {
     void InitChat() => Exec("""
@@ -41,7 +38,7 @@ public sealed partial class Store
         CREATE INDEX IF NOT EXISTS ix_messages_chat ON messages(chat_id, id);
         """);
 
-    /// <summary>Older databases get the extras column (pictures, tool steps, sources) added in place; nothing else changes.</summary>
+    /// <summary>Adds the extras column to older databases.</summary>
     void InitChatExtras()
     {
         lock (_l)

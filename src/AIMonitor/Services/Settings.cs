@@ -5,8 +5,7 @@ using System.Text.Json.Serialization;
 
 namespace AIMonitor.Services;
 
-/// <summary>Everything that differs between users lives here, in the profile's settings.json, never in code.
-/// Profile folder: %APPDATA%\AIMonitor by default, or --profile=DIR (a clean "new user" for testing).</summary>
+/// <summary>Per-user settings, saved as settings.json in the profile folder (--profile=DIR picks another one).</summary>
 public sealed class AppSettings
 {
     // engine
@@ -52,14 +51,14 @@ public sealed class AppSettings
     public string UpdateRepo { get; set; } = "tiredsapps/tireds-ai-monitor";   // owner/name on github.com
 
     // web tools in the chat (web_search, read_page)
-    public bool WebOnByDefault { get; set; }              // the 🌐 WEB toggle's state when AI Monitor opens (off in the general version)
+    public bool WebOnByDefault { get; set; }              // the 🌐 WEB toggle's state at start
     public string SearchBackend { get; set; } = "searxng"; // searxng (on this PC, free) | brave (Brave Search API, your own key)
     public string SearxUrl { get; set; } = "";            // "" = http://127.0.0.1:8888
     public string SearxStartCommand { get; set; } = "";   // optional: starts SearXNG hidden when a search needs it (stopped on close)
     public string? BraveKeyProtected { get; set; }        // Brave Search API key, encrypted for this Windows user (DPAPI)
 
     // confidence meter: how sure the model was of each word (from the engine's own probabilities)
-    public bool ConfidenceOn { get; set; }                // off by default: asking for probabilities slows writing (Strata: about a quarter)
+    public bool ConfidenceOn { get; set; }                // off by default: asking for probabilities slows generation (Strata: ~25%)
     public string ConfidenceSensitivity { get; set; } = "normal";   // relaxed | normal | strict
     public bool HighlightUnsure { get; set; } = true;     // underline unsure words in answers (the chat's UNSURE pill)
 
@@ -68,37 +67,34 @@ public sealed class AppSettings
     public string ImageEngineUrl { get; set; } = "";      // "" = that engine's usual address on 127.0.0.1
     public string ImageStartCommand { get; set; } = "";   // optional: starts the image engine hidden when needed
     public string ImageModel { get; set; } = "";          // "" = pick automatically (fast turbo models first)
-    public bool FreeAiForImages { get; set; } = true;
-    // "Allow adult content (18+)": off by default; turning it on asks once to confirm the user is 18 or older. The two
-    // always-on blocks (anyone underage or young-looking; nude images from a real person's photo) don't depend on it.
+    public bool FreeAiForImages { get; set; } = true;     // unload the chat model while an image is made
+    // Turning this on asks once to confirm 18+. The always-on blocks (underage or young-looking people,
+    // nude images from a real person's photo) don't depend on it.
     public bool AllowAdultContent { get; set; }
-    public bool AdultAgeConfirmed { get; set; }     // unload the chat model while an image is made (when both don't fit the card)
+    public bool AdultAgeConfirmed { get; set; }
 
-    // 🛠 WORKSPACE: the AI makes files and runs builds in a folder, through opencode running as a restricted Windows
-    // account. Shown only when all of it is set up and found (nothing is assumed: empty = not set up).
+    // 🛠 WORKSPACE: the AI edits files and runs builds in one folder via opencode, under a restricted Windows account.
+    // Shown only when all of it is set up and found; empty = not set up.
     public string WorkspaceRoot { get; set; } = "";       // the only folder the AI works in
     public string WorkspaceRunner { get; set; } = "";     // the wrapper that runs one opencode turn (read-only to the account)
     public string WorkspaceConfig { get; set; } = "";     // opencode's config (agents, model, permission rules)
     public string WorkspaceAccount { get; set; } = "";    // the restricted Windows account everything runs as
     public string WorkspaceCredFile { get; set; } = "";   // its password, encrypted for this Windows user (DPAPI file), or credman:<target>
-    // true = made by Settings › Workspace › SET UP SAFE WORKSPACE (its config is rewritten for the model and personas in use,
-    // and REMOVE WORKSPACE can undo it). A Workspace set up by hand is never changed or removed by the app.
+    // true = created by SET UP SAFE WORKSPACE (config kept in sync; REMOVE WORKSPACE undoes it). Hand-made setups are never touched.
     public bool WorkspaceManaged { get; set; }
-    // Private places the AI must never reach, on top of the built-in ones (your user profile, credentials, browser profiles,
-    // system folders, this app's own folders, the local network). Folders are checked by path; patterns are opencode-style
-    // wildcards refused inside any command (e.g. *\private-notes*).
-    // null = the generic defaults (system folders; this PC's local network ranges); a list replaces them.
+    // Extra places the AI must never reach, on top of the built-in ones. Folders are checked by path; patterns are
+    // opencode-style wildcards refused in any command (e.g. *\private-notes*). null = generic defaults; a list replaces them.
     public List<string>? WorkspaceBlockedFolders { get; set; }
     public List<string>? WorkspaceBlockedPatterns { get; set; }
     public string WorkspaceDefaultAgent { get; set; } = "";   // opencode agent when no agent matches the persona ("" = build)
-    public bool WorkspaceCheckApps { get; set; } = true;  // after a build: open the window app / web page, screenshot it and let the AI check it
-    // Ask (a card for everything the rules don't allow on their own), Auto (runs inside the account's walls; asks only before
-    // deleting a whole project, running something it downloaded, or admin), ReadOnly (looks, never changes). New users: Ask.
+    public bool WorkspaceCheckApps { get; set; } = true;  // after a build, screenshot the app or page so the AI can check it
+    // Ask (asks for anything the rules don't allow), Auto (asks only before deleting a project, running a download,
+    // or admin), ReadOnly (never changes anything).
     public string WorkspaceMode { get; set; } = "Ask";
     public bool WorkspaceAutoExplained { get; set; }      // the one-line explanation was shown when Auto was first picked
 
     // 🏁 SHOOTOUT: every model x engine x context, back to back
-    public List<string> ShootoutModelFolders { get; set; } = new();   // extra folders to look for model files in (the usual places are searched anyway)
+    public List<string> ShootoutModelFolders { get; set; } = new();   // extra model folders (the usual places are searched anyway)
     public List<string> ShootoutEnginePaths { get; set; } = new();    // extra engine programs (llama-server.exe, basalt.exe, ollama.exe)
     public string ShootoutCacheFolder { get; set; } = "";             // "" = <drive with most free space>\AI\shootout-cache
     public string ShootoutKeepModelsFolder { get; set; } = "";        // where "Keep this" moves a downloaded model ("" = your first models folder)
@@ -136,8 +132,7 @@ public static class Profile
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
     static readonly string DefaultDir = ResolveDefaultDir(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
 
-    /// <summary>Where the normal profile lives. An install from before the rename (settings in %APPDATA%\AIMonitor) keeps its
-    /// folder and data where they are; a new install uses %LOCALAPPDATA%\TiredsAIMonitor (data in its "data" folder).</summary>
+    /// <summary>Older installs keep %APPDATA%\AIMonitor; new installs use %LOCALAPPDATA%\TiredsAIMonitor.</summary>
     public static string ResolveDefaultDir(string roaming, string local)
     {
         var old = Path.Combine(roaming, "AIMonitor");

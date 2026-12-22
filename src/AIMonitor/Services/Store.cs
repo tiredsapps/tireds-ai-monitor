@@ -3,8 +3,7 @@ using Microsoft.Data.Sqlite;
 
 namespace AIMonitor.Services;
 
-/// <summary>Where things live. All per-user locations come from the profile (settings.json); the benchmark text ships
-/// with the program (assets\prompts next to the .exe).</summary>
+/// <summary>Where things live: per-user folders come from the profile; the benchmark texts ship next to the .exe.</summary>
 public static class Paths
 {
     public static string Data => Profile.DataFolder;
@@ -16,11 +15,11 @@ public static class Paths
 
 public sealed record DayTotals(int Requests, long TokensIn, long TokensOut, double PeakTokS);
 
-/// <summary>Local history (SQLite in the data folder): requests seen, benchmark runs, cached model-file hashes.</summary>
+/// <summary>Local SQLite history: requests seen, benchmark runs and cached model-file hashes.</summary>
 public sealed partial class Store : IDisposable
 {
     readonly SqliteConnection _db;
-    readonly object _l = new();   // the window and the benchmark (background thread) share one connection
+    readonly object _l = new();   // the UI and the benchmark thread share one connection
     readonly HashSet<long> _myRuns = new();   // runs this app started (guarded by _l)
 
     public Store()
@@ -58,11 +57,10 @@ public sealed partial class Store : IDisposable
         }
     }
 
-    /// <summary>Record a request. Benchmark requests are marked (replacing a plain copy the poller may have saved)
-    /// so they don't count in "today's" totals.</summary>
+    /// <summary>Records a request. Benchmark requests replace any copy the poller saved, so they stay out of today's totals.</summary>
     public void AddRequest(Engines.RequestStats r, bool benchmark)
     {
-        // requests from engines without their own ids get one from their start time
+        // engines without their own request ids get one from the start time
         var id = r.Id.Length > 0 ? r.Id : "app-" + ((long)(r.Time * 1000)).ToString();
         double? promptMs = r.PromptTokS is > 0 && r.PromptTokens is int pt ? (pt - (r.CachedTokens ?? 0)) / r.PromptTokS * 1000 : null;
         double? decodeMs = r.DecodeTokS is > 0 && r.OutputTokens is int ot ? ot / r.DecodeTokS * 1000 : null;
@@ -125,7 +123,7 @@ public sealed partial class Store : IDisposable
         c.Parameters.AddWithValue("$n", limit);
         using var r = c.ExecuteReader();
         while (r.Read())
-        {   // a run left "running" by an app that was closed mid-run shows as interrupted (read-only: the row itself isn't changed)
+        {   // a run left "running" by an app closed mid-run is shown as interrupted; the row isn't changed
             var id = r.GetInt64(0); var status = r.GetString(2);
             if (status == "running" && !_myRuns.Contains(id)) status = "interrupted";
             list.Add(new RunRow(id, r.GetString(1), status, r.IsDBNull(3) ? "" : r.GetString(3)));
@@ -155,7 +153,7 @@ public sealed partial class Store : IDisposable
         }
     }
 
-    /// <summary>SHA-256 of a model file, cached by path + size + modified time (hashing 37 GB takes a minute or two).</summary>
+    /// <summary>SHA-256 of a model file, cached by path, size and modified time since large files take minutes to hash.</summary>
     public string HashFile(string path, Action<string>? progress, CancellationToken ct)
     {
         var fi = new FileInfo(path);

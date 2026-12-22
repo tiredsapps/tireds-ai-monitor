@@ -1,14 +1,13 @@
 namespace AIMonitor.Downloading;
 
-/// <summary>The headless browser AI Monitor reads web pages with (Playwright's Chromium headless shell). It is downloaded
-/// into AI Monitor's own folder (%LOCALAPPDATA%\AIMonitor\browsers) and run only from there; the download's scratch
-/// files go to %LOCALAPPDATA%\AIMonitor\temp, never to the Windows Temp folder.</summary>
+/// <summary>The headless browser (Playwright's Chromium headless shell) used to read web pages. It is downloaded to and
+/// run from AI Monitor's own folder, with scratch files kept out of the Windows Temp folder.</summary>
 public static class Browser
 {
-    /// <summary>%LOCALAPPDATA%\TiredsAIMonitor; an install from before the rename keeps %LOCALAPPDATA%\AIMonitor (its browser is there).</summary>
-    /// <summary>Tests only (set by a DEVTOOLS build): a stand-in for %LOCALAPPDATA%\TiredsAIMonitor.</summary>
+    /// <summary>Tests only: a stand-in for <see cref="Root"/>.</summary>
     public static string? RootOverride { get; set; }
 
+    /// <summary>%LOCALAPPDATA%\TiredsAIMonitor, or %LOCALAPPDATA%\AIMonitor for installs from before the rename.</summary>
     public static string Root
     {
         get
@@ -22,15 +21,14 @@ public static class Browser
     public static string Folder => Path.Combine(Root, "browsers");
     public static string ScratchFolder => Path.Combine(Root, "temp");
 
-    /// <summary>Point Playwright (and this process's scratch files) at AI Monitor's own folders. Call once at start-up,
-    /// before anything uses Playwright; programs AI Monitor starts inherit it.</summary>
+    /// <summary>Points Playwright and TEMP at AI Monitor's own folders. Call once at start-up, before anything uses Playwright.</summary>
     public static void UseOwnFolders()
     {
         Directory.CreateDirectory(Folder); Directory.CreateDirectory(ScratchFolder);
         Environment.SetEnvironmentVariable("PLAYWRIGHT_BROWSERS_PATH", Folder);
         Environment.SetEnvironmentVariable("TEMP", ScratchFolder);
         Environment.SetEnvironmentVariable("TMP", ScratchFolder);
-        // old scratch left by a crash: only AI Monitor's own folder, only things older than two days
+        // clear scratch left by a crash (only our own folder, only items older than two days)
         try
         {
             foreach (var d in new DirectoryInfo(ScratchFolder).EnumerateFileSystemInfos())
@@ -40,7 +38,7 @@ public static class Browser
         catch { }
     }
 
-    /// <summary>Is the headless browser there (Playwright's chromium_headless_shell-NNNN folder with its program)?</summary>
+    /// <summary>True when a complete chromium_headless_shell-NNNN folder is present.</summary>
     public static bool Installed()
     {
         try
@@ -55,9 +53,8 @@ public static class Browser
     public static int Install()
     {
         UseOwnFolders();
-        // Playwright downloads with its own Node.js, which by default trusts only its built-in certificates. Behind antivirus
-        // web scanning, a company proxy or a filtering gateway (anything that re-signs HTTPS with a certificate Windows trusts)
-        // the download then fails. Let Node use the Windows certificate store as well, like every other download in the app.
+        // Playwright's Node.js trusts only its built-in certificates, so the download fails behind antivirus web scanning or
+        // proxies that re-sign HTTPS. Let it use the Windows certificate store too.
         Environment.SetEnvironmentVariable("NODE_USE_SYSTEM_CA", "1");
         return Microsoft.Playwright.Program.Main(new[] { "install", "--only-shell", "chromium" });
     }

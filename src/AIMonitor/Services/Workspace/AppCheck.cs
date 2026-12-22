@@ -22,11 +22,8 @@ public sealed class CheckShot
     public readonly List<string> Notes = new();
 }
 
-/// <summary>After a build, AI Monitor opens what was built and takes a screenshot so the AI can look at it with its own eyes
-/// (vision). Window apps (WPF, WinForms) run AS THE RESTRICTED ACCOUNT, inside the chat's job, and are closed afterwards.
-/// Web apps (ASP.NET) run the same way on one 127.0.0.1 port; static pages are served straight from the project folder by the
-/// preview browser itself. The preview browser is the same locked-down headless Chromium as web reading: every request goes
-/// through the filtering proxy, which reaches the public internet only, plus that one local port.</summary>
+/// <summary>After a build, opens what was built and screenshots it so the AI can look at it. Apps run as the restricted
+/// account inside the chat's job; the preview browser goes through the filtering proxy (public internet plus one local port).</summary>
 public static class AppCheck
 {
     // ---------- what was built ----------
@@ -131,10 +128,8 @@ public static class AppCheck
 
     static string WindowTitle(IntPtr h) { var sb = new StringBuilder(512); GetWindowText(h, sb, sb.Capacity); return sb.ToString(); }
 
-    /// <summary>The window's own picture (PrintWindow, full content), cut to its visible frame. Programs run as the AI's account
-    /// draw WPF in software (its own setting, made for this), so this works even with the display asleep. If the inside of the
-    /// window still comes back as one flat colour, the part of the screen where it is is copied too (raised to the top for a
-    /// moment, without taking the focus), and the picture with more in it is kept.</summary>
+    /// <summary>The window's own picture (PrintWindow), cut to its visible frame. The AI's account draws WPF in software, so
+    /// this works with the display asleep; if it comes back flat, a screen copy is tried too and the fuller picture kept.</summary>
     static BitmapSource Capture(IntPtr hwnd)
     {
         if (IsIconic(hwnd)) { ShowWindow(hwnd, 4 /* SW_SHOWNOACTIVATE */); Thread.Sleep(400); }
@@ -352,7 +347,6 @@ public static class AppCheck
     [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
     [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int cmd);
     [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
-    [DllImport("user32.dll")] static extern int GetSystemMetrics(int i);
     [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
     [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int attr, out RECT r, int size);
     [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr h);

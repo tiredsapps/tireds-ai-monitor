@@ -4,8 +4,8 @@ using System.Text;
 
 namespace AIMonitor.Services.Workspace;
 
-/// <summary>A password kept in Windows Credential Manager (a "generic" credential of the user's own Windows account, encrypted by
-/// Windows). Only the safe Workspace's account password is kept here; it is never shown or written to a log.</summary>
+/// <summary>The Workspace account's password, kept as a generic credential in Windows Credential Manager.
+/// It is never shown or logged.</summary>
 public static class CredStore
 {
     public const string Prefix = "credman:";

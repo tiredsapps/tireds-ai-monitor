@@ -5,14 +5,13 @@ namespace AIMonitor;
 
 public partial class App : Application
 {
-    // one window per profile; the normal profile keeps the original names, so an older copy and this one never run side by side
+    // one window per profile; the normal profile keeps the original names so an older copy never runs alongside
     static string MutexName => Services.Profile.IsDefault ? @"Local\AIMonitor.SingleInstance" : @"Local\AIMonitor." + Services.Profile.InstanceKey;
     static string PipeName => Services.Profile.IsDefault ? "AIMonitor.Show" : "AIMonitor.Show." + Services.Profile.InstanceKey;
     Mutex? _mutex;
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        // --profile=DIR: a separate settings + data folder (tests, or a second setup); default %APPDATA%\AIMonitor
 #if DEVTOOLS
         if (Arg(e, "--quality-verify=") is { } qv)
         {   // developer check of the quality graders: no window, no profile, no history, no engine
@@ -26,7 +25,7 @@ public partial class App : Application
             return;
         }
 #if DEVTOOLS
-        // tests: a stand-in for %LOCALAPPDATA%\TiredsAIMonitor (the web reader goes there), and a download host that fails
+        // tests: a stand-in data root for the web reader, and a download host that fails
         if (Arg(e, "--data-root=") is { } dr) AIMonitor.Downloading.Browser.RootOverride = dr;
         if (Arg(e, "--browser-download-host=") is { } bh) Environment.SetEnvironmentVariable("PLAYWRIGHT_DOWNLOAD_HOST", bh);
 #endif
@@ -38,11 +37,10 @@ public partial class App : Application
             return;
         }
         Services.Profile.Load(e.Args.FirstOrDefault(a => a.StartsWith("--profile=", StringComparison.OrdinalIgnoreCase))?["--profile=".Length..]);
-        // every program AI Monitor starts is written to <data>\commands.log
         AIMonitor.Commands.Cmd.LogPath = System.IO.Path.Combine(Services.Paths.Data, "commands.log");
 #if DEVTOOLS
         if (Arg(e, "--shootout-refuse-test=") is { } rt)
-        {   // test 10: addresses and list entries that aren't approved are refused (no download is started)
+        {   // developer check: unapproved addresses and list entries are refused (no download is started)
             Shutdown(Task.Run(() => Services.Shootout.ShootoutCli.RefuseTestAsync(rt)).GetAwaiter().GetResult());
             return;
         }
@@ -51,8 +49,6 @@ public partial class App : Application
             Shutdown(Task.Run(() => Services.Shootout.ShootoutCli.InventoryAsync(inv)).GetAwaiter().GetResult());
             return;
         }
-#endif
-#if DEVTOOLS
         // test modes add and delete chats: never against the real history (they need a --profile with its own data folder)
         if (Services.Profile.UsesRealHistory && e.Args.Any(a => a.StartsWith("--selftest=", StringComparison.OrdinalIgnoreCase) || a.StartsWith("--shootout-test=", StringComparison.OrdinalIgnoreCase) || a.StartsWith("--tour=", StringComparison.OrdinalIgnoreCase) || a.StartsWith("--webtest=", StringComparison.OrdinalIgnoreCase) || a.StartsWith("--hood-test=", StringComparison.OrdinalIgnoreCase) || a.StartsWith("--update-test=", StringComparison.OrdinalIgnoreCase)))
         {
@@ -61,7 +57,7 @@ public partial class App : Application
             return;
         }
         if (Arg(e, "--confidence-eval=") is { } ce)
-        {   // developer check: quality tasks with word probabilities on; never on the real history (needs a test --profile)
+        {   // developer check: quality tasks with word probabilities on
             if (Services.Profile.UsesRealHistory) { Shutdown(3); return; }
             var runs = int.TryParse(Arg(e, "--confidence-runs="), out var cr) ? cr : 3;
             Shutdown(Task.Run(() => Services.ConfidenceEval.RunAsync(ce, runs)).GetAwaiter().GetResult());   // on a worker thread: no UI-thread deadlock
@@ -78,8 +74,7 @@ public partial class App : Application
             return;
         }
         base.OnStartup(e);
-        // a text box that has nothing to scroll still swallows the mouse wheel, so long pages (Settings) stopped scrolling
-        // whenever the pointer was over one: pass the wheel on to the page instead
+        // a text box with nothing to scroll still swallows the mouse wheel, so long pages stop scrolling: pass it on
         EventManager.RegisterClassHandler(typeof(System.Windows.Controls.TextBox), UIElement.PreviewMouseWheelEvent,
             new System.Windows.Input.MouseWheelEventHandler(PassWheelOn));
         EventManager.RegisterClassHandler(typeof(System.Windows.Controls.PasswordBox), UIElement.PreviewMouseWheelEvent,
@@ -92,7 +87,6 @@ public partial class App : Application
             ScreensDir = e.Args.FirstOrDefault(a => a.StartsWith("--screens=", StringComparison.OrdinalIgnoreCase))?["--screens=".Length..],
             SelfTestDir = e.Args.FirstOrDefault(a => a.StartsWith("--selftest=", StringComparison.OrdinalIgnoreCase))?["--selftest=".Length..],
 #endif
-            // chat view is the default; the dashboard view for --dashboard (and for scripted benchmark runs)
             StartInDashboard = e.Args.Any(a => a.Equals("--dashboard", StringComparison.OrdinalIgnoreCase) || a.Equals("--benchmark", StringComparison.OrdinalIgnoreCase)),
 #if DEVTOOLS
             // --tour=DIR: screenshots of the setup screens (use with a test --profile)
@@ -109,7 +103,7 @@ public partial class App : Application
 #endif
         };
 #if DEVTOOLS
-        if (w.ScreensDir != null) w.StartInDashboard = true;   // screen runs show the dashboard
+        if (w.ScreensDir != null) w.StartInDashboard = true;
         if (w.SelfTestDir != null || w.TourDir != null || w.WebTestDir != null || w.ShootoutTestDir != null || w.HoodTestDir != null || w.UpdateTestDir != null || w.SetupTestDir != null || Environment.GetEnvironmentVariable("AIMONITOR_TEST_ASK") != null) w.ShowActivated = false;   // test modes: don't take focus from whatever the user is doing
 #endif
         MainWindow = w;

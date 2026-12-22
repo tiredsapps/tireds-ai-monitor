@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Text;
-using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Windows;
@@ -21,7 +20,9 @@ public partial class MainWindow
 {
     public const int MaxSearches = 5, MaxReads = 8, MaxImages = 2, MaxRounds = 16;
     ImageMaker? _imageMaker;
+#if DEVTOOLS
     bool _imageChecked;
+#endif
     readonly List<string> _attachImages = new();     // pictures waiting to be sent (files in <data>\images\in)
     readonly List<string> _chatImages = new();       // every picture in this chat, oldest first (attached or made): what edit_image / add_text work on
     bool _canEdit;                                   // the image engine has a picture-editing model (Flux Kontext)
@@ -102,7 +103,7 @@ public partial class MainWindow
             a.Add(Fn("add_text", "Put words on a picture in this chat, drawn by the app with a real font: always spelled exactly as given, crisp, with a neon glow. Use it whenever the user wants words, a title, caption or flyer text on a picture (much better than asking the image model to draw letters).",
                 new JsonObject
                 {
-                    ["text"] = new JsonObject { ["type"] = "string", ["description"] = "The exact words. Use \\n for a line break, e.g. \"KARAOKE AT TRE'VIONE'S\\nFRIDAYS & SATURDAYS\"." },
+                    ["text"] = new JsonObject { ["type"] = "string", ["description"] = "The exact words. Use \\n for a line break, e.g. \"KARAOKE AT THE BLUE LANTERN\\nFRIDAYS & SATURDAYS\"." },
                     ["position"] = new JsonObject { ["type"] = "string", ["description"] = "top, middle or bottom (default bottom)." },
                     ["style"] = new JsonObject { ["type"] = "string", ["description"] = "neon pink (default), neon blue, gold or white." },
                     ["image"] = new JsonObject { ["type"] = "string", ["description"] = "File name of the picture; leave empty for the newest picture in the chat." },
@@ -157,12 +158,11 @@ public partial class MainWindow
         public readonly List<MadeImage> Made = new();
         public PageReader? Reader;
         public readonly Stopwatch Clock = Stopwatch.StartNew();
-        public bool LimitsReached => Searches >= MaxSearches && Reads >= MaxReads;
     }
 
     static string NoFragment(Uri u) => u.GetLeftPart(UriPartial.Query);
 
-    /// <summary>Web text can't close our "untrusted content" markers early or fake new ones.</summary>
+    /// <summary>Web text can't close the "untrusted content" markers early or fake new ones.</summary>
     static string Defang(string s) => s.Replace("<<<", "‹‹‹").Replace(">>>", "›››");
 
     static string NormUrl(string u)
@@ -235,8 +235,8 @@ public partial class MainWindow
                     return bad;
                 }
                 if (!run.Allowed.TryGetValue(NoFragment(uri!), out var allowed))
-                {   // only links that came from a search, a page already read, or the user: no made-up links carrying chat text.
-                    // Told once; a second made-up link takes read_page away for this answer, so it can't spend its whole limit on them.
+                {   // only links from a search, a page already read, or the user, so made-up links can't carry chat text out;
+                    // a second made-up link takes read_page away for this answer
                     run.MadeUpLinks++;
                     if (run.MadeUpLinks == 1)
                     {
@@ -367,10 +367,12 @@ public partial class MainWindow
     async Task DetectImageEngineAsync()
     {
         try { _imageMaker = await ImageMaker.FindAsync(CancellationToken.None); } catch { _imageMaker = null; }
-        // can it edit pictures? (needs the engine running to list its models; else assume yes when it's SwarmUI with a start command)
+        // listing models needs the engine running; otherwise assume editing works for SwarmUI with a start command
         try { _canEdit = _imageMaker != null && (await _imageMaker.EditModelAsync(CancellationToken.None) != null); }
         catch { _canEdit = _imageMaker?.Kind == "SwarmUI"; }
+#if DEVTOOLS
         _imageChecked = true;
+#endif
         Dispatcher.Invoke(() =>
         {
             ImagesToggle.Visibility = _imageMaker != null ? Visibility.Visible : Visibility.Collapsed;
@@ -402,8 +404,6 @@ public partial class MainWindow
     /// <summary>Does the answer say a picture was made or changed? (Checked only when no image tool ran.)</summary>
     static bool ClaimsImage(string answer) => ClaimRx.IsMatch(answer);
 
-    /// <summary>A picture job on the image engine (make or edit): start it, pause the chat model if both don't fit the card,
-    /// run the job, show the picture, free the card, reload the chat model.</summary>
     /// <summary>A picture rule said no: one plain line for the user, and the model is told not to try other words.</summary>
     string Refuse(ImageRules.Rule rule)
     {
@@ -451,6 +451,7 @@ public partial class MainWindow
         return res.Error == null && ImageRules.ResultLooksAdult(res.Content);
     }
 
+    /// <summary>A picture job (make or edit): pauses the chat model if both don't fit the card, then reloads it.</summary>
     async Task<string> ImageJobAsync(string what, ToolRun run, AnswerBubble bubble, IEngine engine, string model, Action<string> step, CancellationToken ct,
                                      Func<ImageMaker, Action<string>, CancellationToken, Task<MadeImage>> job, bool checkAge = false)
     {
@@ -461,7 +462,6 @@ public partial class MainWindow
         step($"🎨 {what}…");
         try
         {
-            // our model and an image model don't fit the card together: give the card to the image engine for a moment
             if (run.ImageError != null) return $"The image engine failed earlier in this answer ({run.ImageError}). Don't try again; tell the user what went wrong.";
             // start the image engine first (it needs little graphics memory until it draws), so a failure here costs no AI reload
             await maker.EnsureRunningAsync(s => step("⏳ " + s), ct);
@@ -524,7 +524,7 @@ public partial class MainWindow
     public static bool IsPicture(string path) => PictureExt.Contains(Path.GetExtension(path).ToLowerInvariant());
 
     /// <summary>Picture to a PNG/JPEG in &lt;data&gt;\images\in, at most 1600 px on the long side (the vision reader runs on the CPU).</summary>
-    static string SavePicture(BitmapSource src, string nameHint)
+    static string SavePicture(BitmapSource src)
     {
         const int max = 1600;
         BitmapSource bmp = src;
@@ -567,11 +567,11 @@ public partial class MainWindow
         return true;
     }
 
-    async Task AttachPictureAsync(BitmapSource src, string name)
+    async Task AttachPictureAsync(BitmapSource src)
     {
         if (_attachImages.Count >= 4) { MessageBox.Show(this, "Up to 4 pictures per message.", "Tired's AI Monitor"); return; }
         if (!await CanReadPicturesAsync()) return;
-        _attachImages.Add(SavePicture(src, name));
+        _attachImages.Add(SavePicture(src));
         ShowPictureChips();
     }
 
@@ -596,11 +596,11 @@ public partial class MainWindow
     {
         try
         {
-            if (Clipboard.ContainsImage() && Clipboard.GetImage() is { } img) { await AttachPictureAsync(img, "pasted"); return true; }
+            if (Clipboard.ContainsImage() && Clipboard.GetImage() is { } img) { await AttachPictureAsync(img); return true; }
             if (Clipboard.ContainsFileDropList())
             {
                 var pics = Clipboard.GetFileDropList().Cast<string>().Where(IsPicture).ToList();
-                foreach (var p in pics) await AttachPictureAsync(LoadBitmap(p), Path.GetFileName(p));
+                foreach (var p in pics) await AttachPictureAsync(LoadBitmap(p));
                 return pics.Count > 0;
             }
         }
@@ -628,8 +628,7 @@ public partial class MainWindow
 
 public partial class MainWindow
 {
-    /// <summary>ADD TEXT under a picture: the user types the words and picks top / middle / bottom and a style; AI Monitor
-    /// draws them (real font, always spelled right) and adds the new picture to the chat as its own answer.</summary>
+    /// <summary>ADD TEXT under a picture: draws the user's words in a real font and adds the result as its own answer.</summary>
     public void AddTextByHand(string source)
     {
         if (_sending || !File.Exists(source)) return;

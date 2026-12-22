@@ -1,19 +1,15 @@
 using System.ComponentModel;
 using System.IO.Pipes;
 using System.Runtime.InteropServices;
-using System.Security;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
 
 namespace AIMonitor.Services.Workspace;
 
-/// <summary>Starts programs AS THE RESTRICTED WINDOWS ACCOUNT (the Workspace account), never as the user AI Monitor runs as, so every wall
-/// Windows puts around that account (the folders it may not open, the firewall rules that keep it off the home network)
-/// applies to whatever the AI runs. The password is the one the workspace setup keeps, encrypted for the user's own Windows
-/// account (DPAPI); it is decrypted only to start the process and never written anywhere.
-/// Every process starts suspended, is put into a <see cref="Job"/> and only then resumed, so nothing it starts can get out
-/// from under the job before the job holds it.</summary>
+/// <summary>Starts programs as the restricted Workspace account, never as the user, so that account's folder and firewall
+/// limits apply to whatever the AI runs. The DPAPI-protected password is decrypted only to start the process.
+/// Each process starts suspended and is resumed only once it is in its <see cref="Job"/>, so no child can escape the job.</summary>
 public static class AiAccount
 {
     /// <summary>A started process: its standard streams (when asked for) and a way to wait for it.</summary>
@@ -37,11 +33,10 @@ public static class AiAccount
         public void Dispose() { StdIn?.Dispose(); StdOut?.Dispose(); StdErr?.Dispose(); Handle.Dispose(); }
     }
 
-    /// <summary>Decrypt the workspace account's stored password (PowerShell ConvertFrom-SecureString format: hex of a DPAPI blob of the
-    /// UTF-16 password, readable only by the Windows user who made it).</summary>
+    /// <summary>Decrypts the stored password: either a Credential Manager reference ("credman:&lt;target&gt;") or a file in
+    /// ConvertFrom-SecureString format (hex of a per-user DPAPI blob of the UTF-16 password).</summary>
     static string Password(string credFile)
     {
-        // the one-click safe Workspace keeps it in Windows Credential Manager ("credman:<target>")
         if (CredStore.IsRef(credFile))
             return CredStore.Read(CredStore.Target(credFile)) ?? throw new InvalidOperationException("The Workspace password isn't in Windows Credential Manager any more. Set up the safe Workspace again (Settings › Workspace).");
         var hex = File.ReadAllText(credFile).Trim();
@@ -50,16 +45,15 @@ public static class AiAccount
         finally { CryptographicOperations.ZeroMemory(plain); }
     }
 
-    /// <summary>Start <paramref name="commandLine"/> as <paramref name="account"/> in <paramref name="workDir"/>, inside
-    /// <paramref name="jobs"/> (outermost first: the chat's job, then this turn's). Its environment is the account's own
-    /// (built from its profile), never the caller's.</summary>
+    /// <summary>Starts <paramref name="commandLine"/> as <paramref name="account"/> inside <paramref name="jobs"/> (outermost first),
+    /// with the account's own environment, never the caller's.</summary>
     public static Proc Start(string account, string credFile, string commandLine, string workDir, bool redirect, bool minimized, params Job[] jobs)
     {
         AnonymousPipeServerStream? inS = null, outS = null, errS = null;
-        // never hidden: its console window is in the taskbar, titled with what it is, and can be looked at or closed by hand
+        // never hidden: the titled console window stays in the taskbar so it can be checked or closed by hand
         var si = new STARTUPINFO { cb = Marshal.SizeOf<STARTUPINFO>(), lpTitle = $"Tired's AI Monitor workspace (as {account}): {Short(commandLine)}" };
         si.dwFlags |= STARTF_USESHOWWINDOW;
-        si.wShowWindow = (short)(minimized ? 7 : 4);   // SW_SHOWMINNOACTIVE: minimized in the taskbar / SW_SHOWNOACTIVATE: shown; neither takes the user's focus
+        si.wShowWindow = (short)(minimized ? 7 : 4);   // SW_SHOWMINNOACTIVE / SW_SHOWNOACTIVATE: never steal focus
         AIMonitor.Commands.Cmd.Log($"as {account} in {workDir}: {commandLine}");
         if (redirect)
         {
@@ -88,7 +82,7 @@ public static class AiAccount
         var handle = new SafeProcessHandle(pi.hProcess, ownsHandle: true);
         try
         {
-            // into the jobs while it's still frozen: nothing it starts can be outside them
+            // join the jobs while still suspended, so nothing it starts can be outside them
             foreach (var j in jobs) j.Add(handle);
         }
         catch
@@ -112,15 +106,13 @@ public static class AiAccount
 
     static string Short(string c) => c.Length > 120 ? c[..117] + "…" : c;
 
-    /// <summary>A Windows job: every process in it (and everything they start) ends when the job is ended, or when AI Monitor
-    /// exits for any reason (kill-on-close). A chat keeps one per start in a <see cref="JobSet"/>.</summary>
+    /// <summary>A Windows job object: ending it ends every process in it, including when AI Monitor exits (kill-on-close).</summary>
     public sealed class Job : IDisposable
     {
         readonly SafeFileHandle _h;
         readonly bool _killOnClose;
         public string Name { get; }
-        /// <param name="killOnClose">true: closing the job (or AI Monitor exiting) ends everything in it. A turn's job inside the
-        /// chat's job is made without it, so a server a turn starts keeps running until the chat ends (or Stop ends the turn).</param>
+        /// <param name="killOnClose">Off for a turn's job, so a server the turn starts lives until the chat ends.</param>
         public Job(string name, bool killOnClose = true)
         {
             Name = name; _killOnClose = killOnClose;
@@ -164,9 +156,8 @@ public static class AiAccount
         public void Dispose() { if (_killOnClose) Kill(); _h.Dispose(); }
     }
 
-    /// <summary>Everything the AI started for one chat. Windows' logon service puts each program started as another account in
-    /// a job of its own, and a job can only be joined to that while it's still empty, so every start gets a fresh job (a turn, an
-    /// app check), and the chat keeps them all: ending the chat ends every one (and AI Monitor exiting does too: kill-on-close).</summary>
+    /// <summary>All the jobs for one chat. The logon service puts each process in a job of its own, and a job can only be
+    /// nested while still empty, so every start needs a fresh job; disposing the set ends them all.</summary>
     public sealed class JobSet : IDisposable
     {
         readonly List<Job> _jobs = new();
@@ -177,7 +168,6 @@ public static class AiAccount
         public void Dispose() { lock (_jobs) { foreach (var j in _jobs) j.Dispose(); _jobs.Clear(); } }
     }
 
-    // ---------- Win32 ----------
     const uint LOGON_WITH_PROFILE = 1, CREATE_SUSPENDED = 0x4, CREATE_UNICODE_ENVIRONMENT = 0x400, CREATE_NEW_CONSOLE = 0x10;
     const int STARTF_USESHOWWINDOW = 0x1, STARTF_USESTDHANDLES = 0x100;
     const uint JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000;

@@ -211,11 +211,11 @@ public static class Grader
         var v = Regex.Replace(raw, @"\\d?frac\s*\{\s*(-?\d+)\s*\}\s*\{\s*(\d+)\s*\}", "$1/$2");   // LaTeX \frac{2}{15} -> 2/15
         v = v.Replace("*", "").Replace("\\boxed{", "").Replace("$", "").Replace("}", "").Replace("\\(", "").Replace("\\)", "").Trim();
         string Note(string r) => fallback ? r + " (no ANSWER: line; read the last line)" : r;
-        var res = FinalValue(check, raw, v, fallback);
+        var res = FinalValue(check, raw, v);
         return res with { Reason = Note(res.Reason) };
     }
 
-    static Grade FinalValue(JsonObject check, string raw, string v, bool fallback)
+    static Grade FinalValue(JsonObject check, string raw, string v)
     {
         if (check["number"] is JsonNode num)
         {

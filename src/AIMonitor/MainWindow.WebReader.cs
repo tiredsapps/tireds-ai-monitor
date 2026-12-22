@@ -6,16 +6,15 @@ using AIMonitor.Downloading;
 
 namespace AIMonitor;
 
-/// <summary>The web reader (Playwright's headless Chromium, about 110 MB) installed with a button: a confirm card first (what,
-/// from where, how big, where to), then a progress bar, then a plain result with RETRY. The download runs in a second copy
-/// of Tired's AI Monitor (--install-web-browser) inside a job, so closing the app ends it too.</summary>
+/// <summary>The web reader install card: confirm, progress, then the result with RETRY. The download runs in a second copy
+/// of the app (--install-web-browser) inside a job, so closing the app ends it too.</summary>
 public partial class MainWindow
 {
-    const long WebReaderDownloadBytes = 110L * 1024 * 1024;     // the headless shell's zip (about 105 MB) plus two small helpers
+    const long WebReaderDownloadBytes = 110L * 1024 * 1024;     // estimate: the headless shell's zip plus two small helpers
     bool _webReaderBusy;
-    event Action? WebReaderChanged;                             // every card on screen redraws (Settings and the wizard)
+    event Action? WebReaderChanged;                             // redraws every card on screen (Settings and the wizard)
 
-    /// <summary>A card that shows whether the web reader is installed, with the install button, its confirm step and progress.</summary>
+    /// <summary>A card showing whether the web reader is installed, with its install button and progress.</summary>
     Border WebReaderCard()
     {
         var body = new StackPanel();
@@ -32,7 +31,7 @@ public partial class MainWindow
         return card;
     }
 
-    string _webReaderNote = "";        // the last result ("installed", or what went wrong), shown until the next try
+    string _webReaderNote = "";        // the last result, shown until the next try
 
     void FillWebReader(StackPanel body)
     {
@@ -73,7 +72,7 @@ public partial class MainWindow
         body.Children.Add(btn);
     }
 
-    /// <summary>What it is, where it comes from, how big, where it goes; then INSTALL or CANCEL.</summary>
+    /// <summary>Shows what will be downloaded, from where and to where, with INSTALL or CANCEL.</summary>
     void ConfirmWebReader(StackPanel body)
     {
         body.Children.Clear();
@@ -124,12 +123,12 @@ public partial class MainWindow
             File.AppendAllText(Path.Combine(logs, "web-reader.log"), $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {(ok ? "installed in " + Browser.Folder : "failed: " + why)}\n");
         }
         catch { }
-        if (!ok && WebToggle.IsChecked == true) WebToggle.IsChecked = false;   // web lookups stay off until it works (or you turn them on)
+        if (!ok && WebToggle.IsChecked == true) WebToggle.IsChecked = false;   // web lookups stay off until it works
         WebReaderChanged?.Invoke();
     }
 
-    /// <summary>Runs "TiredsAIMonitor.exe --install-web-browser" in a job and watches the download grow in the app's own
-    /// scratch folder (Playwright writes its zip there). Returns (true, "") or (false, a plain reason).</summary>
+    /// <summary>Runs "TiredsAIMonitor.exe --install-web-browser" in a job and tracks progress by the zip growing in the
+    /// app's scratch folder. Returns (false, a plain reason) on failure.</summary>
     (bool ok, string why) RunWebReaderInstall(Action<string, double> progress)
     {
         try
@@ -140,7 +139,7 @@ public partial class MainWindow
             if (Environment.GetEnvironmentVariable("PLAYWRIGHT_DOWNLOAD_HOST") is { } host) psi.ArgumentList.Add("--browser-download-host=" + host);
 #endif
             psi.ArgumentList.Add("--install-web-browser");
-            using var job = new Services.Workspace.AiAccount.Job("web reader install");     // closing the app ends the download too
+            using var job = new Services.Workspace.AiAccount.Job("web reader install");     // closing the app ends the download
             using var p = Process.Start(psi)!;
             try { job.Add(p.SafeHandle); } catch { }
             var sw = Stopwatch.StartNew();
@@ -152,7 +151,7 @@ public partial class MainWindow
                 var got = Math.Max(0, Size(scratch) - before);
                 if (got != lastGot) { lastGot = got; lastGrow = sw.Elapsed; }
                 var mb = got / 1048576.0;
-                if (got > 0 && sw.Elapsed - lastGrow < TimeSpan.FromSeconds(3))     // still growing: downloading (the size is only an estimate)
+                if (got > 0 && sw.Elapsed - lastGrow < TimeSpan.FromSeconds(3))     // still growing: downloading
                     progress(got < WebReaderDownloadBytes ? $"Downloading… {mb:0} of about {WebReaderDownloadBytes / 1048576} MB" : $"Downloading… {mb:0} MB",
                              Math.Min(0.95, 0.95 * got / WebReaderDownloadBytes));
                 else if (lastGrow == TimeSpan.Zero) progress("Connecting to Playwright's download site…", 0);

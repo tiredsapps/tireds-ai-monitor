@@ -76,7 +76,6 @@ public sealed class EngineInsight
     public int? ExpertSlots, ExpertsTotal;      // experts held on the graphics card / in the whole model
     public double? ExpertCacheMib;              // VRAM the card's expert copies take
     public double? ArenaMib;                    // RAM copy of the experts (Strata's expert arena)
-    // other parts
     public double? PleMib;                      // Strata: the per-layer embedding table, when it is held in RAM
     public bool? PleInRam;
     public int? KvCellsVram, KvCellsTotal;      // KV cache cells on the card / for the whole context

@@ -7,7 +7,6 @@
     <SolidColorBrush x:Key="Muted" Color="#7F9BB8"/>
     <SolidColorBrush x:Key="Dim" Color="#4D6A88"/>
     <SolidColorBrush x:Key="Head" Color="#6FA8D8"/>
-    <SolidColorBrush x:Key="CyanB" Color="#7FF3FF"/>
 
     <Style x:Key="Panel" TargetType="Border">
       <Setter Property="CornerRadius" Value="18"/>

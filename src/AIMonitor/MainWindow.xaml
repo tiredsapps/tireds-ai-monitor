@@ -458,7 +458,7 @@
     <!-- live side panel -->
     <Border Grid.Column="2" Margin="8,16,16,16" Style="{StaticResource Panel}" Padding="18,16">
       <DockPanel>
-        <!-- the bottom lines come first, so they always get their room: when a card shows, the top part gives way, never these -->
+        <!-- docked first so the bottom lines always keep their room; when a card shows, the part above gives way -->
         <Grid DockPanel.Dock="Bottom" Margin="0,10,0,0">   <!-- three buttons share the panel's width, so none is cut off -->
           <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
           <Button Grid.Column="0" Style="{StaticResource GhostButton}" Content="⚙ SETTINGS" Margin="0,0,8,0" Padding="4,10" FontSize="13" Click="Settings_Click"/>

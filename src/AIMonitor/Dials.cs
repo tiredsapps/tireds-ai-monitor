@@ -4,11 +4,10 @@ using System.Windows.Media.Effects;
 
 namespace AIMonitor;
 
-/// <summary>A large 270-degree neon dial (results screen): value in the middle, unit, and a line of detail below.
-/// Draws to whatever size it's given.</summary>
+/// <summary>A large 270-degree neon dial with a value, unit and a line of detail; scales to whatever size it's given.</summary>
 public sealed class BigDial : FrameworkElement
 {
-    /// <summary>Caption size as a share of the dial (the share image keeps the small default; the hood view reads at a distance).</summary>
+    /// <summary>Caption size as a share of the dial.</summary>
     public double SubScale { get; set; } = 0.042;
 
     double _frac; string _value = "–", _unit = "", _sub = "", _title = "";
@@ -46,7 +45,6 @@ public sealed class BigDial : FrameworkElement
         var c = new Point(W / 2, size / 2 + 4);
         var cap = PenLineCap.Round;
         dc.DrawGeometry(null, new Pen(Neon.B(Colors.White, 0.07), thick) { StartLineCap = cap, EndLineCap = cap }, Arc(c, r, -135, 270));
-        // tick marks every 10%
         for (int i = 0; i <= 10; i++)
         {
             var d = -135 + i * 27;

@@ -23,7 +23,7 @@ public static class ShootoutCli
         return 0;
     }
 
-    /// <summary>Test 10: a pasted link, a lookalike link, and list entries from unknown publishers or forks are all refused.</summary>
+    /// <summary>A pasted link, a lookalike link, and list entries from unknown publishers or forks are all refused.</summary>
     public static async Task<int> RefuseTestAsync(string outFile)
     {
         var sb = new StringBuilder(); int fails = 0;

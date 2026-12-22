@@ -5,10 +5,8 @@ using AIMonitor.Services.Engines;
 
 namespace AIMonitor;
 
-/// <summary>Strata updates its engine by itself (auto-update stays on). When the engine version changes, AI Monitor runs a
-/// quick speed check at the next start (once the AI is idle), compares it with the previous version's last numbers, warns
-/// when it is more than 5% slower, and offers a one-click rollback to the previous engine (Strata's own
-/// `strata components use VERSION`; USE NEWEST goes back to following updates). See Services/StrataVersions.cs.</summary>
+/// <summary>After Strata updates its engine, runs a quick speed check, warns when it is over 5% slower and offers a
+/// rollback to the previous engine (see Services/StrataVersions.cs).</summary>
 public partial class MainWindow
 {
     StrataVersions _sv = new();
@@ -27,8 +25,7 @@ public partial class MainWindow
     }
 
     bool StrataWatchOn => Profile.S.StrataSpeedCheck && (!TestMode || StrataWatchInTests);
-    /// <summary>A fresh start runs slower for a minute or so (measured: 165 then 195 tok/s on the same prompt 10 s apart),
-    /// so the check waits until the AI has been up this long.</summary>
+    /// <summary>A fresh start runs ~15% slower for a minute or so, so the check waits until the AI has been up this long.</summary>
     public static TimeSpan StrataSettle = TimeSpan.FromMinutes(2);
     DateTime? _svUpSince;
 
@@ -51,7 +48,6 @@ public partial class MainWindow
         try
         {
             Card($"STRATA {version}: CHECKING SPEED…", $"Updated from {prev}. A short speed test runs now (under a minute); answers may be a little slower meanwhile.", ("cyan", null));
-            // keep the previous engine for a rollback (Strata's updater removes old ones)
             var keepLine = "";
             try { keepLine = await _sv.KeepPreviousAsync(await _sv.EnginesAsync(_closing.Token), version, _closing.Token); }
             catch (Exception ex) { App.LogError("strata keep previous", ex); keepLine = "Couldn't keep a copy of the previous engine: " + ex.Message; }
@@ -215,8 +211,7 @@ public partial class MainWindow
 
     void HideStrataCard() { StrataCard.Visibility = Visibility.Collapsed; SideCardsChanged(); }
 
-    /// <summary>A card in the chat side panel takes room: the small speed chart hides and the big number shrinks, so the
-    /// gauges and the bottom lines (last request, today, the buttons) still fit.</summary>
+    /// <summary>With a card in the side panel, the small speed chart hides and the big number shrinks so everything fits.</summary>
     void SideCardsChanged()
     {
         var cards = (StrataCard.Visibility == Visibility.Visible ? 1 : 0) + (UpdateCard.Visibility == Visibility.Visible ? 1 : 0);

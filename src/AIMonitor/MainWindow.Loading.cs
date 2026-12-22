@@ -9,9 +9,8 @@ using AIMonitor.Services.Engines;
 
 namespace AIMonitor;
 
-/// <summary>Neon loading screen while AI Monitor starts the engine: Starting engine → Loading model (size) → Warming up →
-/// Ready, then chat. The bar is the engine's own load fraction when it reports one, else an estimate from the last start
-/// (labelled as such), else just the elapsed time. A failure shows the reason and an OPEN LOG button.</summary>
+/// <summary>Loading screen while the engine starts: Starting → Loading model → Warming up → Ready, then chat.
+/// A failure shows the reason and an OPEN LOG button.</summary>
 public partial class MainWindow
 {
     static readonly string[] LoadStepNames = { "Starting engine", "Loading model", "Warming up", "Ready" };
@@ -56,9 +55,8 @@ public partial class MainWindow
                 await Task.Delay(500);
                 var t = sw.Elapsed.TotalSeconds;
                 var st = await StartProbe.ProbeAsync(engine, _closing.Token);
-                // which step: nothing answering and no engine log yet = starting; the engine logging or answering
-                // "loading" = loading the model; its warm-up lines (Strata) or loaded = warming up; ready when it says
-                // it's loaded (engine-reported) or, if it can't say, when a one-token request is answered
+                // no log and no answer = starting; logging "loading" = loading the model; warm-up lines = warming up;
+                // ready when the engine reports it's loaded or, if it can't, when a one-token request is answered
                 int now = !st.Answering ? (st.Step != null ? 1 : 0) : st.Loaded == false ? 1 : 2;
                 if (now < 2 && st.Step != null && st.Step.Contains("warm", StringComparison.OrdinalIgnoreCase)) now = 2;   // Strata: "warmed the ... libraries", "window warm-up"
                 phase = Math.Max(phase, now);
@@ -111,7 +109,6 @@ public partial class MainWindow
     {
         LoadError.Visibility = Visibility.Collapsed; LoadProgressBox.Visibility = Visibility.Visible;
         LoadTitle.Text = "Starting the AI";
-        var strata = _engine as StrataEngine;
         LoadEngine.Text = $"{EngineTitle} · {(Profile.S.Model.Length > 0 ? Engines.ShortModel(Profile.S.Model) : _engine is StrataEngine ? StartPresetName() ?? "" : "")}".TrimEnd(' ', '·');
         LoadSteps.Children.Clear(); _loadRows.Clear();
         foreach (var n in LoadStepNames)

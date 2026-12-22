@@ -1,6 +1,4 @@
 using System.IO.Compression;
-using System.Net.Http;
-using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace AIMonitor.Services.Shootout;
@@ -261,13 +259,6 @@ public static class Downloads
             RemoveEmptyDirs(Path.GetDirectoryName(r.Path)!);
         }
         return moved;
-    }
-
-    /// <summary>Unfinished .part files (resumable): size in bytes.</summary>
-    public static long PartialBytes()
-    {
-        var d = CacheFolder; if (!Directory.Exists(d)) return 0;
-        return Directory.GetFiles(d, "*.part", SearchOption.AllDirectories).Sum(p => new FileInfo(p).Length);
     }
 
     public static string KeepModelsFolder => Profile.S.ShootoutKeepModelsFolder.Trim().Length > 0 ? Profile.S.ShootoutKeepModelsFolder.Trim()

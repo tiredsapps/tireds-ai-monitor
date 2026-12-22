@@ -23,9 +23,8 @@ public sealed class EngineSession
     public IEngine Driver = null!;
 }
 
-/// <summary>Starts and stops the engines for the Shootout. Every process it starts is written down (process id, name and
-/// start time) so a crash of AI Monitor can never leave an engine holding the graphics card: the list is checked and
-/// cleared at the next start.</summary>
+/// <summary>Starts and stops the engines for the Shootout. Every process it starts is recorded (id, name, start time)
+/// so an engine left behind by a crash is found and ended at the next start.</summary>
 public static class Launcher
 {
     public sealed record LiveProc(int Pid, string Name, long StartTicks);
@@ -135,7 +134,7 @@ public static class Launcher
                     var preset = m.StrataPreset!;
                     // Strata rewrites its launch file at every start: keep the user's copy and put it back afterwards
                     var launchDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Strata", "launch");
-                    // (and its control files, which a launch also rewrites, with their .bak: vision and context of this start)
+                    // its control files (and their .bak) are rewritten by a launch too
                     var strataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Strata");
                     var keep = new[] { preset + ".json", preset + ".choices.json" }.Select(x => Path.Combine(launchDir, x)).Where(File.Exists).ToList();
                     var control = Path.Combine(strataDir, "components", "control");

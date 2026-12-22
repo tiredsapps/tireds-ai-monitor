@@ -3,10 +3,8 @@ using System.Net.Sockets;
 
 namespace AIMonitor.Services.Web;
 
-/// <summary>The one rule every web tool goes through: only public internet addresses. This PC (127.x, ::1), the home
-/// network (10.x, 172.16-31.x, 192.168.x, fc00::/7), link-local (169.254.x, fe80::), carrier NAT (100.64/10), multicast and
-/// other special ranges are refused, also when a public-looking name resolves to one of them. The address is checked
-/// when the connection is made (not before), so a name that changes its answer in between can't slip through.</summary>
+/// <summary>The one rule every web tool goes through: public internet addresses only (no loopback, LAN, link-local, CGNAT
+/// or special ranges). The address is checked at connect time, so a name that changes its answer can't slip through.</summary>
 public static class NetGuard
 {
     public sealed class BlockedException(string message) : Exception(message);
@@ -43,9 +41,8 @@ public static class NetGuard
         return false;
     }
 
-    // ---------- this PC's own networks ----------
-    // In an IPv6 home every device (PC, router, NAS) has a global 2xxx: address, and the router's WAN side is a public IPv4:
-    // anything inside one of this PC's adapter prefixes, or a gateway, counts as the home network. Refreshed every minute.
+    // In an IPv6 home every device has a global 2xxx: address and the router's WAN side is a public IPv4, so anything
+    // inside one of this PC's adapter prefixes, or a gateway, counts as the home network. Refreshed every minute.
     static (DateTime at, List<(byte[] net, int bits)> nets, HashSet<IPAddress> hosts) _local = (DateTime.MinValue, new(), new());
     static readonly object _localLock = new();
 
@@ -138,7 +135,7 @@ public static class NetGuard
             {
                 using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct); cts.CancelAfter(TimeSpan.FromSeconds(10));
                 await s.ConnectAsync(new IPEndPoint(a, port), cts.Token);
-                // re-check what we actually connected to (belt and braces)
+                // re-check the address actually connected to
                 if (s.RemoteEndPoint is IPEndPoint ep && !Ok(ep.Address)) { s.Dispose(); throw new BlockedException(WhyBlocked(host)); }
                 return s;
             }
@@ -148,9 +145,8 @@ public static class NetGuard
         throw new HttpRequestException($"Couldn't connect to {host}: {last?.Message}");
     }
 
-    // ---------- test-only allowlist ----------
-    // Compiled in only for the injection test build (-p:DefineConstants=WEBTEST): it lets that one test serve a page from
-    // 127.0.0.1:<port in AIMONITOR_WEBTEST_PORT>. The normal build has no allowlist at all.
+    // Test-only allowlist, compiled in only for the WEBTEST build: lets the injection test serve a page from
+    // 127.0.0.1:<AIMONITOR_WEBTEST_PORT>. The normal build has no allowlist at all.
 #if WEBTEST
     static int TestPort => int.TryParse(Environment.GetEnvironmentVariable("AIMONITOR_WEBTEST_PORT"), out var p) ? p : -1;
     static bool TestAllowed(IPAddress ip, int port) => TestPort > 0 && port == TestPort && IPAddress.IsLoopback(ip) && ip.AddressFamily == AddressFamily.InterNetwork;

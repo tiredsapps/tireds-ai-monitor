@@ -3,7 +3,6 @@ using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using Markdig;
-using Markdig.Extensions.Tables;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
 using MdBlock = Markdig.Syntax.Block;
@@ -13,8 +12,8 @@ using TableCell = Markdig.Extensions.Tables.TableCell;
 
 namespace AIMonitor;
 
-/// <summary>Turns Markdown (parsed by Markdig) into neon-styled WPF elements: paragraphs, bold/italic, inline code,
-/// headings, lists, quotes, tables, and code boxes with a Copy button. Links are shown as text only (never opened).</summary>
+/// <summary>Renders Markdown (via Markdig) as neon-styled WPF elements, with Copy buttons on code boxes.
+/// Links are shown as text only, never opened.</summary>
 public static class MarkdownView
 {
     static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder().UsePipeTables().UseEmphasisExtras().Build();
@@ -80,7 +79,7 @@ public static class MarkdownView
         }
     }
 
-    // Lines.Lines is null for a block with no lines yet (a code box that has only just started streaming)
+    // Lines.Lines is null for a block with no lines yet (a code box that has just started streaming)
     static string Lines(LeafBlock b) => b.Lines.Lines == null ? "" : string.Join("\n", b.Lines.Lines.Take(b.Lines.Count).Select(l => l.Slice.ToString()));
 
     static TextBlock Para(ContainerInline? inl, double fs)

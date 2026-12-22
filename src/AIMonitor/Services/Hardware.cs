@@ -3,7 +3,7 @@ using Microsoft.Win32;
 
 namespace AIMonitor.Services;
 
-/// <summary>A graphics card the app can read. Every reading is optional: a missing one hides its dial.</summary>
+/// <summary>A readable graphics card. Every reading is optional; a missing one hides its dial.</summary>
 public interface IGpuSource : IDisposable
 {
     string Name { get; }
@@ -46,9 +46,8 @@ public sealed class NvmlGpu : IGpuSource
     public void Dispose() => _s.Dispose();
 }
 
-/// <summary>Any vendor (AMD, Intel, NVIDIA) through what Windows itself reports: the display adapter's registry entry
-/// (name, driver version, dedicated memory) and the "GPU Engine" / "GPU Adapter Memory" performance counters (load and
-/// memory in use). No temperature, power or clocks: Windows doesn't report those without a vendor library.</summary>
+/// <summary>Any vendor's GPU via the adapter's registry entry and Windows' GPU performance counters.
+/// No temperature, power or clocks: Windows doesn't report those without a vendor library.</summary>
 public sealed class WindowsGpu : IGpuSource
 {
     public string Name { get; private set; } = "";
@@ -68,14 +67,14 @@ public sealed class WindowsGpu : IGpuSource
 
     readonly PerformanceCounterCategory? _engine, _memory;
     Dictionary<string, CounterSample> _prev = new();
-    string? _luid;                         // the adapter we follow: the one with the most dedicated memory in use
+    string? _luid;                         // the adapter with the most dedicated memory in use
 
     WindowsGpu()
     {
         try { _engine = new PerformanceCounterCategory("GPU Engine"); _memory = new PerformanceCounterCategory("GPU Adapter Memory"); } catch { }
     }
 
-    /// <summary>The discrete card if there is one (largest dedicated memory), else the first real adapter; null if none.</summary>
+    /// <summary>The card with the most dedicated memory, else the first real adapter; null if none.</summary>
     public static WindowsGpu? Open()
     {
         const string cls = @"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}";
@@ -121,7 +120,7 @@ public sealed class WindowsGpu : IGpuSource
     {
         try
         {
-            // memory: dedicated usage per adapter; follow the adapter using the most (the card doing the AI work)
+            // follow the adapter using the most dedicated memory: that's the card doing the AI work
             if (_memory != null)
             {
                 var mem = _memory.ReadCategory()["Dedicated Usage"];
@@ -133,7 +132,7 @@ public sealed class WindowsGpu : IGpuSource
                     VramUsed = byLuid.GetValueOrDefault(_luid);
                 }
             }
-            // load: per engine type, sum all processes; the busiest engine type is the card's load (as Task Manager shows it)
+            // load = the busiest engine type summed over all processes, as Task Manager shows it
             if (_engine != null && _luid != null)
             {
                 var util = _engine.ReadCategory()["Utilization Percentage"];
@@ -160,8 +159,7 @@ public sealed class WindowsGpu : IGpuSource
 
 public static class GpuDetect
 {
-    /// <summary>setting: auto | nvml | windows | none. auto = NVML when an NVIDIA driver is there, else Windows counters,
-    /// else no GPU (CPU and RAM dials only).</summary>
+    /// <summary>setting: auto | nvml | windows | none. auto uses NVML when an NVIDIA driver is present, else Windows counters.</summary>
     public static IGpuSource? Open(string setting)
     {
         setting = (setting ?? "auto").ToLowerInvariant();

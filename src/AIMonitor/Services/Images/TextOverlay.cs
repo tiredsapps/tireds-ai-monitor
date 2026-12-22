@@ -6,9 +6,8 @@ using System.Windows.Media.Imaging;
 
 namespace AIMonitor.Services.Images;
 
-/// <summary>Crisp text on a picture, drawn by the app with a real font (always spelled exactly as given), sized to fit,
-/// placed at the top, middle or bottom, with a neon glow and a dark outline so it reads on any background.
-/// Image models often garble lettering; this never does. Must run on the UI (STA) thread.</summary>
+/// <summary>Draws text onto a picture with a real font, since image models garble lettering.
+/// Must run on the UI (STA) thread.</summary>
 public static class TextOverlay
 {
     public static readonly (string key, Color fill, Color glow)[] Styles =
@@ -31,7 +30,7 @@ public static class TextOverlay
 
         var face = new Typeface(new FontFamily("Bahnschrift"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
         var dpi = 96.0;
-        // biggest size where the text fits 88% of the width and 34% of the height (it wraps on spaces if needed)
+        // largest size that fits 88% of the width and 34% of the height
         FormattedText Make(double size) => new(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, face, size, Brushes.White, dpi)
         { MaxTextWidth = w * 0.88, TextAlignment = TextAlignment.Center, LineHeight = size * 1.08 };
         double fs = h * 0.16; FormattedText ft = Make(fs);
@@ -46,19 +45,17 @@ public static class TextOverlay
         var bg = new DrawingVisual();
         using (var dc = bg.RenderOpen()) dc.DrawImage(src, new Rect(0, 0, w, h));
         root.Children.Add(bg);
-        // soft dark band behind the words, so they read on busy pictures
+        // soft dark band so the words read on busy pictures
         var band = new DrawingVisual { Effect = new BlurEffect { Radius = fs * 0.9, RenderingBias = RenderingBias.Quality } };
         using (var dc = band.RenderOpen())
             dc.DrawRectangle(new SolidColorBrush(Color.FromArgb(0x70, 0, 0, 0)), null, new Rect(x - fs * 0.3, y - fs * 0.15, w * 0.88 + fs * 0.6, ft.Height + fs * 0.3));
         root.Children.Add(band);
-        // glow: the letters in the glow colour, blurred
         var glow = new DrawingVisual { Effect = new BlurEffect { Radius = Math.Max(6, fs * 0.28), RenderingBias = RenderingBias.Quality } };
         using (var dc = glow.RenderOpen()) dc.DrawGeometry(new SolidColorBrush(st.glow), new Pen(new SolidColorBrush(st.glow), fs * 0.10), geo);
         root.Children.Add(glow);
         var glow2 = new DrawingVisual { Effect = new BlurEffect { Radius = Math.Max(3, fs * 0.10) } };
         using (var dc = glow2.RenderOpen()) dc.DrawGeometry(new SolidColorBrush(st.glow), null, geo);
         root.Children.Add(glow2);
-        // the letters: dark outline, then the fill
         var letters = new DrawingVisual();
         using (var dc = letters.RenderOpen())
         {

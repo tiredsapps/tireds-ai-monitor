@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -14,19 +13,15 @@ public sealed class PageText
     public bool Truncated;
 }
 
-/// <summary>Reads one public web page as text. First a real headless browser (Playwright + Chromium), so pages built by
-/// JavaScript (stores, apps) load properly; if the browser fails, a plain HTTP GET. Both are read-only and go through
-/// <see cref="NetGuard"/>: the browser through <see cref="FilterProxy"/>, the plain fetch through a guarded connect.
-/// The browser gets a brand-new profile (context) for every page: no cookies, logins, saved passwords or storage; downloads,
-/// service workers, pop-ups and dialogs are refused; only GET/HEAD requests leave it (no form posts); nothing is clicked or typed.</summary>
+/// <summary>Reads one public web page as text: with a headless browser so JavaScript pages load, falling back to a plain GET.
+/// Both are read-only and go through <see cref="NetGuard"/>. Each page gets a fresh browser profile; downloads, service
+/// workers, pop-ups and non-GET requests are refused.</summary>
 public sealed class PageReader : IAsyncDisposable
 {
     public const int MaxChars = 12_000;
     const int MaxBytes = 3_000_000;
     IPlaywright? _pw; IBrowser? _browser; FilterProxy? _proxy;
     string? _browserError;
-    public string? BrowserError => _browserError;
-    public IReadOnlyList<string> RefusedHosts => _proxy?.Refused ?? (IReadOnlyList<string>)Array.Empty<string>();
 
     public async Task<PageText> ReadAsync(Uri url, CancellationToken ct)
     {
@@ -41,7 +36,6 @@ public sealed class PageReader : IAsyncDisposable
         return p;
     }
 
-    // ---------- headless browser ----------
     async Task<IBrowser> Browser()
     {
         if (_browser != null) return _browser;
@@ -52,7 +46,7 @@ public sealed class PageReader : IAsyncDisposable
             _browser = await _pw.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
             {
                 Headless = true,
-                // every request through the filtering proxy, this PC's own addresses included ("<-loopback>")
+                // "<-loopback>" forces even local addresses through the filtering proxy
                 Proxy = new Proxy { Server = $"http://127.0.0.1:{_proxy.Port}", Bypass = "<-loopback>", Username = _proxy.User, Password = _proxy.Password },
                 Args = new[]
                 {
@@ -77,24 +71,23 @@ public sealed class PageReader : IAsyncDisposable
     async Task<PageText> ViaBrowser(Uri url, CancellationToken ct)
     {
         var browser = await Browser();
-        // a fresh profile for every page: nothing carried over, nothing saved
         await using var ctx = await browser.NewContextAsync(new BrowserNewContextOptions
         {
             AcceptDownloads = false, ServiceWorkers = ServiceWorkerPolicy.Block, Locale = "en-US", TimezoneId = TimeZoneInfo.Local.Id.Contains("Central") ? "America/Chicago" : null,
             ViewportSize = new ViewportSize { Width = 1280, Height = 900 }, JavaScriptEnabled = true, BypassCSP = false,
         });
-        // read-only pages: no WebSocket, WebRTC or WebTransport (they can send anything, and UDP could go around the proxy)
+        // no WebSocket, WebRTC or WebTransport: they can send anything, and UDP could bypass the proxy
         await ctx.AddInitScriptAsync("""
             (() => { for (const k of ['WebSocket','RTCPeerConnection','webkitRTCPeerConnection','RTCDataChannel','WebTransport'])
                      try { Object.defineProperty(window, k, { value: undefined, configurable: false, writable: false }); } catch (e) {} })();
             """);
-        await ctx.RouteWebSocketAsync(new System.Text.RegularExpressions.Regex(".*"), ws => { _ = ws.CloseAsync(); });   // and any that slip through: never connected
+        await ctx.RouteWebSocketAsync(new System.Text.RegularExpressions.Regex(".*"), ws => { _ = ws.CloseAsync(); });   // close any that slip through
         await ctx.RouteAsync("**/*", async route =>
         {
             var r = route.Request;
             var ok = r.Method is "GET" or "HEAD"
                      && (r.Url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || r.Url.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || r.Url.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
-                     && r.ResourceType is not ("image" or "media" or "font");     // text only: skip the heavy parts
+                     && r.ResourceType is not ("image" or "media" or "font");     // text only
             if (ok) await route.ContinueAsync(); else await route.AbortAsync();
         });
         var page = await ctx.NewPageAsync();
@@ -119,7 +112,6 @@ public sealed class PageReader : IAsyncDisposable
         return p;
     }
 
-    // ---------- plain fetch (fallback) ----------
     static readonly HttpClient Plain = new(new SocketsHttpHandler
     {
         UseProxy = false, UseCookies = false, AllowAutoRedirect = false, AutomaticDecompression = DecompressionMethods.All,
@@ -163,7 +155,6 @@ public sealed class PageReader : IAsyncDisposable
         throw new Exception("too many redirects");
     }
 
-    // ---------- text ----------
     static PageText Extract(Uri url, string html, string? innerText, string? title)
     {
         string text = "", t = title ?? "";
@@ -207,7 +198,6 @@ public sealed class PageReader : IAsyncDisposable
         _browser = null; _pw = null; _proxy = null;
     }
 
-    /// <summary>Download Playwright's headless Chromium (about 110 MB) into AI Monitor's own folder
-    /// (%LOCALAPPDATA%\AIMonitor\browsers; see AIMonitor.Downloading.Browser). Returns 0 on success.</summary>
+    /// <summary>Downloads the headless browser; see <see cref="AIMonitor.Downloading.Browser"/>. Returns 0 on success.</summary>
     public static int InstallBrowser() => AIMonitor.Downloading.Browser.Install();
 }

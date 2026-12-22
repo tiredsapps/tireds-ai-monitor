@@ -15,20 +15,18 @@ public sealed class AnswerConf
     public double MeanP, MinWordP, ShareBelow, MeanSpread;
     public int Tokens;
     public List<WordConf> Words = new();
-    public List<WordConf> Shaky(double amber) => Words.Where(w => w.P < amber).ToList();
 }
 
 public static class Confidence
 {
-    /// <summary>Sensitivity → (amber, red): a word is "unsure" below amber and "very unsure" below red. "normal" is set from
-    /// our own test on the quality tasks (see README: Confidence meter).</summary>
+    /// <summary>Sensitivity → (amber, red): a word is "unsure" below amber and "very unsure" below red.</summary>
     public static (double amber, double red) Thresholds(string sensitivity) => sensitivity switch
     {
         "relaxed" => (0.15, 0.05),
         "strict" => (0.50, 0.20),
         _ => (NormalAmber, NormalRed),
     };
-    // set from our own test (10 Dec 2026, 521 graded answers, held-out half): words under 30% sure are about 1 in 10 and an
+    // "normal": from 521 graded quality-task answers (held-out half), words under 30% sure are about 1 in 10, and an
     // answer with a flagged number/date/name was wrong 52% of the time vs 38% without one. A hint, not a mistake detector.
     public const double NormalAmber = 0.30, NormalRed = 0.10;
 

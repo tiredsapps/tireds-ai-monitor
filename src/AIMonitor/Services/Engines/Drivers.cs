@@ -5,7 +5,6 @@ using System.Text.Json.Nodes;
 
 namespace AIMonitor.Services.Engines;
 
-// ============================== Strata ==============================
 /// <summary>Strata: OpenAI-compatible chat plus its rich /metrics (live state, queue, KV, drafting, its own record of every
 /// request from every client, and GPU/CPU readings). All of those are engine-reported.</summary>
 public sealed class StrataEngine : OpenAiEngine
@@ -183,7 +182,6 @@ public sealed class StrataEngine : OpenAiEngine
     }
 }
 
-// ============================== llama.cpp server ==============================
 /// <summary>llama.cpp's llama-server: OpenAI-compatible chat whose last stream chunk carries "timings" (engine-reported),
 /// /props (context, model file, build), /slots (busy slots) and /metrics (queue, speed) when enabled, and /tokenize.</summary>
 public sealed class LlamaCppEngine : OpenAiEngine
@@ -217,8 +215,8 @@ public sealed class LlamaCppEngine : OpenAiEngine
         if (predN != null) s.OutputTokens = predN;
         if (Num(t, "prompt_per_second") is double pps && promptN > 0) { s.PromptTokS = pps; s.PromptSrc = StatSource.Engine; }
         if (Num(t, "predicted_per_second") is double dps) { s.DecodeTokS = dps; s.DecodeSrc = StatSource.Engine; }
-        if (Num(t, "prompt_ms") is double pms) { s.TtftS = pms / 1000.0; s.TtftSrc = StatSource.Engine; }  // engine time to first token (prompt processing)
-        // speculative decoding (only when llama-server runs with a draft model or n-gram drafting): drafted and accepted
+        if (Num(t, "prompt_ms") is double pms) { s.TtftS = pms / 1000.0; s.TtftSrc = StatSource.Engine; }
+        // only present when llama-server runs with a draft model or n-gram drafting
         if (Num(t, "draft_n") is double dn && dn > 0) { s.DraftsOffered = (int)dn; s.DraftsAccepted = (int?)Num(t, "draft_n_accepted") ?? 0; }
     }
 
@@ -276,7 +274,6 @@ public sealed class LlamaCppEngine : OpenAiEngine
     }
 }
 
-// ============================== LM Studio ==============================
 /// <summary>LM Studio: its REST API (/api/v0) adds model details (quant, arch, context, loaded state) and per-request
 /// "stats" (tokens/s, time to first token) to the OpenAI-style answer.</summary>
 public sealed class LmStudioEngine : OpenAiEngine
@@ -332,7 +329,6 @@ public sealed class LmStudioEngine : OpenAiEngine
     }
 }
 
-// ============================== KoboldCpp ==============================
 /// <summary>KoboldCpp: OpenAI-compatible chat; /api/extra/perf gives the last request's prompt and generation times and
 /// the queue (engine-reported); /api/extra/tokencount counts tokens.</summary>
 public sealed class KoboldEngine : OpenAiEngine
@@ -388,7 +384,6 @@ public sealed class KoboldEngine : OpenAiEngine
     }
 }
 
-// ============================== vLLM ==============================
 /// <summary>vLLM: OpenAI-compatible; /metrics (Prometheus) gives running and waiting requests, KV-cache use and a token
 /// counter (live tokens/s, engine-reported); /tokenize counts tokens; /version.</summary>
 public class VllmEngine : OpenAiEngine
@@ -461,10 +456,8 @@ public sealed class SGLangEngine : VllmEngine
     public override Task<int?> CountTokensAsync(string model, string text, CancellationToken ct) => Task.FromResult<int?>(null);
 }
 
-// ============================== Ollama ==============================
-/// <summary>Ollama: its own API (/api/chat with streamed JSON lines). The last line carries the engine's own counts and
-/// timings (prompt and generation, in nanoseconds). /api/tags lists models with quant and digest; /api/show gives the
-/// context limit and whether a model can think; /api/ps shows what's loaded. Ollama doesn't report other apps' activity.</summary>
+/// <summary>Ollama: its own /api/chat (streamed JSON lines; the last carries counts and timings in nanoseconds), plus
+/// /api/tags, /api/show and /api/ps. Ollama doesn't report other apps' activity.</summary>
 public sealed class OllamaEngine : IEngine
 {
     readonly HttpClient _http, _quick;

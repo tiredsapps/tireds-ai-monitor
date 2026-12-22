@@ -11,13 +11,13 @@ namespace AIMonitor;
 /// <summary>First-run wizard (scan → engine/model → graphics card → quick benchmark → chat), Settings and the persona editor.</summary>
 public partial class MainWindow
 {
-    // ======================= wizard =======================
+    // Wizard
     int _wzStep;
     List<DetectedEngine> _wzFound = new();
     DetectedEngine? _wzEngine;
     string _wzModel = "";
     bool _wzQuickBench;
-    bool _wzNoEngine;                 // SKIP SETUP on step 1: only the extras (web reader, Workspace), then done
+    bool _wzNoEngine;                 // SKIP SETUP on step 1: show only the extras (web reader, Workspace)
     CancellationTokenSource? _wzCts;
     const int WzSteps = 6;
     const int WzExtras = 3, WzBench = 4, WzDone = 5;
@@ -42,7 +42,7 @@ public partial class MainWindow
         WzCloseWithoutEngine();
     }
 
-    /// <summary>Skip setup altogether: keep whatever is set now.</summary>
+    /// <summary>Skips setup altogether, keeping the current settings.</summary>
     void WzCloseWithoutEngine()
     {
         _wzCts?.Cancel(); WizardOverlay.Visibility = Visibility.Collapsed;
@@ -237,7 +237,7 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>The engines people can install (official pages only), shown when the scan finds none, plus SCAN AGAIN.</summary>
+    /// <summary>Engines to suggest (official pages only) when the scan finds none.</summary>
     static readonly (string name, string what, string url)[] GetEngines =
     {
         ("Ollama", "The easiest start. Install it, then download a model in its app (or type  ollama pull llama3.2  in a terminal).", "https://ollama.com/download"),
@@ -271,7 +271,7 @@ public partial class MainWindow
         else ShowView(chat: true);
     }
 
-    // ======================= settings =======================
+    // Settings
     void Settings_Click(object s, RoutedEventArgs e)
     {
         var st = Profile.S;
@@ -374,7 +374,7 @@ public partial class MainWindow
         if (dlg.ShowDialog(this) == true) SetPersonaFolder.Text = dlg.FolderName;
     }
 
-    // ======================= persona editor =======================
+    // Persona editor
     Persona? _peCurrent;
 
     void EditPersonas_Click(object s, RoutedEventArgs e) { SettingsOverlay.Visibility = Visibility.Collapsed; ShowPersonaEditor(null); }
@@ -437,7 +437,7 @@ public partial class MainWindow
     {
         if (_peCurrent == null) return;
         var c = PersonaStore.Copy(_peCurrent);
-        PeFillList(c.Name); LoadPersonaPills();   // (status set after the refresh, which clears it)
+        PeFillList(c.Name); LoadPersonaPills();   // the refresh clears the status, so set it after
         PeStatus.Text = $"Copied to {c.Name}.";
     }
 
@@ -454,7 +454,7 @@ public partial class MainWindow
         var dlg = new Microsoft.Win32.OpenFileDialog { Title = "Import a persona", Filter = "Persona text|*.persona.txt;*.txt|All files|*.*" };
         if (dlg.ShowDialog(this) != true) return;
         var fallback = Path.GetFileName(dlg.FileName).Replace(".persona.txt", "").Replace(".txt", "");
-        // never overwrites: a name that's taken gets -2, -3…
+        // never overwrites: a taken name gets -2, -3…
         var p = PersonaStore.FromText(File.ReadAllText(dlg.FileName), fallback);
         PeFillList(p.Name); LoadPersonaPills();
         PeStatus.Text = $"Imported as {p.Name}.";
@@ -473,9 +473,9 @@ public partial class MainWindow
 
     bool _adultLoading;
 
-    /// <summary>Turning adult content on asks once to confirm the user is 18 or older.</summary>
     void AdultLabel() => SetAdult.Content = "Allow adult content (18+): " + (SetAdult.IsChecked == true ? "ON" : "OFF");
     void SetAdult_Unchecked(object sender, RoutedEventArgs e) => AdultLabel();
+    /// <summary>Turning adult content on asks once to confirm the user is 18 or older.</summary>
     void SetAdult_Checked(object sender, RoutedEventArgs e)
     {
         AdultLabel();

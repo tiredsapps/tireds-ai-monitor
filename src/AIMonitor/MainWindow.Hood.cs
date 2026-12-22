@@ -2,15 +2,12 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
-using AIMonitor.Services;
 using AIMonitor.Services.Engines;
 
 namespace AIMonitor;
 
-/// <summary>🔬 UNDER THE HOOD: what the engine itself reports about how it runs the model. The expert hit rate, MTP
-/// drafts and KV cache hits of the last real reply (not tests), where each part of the model lives (RAM → graphics card →
-/// engine), the last reply's reading and writing, the recent writing band, VRAM headroom, and the engine's build. A dial
-/// or row the engine doesn't report is hidden; nothing is estimated. Built in code, refreshed with the dashboard.</summary>
+/// <summary>UNDER THE HOOD view: only what the engine itself reports about how it runs the model. A dial or row the
+/// engine doesn't report is hidden; nothing is estimated.</summary>
 public partial class MainWindow
 {
     Viewbox? _hood;
@@ -31,7 +28,7 @@ public partial class MainWindow
     List<string> _fmtNotes = new();
     /// <summary>Test aid (--hood-test only): pretend the card has this much VRAM free, to check the warning.</summary>
     public static double? VramFreeOverrideMib;
-    public const double VramLowMib = 512;                   // under 0.5 GB free: amber (0.7 GB free still runs fine on a 16 GB card)
+    public const double VramLowMib = 512;                   // under 0.5 GB free: amber
 
     void ShowHood_Click(object s, RoutedEventArgs e) => ShowHood();
 
@@ -53,8 +50,7 @@ public partial class MainWindow
         if (fromApp && _engine?.Caps.RecentRequests != true) { _realApp.Add(r); if (_realApp.Count > 30) _realApp.RemoveAt(0); }
     }
 
-    /// <summary>The real replies, newest first: the engine's own fresh records where it keeps them (they carry the
-    /// engine's per-reply numbers), else this app's.</summary>
+    /// <summary>The real replies, newest first: the engine's own records where it keeps them, else this app's.</summary>
     List<RequestStats> RealReplies()
     {
         var l = new List<RequestStats>();
@@ -87,8 +83,6 @@ public partial class MainWindow
         catch (Exception ex) { App.LogError("stats format check", ex); }
     }
 
-    // ---------------- building the view ----------------
-
     static Border Box(UIElement child, string border = "#337FC8FF", double pad = 18) => new()
     {
         CornerRadius = new CornerRadius(18), BorderThickness = new Thickness(1), BorderBrush = Br(border), Background = Br("#0FFFFFFF"),
@@ -107,7 +101,6 @@ public partial class MainWindow
         foreach (var h in new[] { 64.0, 296, 292, 0 }) main.RowDefinitions.Add(new RowDefinition { Height = h > 0 ? new GridLength(h) : new GridLength(1, GridUnitType.Star) });
         root.Children.Add(main);
 
-        // header
         var top = new DockPanel { LastChildFill = false };
         var title = Tx("🔬 UNDER THE HOOD", 28, "#7FF3FF", bahn: true); title.VerticalAlignment = VerticalAlignment.Center;
         title.Effect = new DropShadowEffect { ShadowDepth = 0, BlurRadius = 16, Color = Neon.Cyan, Opacity = 0.85 };
@@ -120,7 +113,6 @@ public partial class MainWindow
         DockPanel.SetDock(right, Dock.Right); top.Children.Add(right);
         main.Children.Add(top);
 
-        // row 1: the three dials
         var dials = new Grid { Margin = new Thickness(0, 10, 0, 14) };
         dials.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.35, GridUnitType.Star) });
         dials.ColumnDefinitions.Add(new ColumnDefinition());
@@ -140,7 +132,6 @@ public partial class MainWindow
         _hcNone = Box(_hNone, "#337FC8FF", 26); _hcNone.Margin = new Thickness(0); Grid.SetColumnSpan(_hcNone, 3); _hcNone.Visibility = Visibility.Collapsed; dials.Children.Add(_hcNone);
         Grid.SetRow(dials, 1); main.Children.Add(dials);
 
-        // row 2: where the model lives
         var flow = new StackPanel();
         var fh = new DockPanel(); fh.Children.Add(Spaced("WHERE THE MODEL LIVES"));
         _hFlowNote = Tx("", 12.5, "#4D6A88"); _hFlowNote.HorizontalAlignment = HorizontalAlignment.Right; DockPanel.SetDock(_hFlowNote, Dock.Right); fh.Children.Insert(0, _hFlowNote);
@@ -173,7 +164,6 @@ public partial class MainWindow
         _hFlow = Box(flow, "#337FC8FF", 18); _hFlow.Margin = new Thickness(0, 0, 0, 14);
         Grid.SetRow(_hFlow, 2); main.Children.Add(_hFlow);
 
-        // row 3: last real reply · decode band + VRAM · engine & build
         var bottom = new Grid();
         foreach (var w in new[] { 1.15, 1.0, 1.0 }) bottom.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(w, GridUnitType.Star) });
         _hLast = new StackPanel();
@@ -215,8 +205,6 @@ public partial class MainWindow
         ((Grid)Content).Children.Add(_hood);
     }
 
-    // ---------------- filling it in ----------------
-
     static string Size(double? mib) => mib is not double m ? "" : m >= 1024 ? $"{m / 1024:0.0} GB" : $"{m:0} MB";
     static string KCells(int n) => n >= 1024 && n % 1024 == 0 ? $"{n / 1024}K" : n.ToString("N0");
 
@@ -241,7 +229,7 @@ public partial class MainWindow
         var real = RealReplies();
         var last = real.FirstOrDefault();
 
-        // --- the dials: shown only when the engine reports the number (a record with it), or may still report it
+        // a dial shows only when the engine reports its number, or may still report it before the first reply
         bool reportsHits = s.Requests.Any(r => r.ExpertHit != null) || real.Any(r => r.ExpertHit != null);
         bool reportsMtp = s.Requests.Any(r => r.DraftsOffered > 0) || real.Any(r => r.DraftsOffered > 0);
         bool reportsKv = s.Requests.Any(r => r.KvHit != null) || real.Any(r => r.KvHit != null);
@@ -275,7 +263,6 @@ public partial class MainWindow
             _hdKv.Set("KV HIT", kr?.KvHit ?? 0, kr?.KvHit is double k ? $"{100 * k:0.0}" : "–", "%", sub, Neon.Violet, Neon.Cyan, AvgF(r => r.KvHit));
         }
         Show(_hcExpert, showHits); Show(_hcMtp, showMtp); Show(_hcKv, showKv);
-        // the visible dials share the row
         var grid = (Grid)_hcExpert.Parent;
         int col = 0;
         Border? lastDial = null;
@@ -284,7 +271,7 @@ public partial class MainWindow
         for (int i = 0; i < 3; i++) grid.ColumnDefinitions[i].Width = i < col ? new GridLength(i == 0 && showHits ? 1.35 : 1, GridUnitType.Star) : new GridLength(0);
         Show(_hcNone, col == 0);
         _hMain.RowDefinitions[1].Height = new GridLength(col == 0 ? 130 : 296);
-        // the flow panel: full height when the engine reports the experts in detail (three boxes of rows), compact otherwise
+        // full height only when the engine reports the experts in detail
         _hMain.RowDefinitions[2].Height = new GridLength(ins.ExpertSlots != null || ins.PleMib != null || ins.KvCellsVram != null ? 292 : 220);
         if (col == 0)
         {
@@ -293,10 +280,8 @@ public partial class MainWindow
             Grid.SetColumnSpan(_hcNone, 3); grid.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
         }
 
-        // --- where the model lives
         RenderFlow(s, ins, kind, real);
 
-        // --- last real reply
         _hLast.Children.Clear();
         if (last == null) _hLast.Children.Add(Tx(s.Up ? "No real reply yet since Tired's AI Monitor started (tests and benchmarks don't count). Ask something in the chat, or use another app." : "The AI is off.", 14, "#7F9BB8"));
         else
@@ -313,7 +298,6 @@ public partial class MainWindow
             if (cold != null && cold != last) _hLast.Children.Add(KV("Last cold prefill", $"{cold.PromptTokS:N0} tok/s", $"the latest real reply that read its prompt fresh ({cold.LocalTime:HH:mm}, {cold.PromptTokens:N0} tokens)", "#9FC4E8"));
         }
 
-        // --- recent decode band
         var band = real.Where(r => r.DecodeTokS is > 0 && r.OutputTokens >= 16).Take(10).ToList();
         _hBandBars.Children.Clear();
         if (band.Count >= 2)
@@ -331,7 +315,6 @@ public partial class MainWindow
         }
         else { _hBandBig.Text = "–"; _hBandNote.Text = "needs two real replies of 16 tokens or more"; }
 
-        // --- VRAM headroom
         var free = VramFreeMib(); var total = VramTotalMib();
         if (free is double fr)
         {
@@ -349,7 +332,6 @@ public partial class MainWindow
         }
         Show(_hVramCard, free != null);
 
-        // --- engine & build
         _hBuild.Children.Clear();
         if (s.Up)
         {
@@ -366,7 +348,6 @@ public partial class MainWindow
         }
         else _hBuild.Children.Add(Tx("The AI is off.", 14, "#7F9BB8"));
 
-        // --- notes: an update that dropped a stat, an odd value that was hidden
         var notes = _fmtNotes.Concat(ins.Notes).Distinct().ToList();
         _hNotes.Text = notes.Count > 0 ? "⚠ " + string.Join("   ⚠ ", notes) : "";
     }
@@ -380,13 +361,11 @@ public partial class MainWindow
         _hExpertsLine.Text = "";
         string Src(string key) => ins.From.TryGetValue(key, out var f) ? "from the engine's " + f : "";
 
-        // RAM
         if (ins.PleMib is double ple) _hRam.Children.Add(KV("PLE table (locked in RAM)", Size(ple), "the per-layer embedding table, kept in RAM so the card doesn't hold it · " + Src("ple")));
         if (ins.ArenaMib is double ar) _hRam.Children.Add(KV("Expert arena", Size(ar), "the RAM copy of the experts, used for the ones not on the card · " + Src("arena")));
         if (ins.KvRamMib is double kr && ins.KvCellsTotal is int kt) _hRam.Children.Add(KV($"KV cache (all {KCells(kt)} cells)", Size(kr), "the chat's short-term memory, in pinned RAM; the card keeps the most-used part · " + Src("kv_ram")));
         if (ins.ModelBytes is long mb && ins.ModelVramBytes is long mv)
             _hRam.Children.Add(mb > mv ? KV("Model (the part not on the card)", Size((mb - mv) / 1048576.0), Src("placement")) : KV("Model", "none: all on the card", Src("placement")));
-        // graphics card
         if (ins.ExpertSlots is int es && ins.ExpertsTotal is int et) _hGpu.Children.Add(KV($"Experts: {es:N0} of {et:N0}", Size(ins.ExpertCacheMib) is { Length: > 0 } ec ? ec : $"{100.0 * es / et:0}%", "the most-used experts, copied onto the card · " + Src("expert_slots")));
         else if (ins.ExpertCacheMib is double ecm) _hGpu.Children.Add(KV("Experts", Size(ecm), Src("placement")));
         if (ins.KvCellsVram is int kc && ins.KvCellsTotal is int kt2) _hGpu.Children.Add(KV($"KV cache: {KCells(kc)} of {KCells(kt2)} cells", kc >= kt2 ? "all" : $"{100.0 * kc / kt2:0}%", Src("kv_ram")));
@@ -395,14 +374,12 @@ public partial class MainWindow
         if (ins.OtherVramMib is double ov) _hGpu.Children.Add(KV("Weights and workspace", Size(ov), "everything else in use on the card · " + Src("placement")));
         if (ins.ModelVramBytes is long mv2) _hGpu.Children.Add(KV("Model (on the card)", Size(mv2 / 1048576.0), Src("placement")));
         if (ins.VramFreeAtLoadMib is double vf) _hGpu.Children.Add(KV("Free at load (engine's count)", Size(vf), "free VRAM the engine counted when it finished loading; VRAM HEADROOM below is the live figure, which also counts other programs' use since then · " + Src("vram_free"), vf < VramLowMib ? "#FFB347" : "#FFFFFF"));
-        // engine
         if (ins.CpuWorkers is int cw) _hEng.Children.Add(KV("CPU workers", cw.ToString(), "processor threads that compute the experts that aren't on the card"));
         var lastHit = real.FirstOrDefault(r => r.ExpertHit != null);
         if (lastHit?.ExpertHit is double h) _hEng.Children.Add(KV("Experts found on the card", $"{100 * h:0.0}%", "last real reply"));
         if (lastHit?.PcieShare is double ps) _hEng.Children.Add(KV("Read over PCIe", $"{100 * ps:0.0}%", "share of the routed experts the card fetched over the PCIe link during the last real reply"));
         if (s.Drafting is "mtp" && s.MtpMax is int mm) _hEng.Children.Add(KV("Drafting", $"MTP × {mm}"));
 
-        // the experts at a glance: on the card vs only in RAM
         if (ins.ExpertSlots is int on && ins.ExpertsTotal is int all && all > 0)
         {
             int off = Math.Max(0, all - on);

@@ -1,5 +1,4 @@
 #if DEVTOOLS
-using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -8,9 +7,8 @@ using AIMonitor.Services;
 
 namespace AIMonitor;
 
-/// <summary>DEVTOOLS: --setup-test=DIR drives the web reader card the way a person would (button, confirm, failure, RETRY,
-/// success) and photographs the Workspace card in Settings and in the wizard. Run with --data-root= (a test LOCALAPPDATA)
-/// and --browser-download-host=http://127.0.0.1:9 (a dead host, so the first try fails).</summary>
+/// <summary>Developer test (--setup-test=DIR): drives the web reader card through failure, RETRY and success, and screenshots
+/// the Workspace card. Run with a test --data-root and --browser-download-host=http://127.0.0.1:9 so the first try fails.</summary>
 public partial class MainWindow
 {
     public string? SetupTestDir { get; set; }
@@ -53,7 +51,7 @@ public partial class MainWindow
             Check("confirm card says what, from where, size and where to",
                   text.Contains("What") && text.Contains("Playwright's official browser download") && text.Contains("About 110 MB") && text.Contains(Browser.Folder), "");
 
-            // 1. failure (dead download host): plain message, WEB off, RETRY, no crash
+            // dead download host: plain message, WEB off, RETRY, no crash
             WebToggle.IsChecked = true;
             Press(FindButton(SetWebReader, "INSTALL")!);
             await Settle(300);
@@ -68,7 +66,7 @@ public partial class MainWindow
             Check("bad host: RETRY is offered", retry != null);
             if (retry == null) return;
 
-            // 2. retry against the real download
+            // retry against the real download
             Environment.SetEnvironmentVariable("PLAYWRIGHT_DOWNLOAD_HOST", null);
             Press(retry); await Settle();
             Press(FindButton(SetWebReader, "INSTALL")!);
@@ -84,7 +82,7 @@ public partial class MainWindow
             Check("RETRY: installs", Browser.Installed(), $"{(DateTime.Now - t0).TotalSeconds:0} s, note '{_webReaderNote}'");
             Check("RETRY: progress was shown", midShot, _webReaderStatus);
 
-            // Workspace in Settings: the explanation, SET UP and SKIP (the setup itself is tested in Windows Sandbox)
+            // Workspace card in Settings (the setup itself is tested in Windows Sandbox)
             SetWorkspace.BringIntoView(); await Settle();
             await SnapAsync("s7-settings-workspace");
             var wtext = string.Join(" ", AllText(SetWorkspace));
@@ -101,7 +99,7 @@ public partial class MainWindow
             }
             SettingsClose_Click(this, new RoutedEventArgs()); await Settle();
 
-            // wizard: SKIP SETUP → extras (web reader + Workspace)
+            // wizard: SKIP SETUP → extras
             ShowWizard(); await Settle(1200);
             await SnapAsync("s9-wizard-start");
             WzSkip_Click(this, new RoutedEventArgs()); await Settle(1200);

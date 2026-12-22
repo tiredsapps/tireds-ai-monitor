@@ -135,8 +135,9 @@ public static class Picks
         var best = withQ.OrderByDescending(r => r.Quality).ThenByDescending(r => r.Write ?? 0).FirstOrDefault();
         bool qTested = run.Settings.Quality != "none";
         l.Add(new Pick("BEST QUALITY", best, best == null ? (qTested ? "No combo finished the quality check." : "Quality wasn't tested in this Shootout.") :
-            withQ.Where(r => Math.Abs(r.Quality!.Value - best.Quality!.Value) < 0.05)   // one model on one engine is checked once: its
-                .Select(r => (r.ModelName, r.EngineName, r.EngineVersion)).Distinct().Count() is var tied && tied > 1   // rows at other contexts share that score
+            // one model on one engine is quality-checked once, so its rows at other contexts share that score
+            withQ.Where(r => Math.Abs(r.Quality!.Value - best.Quality!.Value) < 0.05)
+                .Select(r => (r.ModelName, r.EngineName, r.EngineVersion)).Distinct().Count() is var tied && tied > 1
                 ? $"{tied} combos tie at {best.Quality:0.#} out of 100 on the {best.QualitySet} quality check; {best.ModelName} on {best.EngineName} {best.EngineVersion} is the fastest of them."
                 : $"{best.ModelName} on {best.EngineName} {best.EngineVersion} scored {best.Quality:0.#} out of 100 on the {best.QualitySet} quality check, the highest."));
         if (best == null) l.Add(new Pick("BEST BALANCE", null, qTested ? "No quality scores, so there's no balance pick." : "Quality wasn't tested, so there's no balance pick: the fastest pick is the answer."));
@@ -404,7 +405,7 @@ public sealed class ShootoutRunner
             try { await EnsureDownloadedAsync(row, ct); }
             catch (Exception ex) when (ex is not OperationCanceledException && ex is not ComboFailure) { throw new ComboFailure("Download failed", ex.Message); }
             StartPrefetch(_next, ct);          // this combo's files are here: fetch the next one's while this one is tested
-            // memory, right now: clearly too big = don't try
+            // clearly too big for the memory free right now: don't try
             var (vram, _, avail) = Memory(_gpu);
             long need = row.SizeBytes + (m.KvBytesPerToken ?? 0) * row.Context + (1536L << 20);
             if (need > vram + avail - (2L << 30))

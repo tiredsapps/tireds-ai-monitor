@@ -6,9 +6,8 @@ namespace AIMonitor.Services.Web;
 
 public sealed record SearchHit(string Title, string Url, string Snippet);
 
-/// <summary>Web search for the chat's web_search tool. Only the query leaves this PC (and it's shown in the chat).
-/// Backends: SearXNG running on this PC (free, no account; default http://127.0.0.1:8888, started hidden by AI Monitor if a
-/// start command is set), or the Brave Search API with the user's own key (stored encrypted with DPAPI).</summary>
+/// <summary>Web search for the chat's web_search tool; only the query leaves this PC. Backends: a local SearXNG
+/// (started by AI Monitor if a start command is set) or the Brave Search API with the user's own DPAPI-protected key.</summary>
 public static class WebSearch
 {
     static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
@@ -24,7 +23,6 @@ public static class WebSearch
         return Profile.S.SearchBackend == "brave" ? await Brave(query, ct) : await Searx(query, progress, ct);
     }
 
-    // ---------- SearXNG ----------
     static string SearxBase => (Profile.S.SearxUrl.Length > 0 ? Profile.S.SearxUrl : "http://127.0.0.1:8888").TrimEnd('/');
 
     public static async Task<bool> SearxUpAsync(CancellationToken ct)
@@ -62,8 +60,7 @@ public static class WebSearch
             progress("Starting the search engine (SearXNG)…");
             if (_started == null || _started.HasExited)
             {
-                // as the engine's start command: its own minimized console window; what it prints goes to <data>\searxng.log
-                // (like start-ai.log), for when it fails
+                // output goes to searxng.log so a failed start can be diagnosed
                 var logPath = System.IO.Path.Combine(Paths.Data, "searxng.log");
                 File.WriteAllText(logPath, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} start: {cmd}\n");
                 _started = AIMonitor.Commands.Cmd.Start(AIMonitor.Commands.Cmd.VisibleShell($"{cmd} >> \"{logPath}\" 2>&1", $"Tired's AI Monitor: search engine (SearXNG)"), "start the search engine");
@@ -80,13 +77,12 @@ public static class WebSearch
         finally { _startLock.Release(); }
     }
 
-    /// <summary>On close: stop SearXNG if this app started it.</summary>
+    /// <summary>Stops SearXNG on close, if this app started it.</summary>
     public static void StopIfStarted()
     {
         try { if (_started is { HasExited: false }) _started.Kill(entireProcessTree: true); } catch { }
     }
 
-    // ---------- Brave Search API (needs the user's own key) ----------
     static async Task<List<SearchHit>> Brave(string query, CancellationToken ct)
     {
         var key = Profile.S.BraveKey;

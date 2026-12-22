@@ -8,8 +8,8 @@ namespace AIMonitor.Services.Images;
 
 public sealed record MadeImage(string Path, string Engine, string Model, int Width, int Height, double Seconds, string Prompt);
 
-/// <summary>Makes pictures with an image engine on this PC (127.0.0.1 only): SwarmUI, ComfyUI or Automatic1111/Forge.
-/// The feature is only offered when one is found (or a start command is set). Images are saved in &lt;data&gt;\images.</summary>
+/// <summary>Makes pictures with a local image engine (SwarmUI, ComfyUI or Automatic1111/Forge on 127.0.0.1).
+/// Images are saved in &lt;data&gt;\images.</summary>
 public sealed class ImageMaker
 {
     static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(10) };
@@ -23,7 +23,7 @@ public sealed class ImageMaker
 
     static readonly (string kind, string url)[] Known = { ("SwarmUI", "http://127.0.0.1:7801"), ("ComfyUI", "http://127.0.0.1:8188"), ("A1111", "http://127.0.0.1:7860") };
 
-    /// <summary>Which image engine to use: one that answers now, or the configured one with a start command. Null = none (feature hidden).</summary>
+    /// <summary>An engine that answers now, or the configured one with a start command; null hides the feature.</summary>
     public static async Task<ImageMaker?> FindAsync(CancellationToken ct)
     {
         var s = Profile.S;
@@ -70,7 +70,7 @@ public sealed class ImageMaker
         return JsonDocument.Parse(text);
     }
 
-    /// <summary>Start the engine (hidden) if it isn't answering, and wait until it can make pictures.</summary>
+    /// <summary>Starts the engine if it isn't answering, and waits until it can make pictures.</summary>
     public async Task EnsureRunningAsync(Action<string> progress, CancellationToken ct)
     {
         if (!await AnswersAsync(Kind, Url, ct))
@@ -80,8 +80,7 @@ public sealed class ImageMaker
             progress($"Starting {Name}…");
             if (_started == null || _started.HasExited)
             {
-                // as the engine's start command: its own minimized console window; what it prints goes to <data>\image-engine.log
-                // (like start-ai.log), for when it fails
+                // output goes to image-engine.log so a failed start can be diagnosed
                 var logPath = System.IO.Path.Combine(Paths.Data, "image-engine.log");
                 File.WriteAllText(logPath, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} start: {cmd}\n");
                 _started = AIMonitor.Commands.Cmd.Start(AIMonitor.Commands.Cmd.VisibleShell($"{cmd} >> \"{logPath}\" 2>&1", $"Tired's AI Monitor: image engine ({Name})"), "start the image engine");
@@ -95,7 +94,7 @@ public sealed class ImageMaker
             }
         }
         if (Kind == "SwarmUI")
-        {   // its generation backend (ComfyUI inside SwarmUI) takes a while after the API is up
+        {   // SwarmUI's ComfyUI backend takes a while to come up after the API
             var sw = Stopwatch.StartNew();
             while (true)
             {
@@ -117,14 +116,13 @@ public sealed class ImageMaker
         return _swarmSession = OpenAiEngine.Str(d.RootElement, "session_id") ?? throw new Exception("SwarmUI gave no session");
     }
 
-    // ---------- models ----------
     public sealed record ModelInfo(string Name, string Arch, int Steps, double Cfg, int Rank);
 
-    /// <summary>Picture models the engine has, fastest-good first. Editing, video, inpaint and refiner models are left out.</summary>
+    /// <summary>The engine's picture models, best fast ones first; editing, video, inpaint and refiner models are left out.</summary>
     public async Task<List<ModelInfo>> ModelsAsync(CancellationToken ct) =>
         (await RawModelsAsync(ct)).Select(m => Classify(m.name, m.arch)).Where(m => m.Rank > 0).OrderByDescending(m => m.Rank).ThenBy(m => m.Name).ToList();
 
-    /// <summary>The picture-editing model (Flux Kontext), if the engine has one. Editing is SwarmUI only for now.</summary>
+    /// <summary>The picture-editing model (Flux Kontext), if any. Editing is supported on SwarmUI only.</summary>
     public async Task<string?> EditModelAsync(CancellationToken ct) =>
         Kind != "SwarmUI" ? null : (await RawModelsAsync(ct)).Select(m => m.name).FirstOrDefault(n => n.Contains("kontext", StringComparison.OrdinalIgnoreCase));
 
@@ -177,14 +175,13 @@ public sealed class ImageMaker
         _ => (1024, 1024),
     };
 
-    // ---------- making one ----------
     public async Task<MadeImage> MakeAsync(string prompt, string? aspect, Action<string> progress, CancellationToken ct)
     {
         var models = await ModelsAsync(ct);
         var m = (Profile.S.ImageModel.Length > 0 ? models.FirstOrDefault(x => x.Name.Equals(Profile.S.ImageModel, StringComparison.OrdinalIgnoreCase)) : null)
                 ?? models.FirstOrDefault() ?? throw new Exception($"{Name} has no picture model.");
         var (w, h) = SizeFor(aspect);
-        // image models put made-up lettering on signs: unless exact words were asked for (in quotes), say no text
+        // image models invent garbled lettering, so ask for no text unless exact words were quoted
         if (!prompt.Contains('"') && !prompt.Contains('“'))
             prompt = prompt.TrimEnd('.', ' ') + ". No text, no letters, no words, no writing anywhere; signs and shapes are plain symbols only.";
         var short_ = System.IO.Path.GetFileNameWithoutExtension(m.Name.Split('/', '\\').Last());
@@ -202,10 +199,10 @@ public sealed class ImageMaker
         return new MadeImage(path, Name, short_, w, h, secs, prompt);
     }
 
-    /// <summary>A new file in &lt;data&gt;\images named after the prompt.</summary>
-    /// <summary>With adult content off, the image model is steered away from nudity it might add on its own (not a refusal).</summary>
+    /// <summary>With adult content off, steers the model away from nudity it might add on its own.</summary>
     static string Negative => Profile.S.AllowAdultContent ? "" : "nsfw, nude, nudity, naked, explicit, sexual";
 
+    /// <summary>A new file in &lt;data&gt;\images named after the prompt.</summary>
     public static string NewPath(string prompt)
     {
         var dir = System.IO.Path.Combine(Paths.Data, "images"); Directory.CreateDirectory(dir);
@@ -217,9 +214,8 @@ public sealed class ImageMaker
         return path;
     }
 
-    // ---------- editing one (Flux Kontext in SwarmUI) ----------
-    /// <summary>Change an existing picture as described ("make the mic gold"), keeping the rest. The source picture is sent as
-    /// Kontext's reference image; the size keeps its shape (sides multiples of 16, about 1.4 megapixels at most).</summary>
+    /// <summary>Changes an existing picture as described, using it as Flux Kontext's reference image. The output keeps the
+    /// source's shape (sides multiples of 16, at most about 1.4 megapixels).</summary>
     public async Task<MadeImage> EditAsync(string sourcePath, string instruction, Action<string> progress, CancellationToken ct)
     {
         var model = await EditModelAsync(ct) ?? throw new Exception($"{Name} has no picture-editing model (Flux Kontext).");
@@ -308,7 +304,7 @@ public sealed class ImageMaker
         return Convert.FromBase64String(d.RootElement.GetProperty("images")[0].GetString()!);
     }
 
-    /// <summary>Give the graphics card back (models out of VRAM) so the chat model can load again.</summary>
+    /// <summary>Unloads the image models from VRAM so the chat model can load again.</summary>
     public async Task FreeMemoryAsync(CancellationToken ct)
     {
         try
@@ -320,7 +316,7 @@ public sealed class ImageMaker
         catch (Exception ex) { App.LogError("image free memory", ex); }
     }
 
-    /// <summary>On close: stop the image engine if this app started it.</summary>
+    /// <summary>Stops the image engine on close, if this app started it.</summary>
     public static void StopIfStarted()
     {
         try { if (_started is { HasExited: false }) _started.Kill(entireProcessTree: true); } catch { }

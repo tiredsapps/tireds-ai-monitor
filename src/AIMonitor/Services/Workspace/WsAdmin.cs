@@ -39,7 +39,6 @@ public static class WsPlaces
         try { return Marshal.PtrToStructure<USER_INFO_1>(buf).usri1_comment ?? ""; }
         finally { NetApiBufferFree(buf); }
     }
-    public static bool IsOurs(string account) => AccountComment(account) == Description;
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     internal struct USER_INFO_1

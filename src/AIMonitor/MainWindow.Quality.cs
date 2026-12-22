@@ -5,7 +5,6 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using AIMonitor.Services;
-using AIMonitor.Services.Engines;
 
 namespace AIMonitor;
 
@@ -15,7 +14,6 @@ public partial class MainWindow
     string _view = "speed";
     string _mode = "both";
     JsonObject? _shownQuality;
-    JsonNode? _shownReceipt;
     string _qFilter = "all";
     bool _settingView;
 
@@ -81,9 +79,8 @@ public partial class MainWindow
     }
 
     /// <summary>Called by ShowRun: fills the quality views and picks a view that has something to show.</summary>
-    void ShowRunQuality(long runId, JsonNode? receipt, bool hasSpeed)
+    void ShowRunQuality(JsonNode? receipt, bool hasSpeed)
     {
-        _shownReceipt = receipt;
         _shownQuality = QualityOf(receipt);
         OvViews.Visibility = Visibility.Visible;
         ViewSpeed.IsEnabled = hasSpeed;
@@ -108,7 +105,7 @@ public partial class MainWindow
         QDial.Set("QUALITY SCORE", (overall ?? 0) / 100, overall?.ToString("0") ?? "–", $"OUT OF 100 · TASK SET {q["task_set"]?.ToString().ToUpperInvariant()}",
             $"{q["tasks_run"]} tasks × {runs} runs · {q["inconsistent"]} inconsistent" + (q["status"]?.ToString() == "cancelled" ? " · CANCELLED" : ""), c1, c2);
         QMinis.Children.Clear();
-        foreach (var (id, cat) in q["categories"]!.AsObject())
+        foreach (var (_, cat) in q["categories"]!.AsObject())
         {
             var s = D(cat!["score"]) ?? 0;
             var g = new RingGauge { HorizontalAlignment = HorizontalAlignment.Center };
@@ -369,7 +366,6 @@ public partial class MainWindow
         void NewRow(double h) { CmpGrid.RowDefinitions.Add(new RowDefinition { Height = h > 0 ? new GridLength(h) : GridLength.Auto }); row++; }
         void Put(UIElement el, int r, int c) { Grid.SetRow(el, r); Grid.SetColumn(el, c); CmpGrid.Children.Add(el); }
 
-        // header: what each run is
         NewRow(0);
         Put(new TextBlock { Text = "", Margin = new Thickness(0, 0, 0, 8) }, row - 1, 0);
         for (int i = 0; i < picked.Count; i++)

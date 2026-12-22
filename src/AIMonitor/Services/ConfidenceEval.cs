@@ -52,7 +52,7 @@ public static class ConfidenceEval
                 Log($"{t.Id} run {r}: {(g.Pass ? "PASS" : "FAIL")} conf {c?.Score:0.000} minword {c?.MinWordP:0.000} words {c?.Words.Count} ({res.Stats.DecodeTokS:0} tok/s)");
             }
         }
-        // our own extra set: questions with exact answers (multiplying, weekdays, letter counts, sums), graded by code
+        // extra set: questions with exact answers (multiplying, weekdays, letter counts, sums), graded by code
         if (Environment.GetEnvironmentVariable("AIMONITOR_CONF_EXTRA") is { Length: > 0 } extra && File.Exists(extra))
         {
             var doc = JsonNode.Parse(await File.ReadAllTextAsync(extra, ct))!;

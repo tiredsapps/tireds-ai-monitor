@@ -4,25 +4,24 @@ using System.Text;
 
 namespace AIMonitor.Services.Web;
 
-/// <summary>A tiny HTTP proxy that the headless browser is forced through (every request, including this PC's own
-/// addresses, which Chromium would otherwise bypass). It resolves each host itself and connects only through
-/// <see cref="NetGuard.ConnectAsync"/>, so scripts, frames, images and websockets on a page can't reach this PC or the home
-/// network either. Listens on 127.0.0.1 only, on a random port, with a password made fresh for each browser session.</summary>
+/// <summary>A small HTTP proxy the headless browser is forced through. It connects only via
+/// <see cref="NetGuard.ConnectAsync"/>, so nothing on a page can reach this PC or the home network.
+/// Listens on 127.0.0.1 on a random port, with a fresh password per browser session.</summary>
 public sealed class FilterProxy : IDisposable
 {
     readonly TcpListener _listener = new(IPAddress.Loopback, 0);
     readonly CancellationTokenSource _cts = new();
     readonly string _auth;
-    readonly SemaphoreSlim _slots = new(64, 64);          // at most 64 connections at once
+    readonly SemaphoreSlim _slots = new(64, 64);          // max concurrent connections
     public int Port { get; }
     public string User { get; } = "aimon";
     public string Password { get; } = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16));
-    /// <summary>Hosts refused during this session (shown in the log / test report).</summary>
+    /// <summary>Hosts refused during this session.</summary>
     public readonly List<string> Refused = new();
 
     readonly Func<IPAddress, int, bool>? _also;
 
-    /// <param name="alsoAllow">Only for the workspace preview: the one 127.0.0.1 port of the app being checked. Null for web reading.</param>
+    /// <param name="alsoAllow">Workspace preview only: the local port of the app being checked.</param>
     public FilterProxy(Func<IPAddress, int, bool>? alsoAllow = null)
     {
         _also = alsoAllow;
@@ -58,7 +57,7 @@ public sealed class FilterProxy : IDisposable
             string method = parts[0].ToUpperInvariant(), target = parts[1];
             var auth = lines.Skip(1).FirstOrDefault(l => l.StartsWith("Proxy-Authorization:", StringComparison.OrdinalIgnoreCase))?[20..].Trim();
             if (auth != _auth)
-            {   // ask for the password (Chromium answers with the one Playwright gave it)
+            {
                 await Write(cs, "HTTP/1.1 407 Proxy Authentication Required\r\nProxy-Authenticate: Basic realm=\"aimon\"\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
                 return;
             }
@@ -68,7 +67,7 @@ public sealed class FilterProxy : IDisposable
                 var host = hp > 0 ? target[..hp] : target; var port = hp > 0 && int.TryParse(target[(hp + 1)..], out var p) ? p : 443;
                 var previewPort = _also != null && IPAddress.TryParse(host.Trim('[', ']'), out var hip) && IPAddress.IsLoopback(hip) && _also(hip, port);
                 if (port is not (443 or 80) && !previewPort)
-                {   // web pages only: no tunnels to other services (ssh, file shares, remote desktop…)
+                {   // web ports only: no tunnels to ssh, file shares, remote desktop…
                     lock (Refused) Refused.Add($"{host}:{port}");
                     await Write(cs, "HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"); return;
                 }
@@ -82,7 +81,7 @@ public sealed class FilterProxy : IDisposable
                 await Pipe(cs, us);
                 return;
             }
-            // plain http: absolute URL in the request line; read-only methods only
+            // plain http: read-only methods only
             if (method is not ("GET" or "HEAD") || !Uri.TryCreate(target, UriKind.Absolute, out var u) || u.Scheme != "http")
             { await Write(cs, "HTTP/1.1 405 Method Not Allowed\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"); return; }
             Socket up2;
@@ -90,7 +89,7 @@ public sealed class FilterProxy : IDisposable
             catch (NetGuard.BlockedException) { lock (Refused) Refused.Add(u.Host); await Write(cs, "HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"); return; }
             catch { await Write(cs, "HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"); return; }
             using var us2 = new NetworkStream(up2, ownsSocket: true);
-            // one request per connection: rewrite to origin form, drop proxy headers, close afterwards
+            // one request per connection, rewritten to origin form without proxy headers
             var sb = new StringBuilder($"{method} {u.PathAndQuery} HTTP/1.1\r\n");
             foreach (var l in lines.Skip(1))
                 if (l.Length > 0 && !l.StartsWith("Proxy-", StringComparison.OrdinalIgnoreCase) && !l.StartsWith("Connection:", StringComparison.OrdinalIgnoreCase)
@@ -132,7 +131,7 @@ public sealed class FilterProxy : IDisposable
         var t1 = a.CopyToAsync(b, cts.Token); var t2 = b.CopyToAsync(a, cts.Token);
         try { await Task.WhenAny(t1, t2); } catch { }
         cts.Cancel();
-        try { await Task.WhenAll(t1, t2); } catch { }   // observe both (a closed side throws), so nothing is left unobserved
+        try { await Task.WhenAll(t1, t2); } catch { }   // observe both tasks: the closed side throws
     }
 
     public void Dispose() { _cts.Cancel(); try { _listener.Stop(); } catch { } }

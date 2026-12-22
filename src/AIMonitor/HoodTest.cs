@@ -1,16 +1,12 @@
-using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Windows;
-using AIMonitor.Services;
 using AIMonitor.Services.Engines;
 
 namespace AIMonitor;
 
-/// <summary>Test run for UNDER THE HOOD (--hood-test=DIR, with a test --profile): sends real chat replies, compares the
-/// dials with the engine's own record (/metrics) and its log for the same reply, checks hidden dials, the VRAM warning
-/// (a test value), the stats-format check after a pretend update, and garbage handling. Writes hood-test.txt and
-/// screenshots to DIR, then closes (unless --hood-stay).</summary>
+/// <summary>Developer test for Under the Hood (--hood-test=DIR with a test --profile): checks the dials against the engine's
+/// /metrics and log, hidden dials, the VRAM warning and stats-format handling; writes hood-test.txt and screenshots.</summary>
 public partial class MainWindow
 {
     public string? HoodTestDir { get; set; }
@@ -31,7 +27,6 @@ public partial class MainWindow
             ShowHood(); await Task.Delay(2500);
             await SoShotAsync(dir, "1-hood-before-reply");
 
-            // real replies through the chat (as a person would)
             ShowView(chat: true);
             var asks = new[] { "Name three rivers in Europe and one fact about each.", "Write four short lines about a lighthouse at night.", "Explain in five sentences why the sky is blue." };
             foreach (var q in asks)
@@ -54,7 +49,7 @@ public partial class MainWindow
             var ins = _live.Insight;
             Log($"insight: experts {ins.ExpertSlots}/{ins.ExpertsTotal} cache={ins.ExpertCacheMib} arena={ins.ArenaMib} ple={ins.PleMib} kv {ins.KvCellsVram}/{ins.KvCellsTotal} kvRam={ins.KvRamMib} draft={ins.DraftHeadMib} freeAtLoad={ins.VramFreeAtLoadMib} workers={ins.CpuWorkers} cuda={ins.Cuda} preset={ins.Preset} placement={ins.ModelVramBytes}/{ins.ModelBytes}");
 
-            // test 1 (engines with a record): the same reply in the engine's own /metrics and log
+            // test 1: the same reply in the engine's own /metrics and log
             if (_engine is StrataEngine && last != null)
             {
                 using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
@@ -85,14 +80,13 @@ public partial class MainWindow
                     Log($"TEST 1b (KV hit, expert hit and MTP match Strata's engine log for the same reply): {Verdict(kvOk && hitOk && draftOk)} (kv {kvOk}, hit {hitOk}, drafts {draftOk})");
                 }
                 else Log("TEST 1b: FAIL (the reply's line wasn't found in the engine log)");
-                // where the model lives, against the engine's own start-up lines
                 var f = StrataLog.Parse(ReadTail(lp, 8_000_000));
                 Log($"engine log start-up: PLE {f.PleGib} GiB locked={f.PleLocked} · KV {f.KvCellsVram}/{f.KvCellsTotal} cells, {f.KvRamGib} GiB RAM · draft {f.DraftHeadMib} MiB · cuda {f.Cuda}");
                 bool flowOk = ins.PleMib is double p && f.PleGib is double pg && Math.Abs(p - pg * 1024) < 1 && ins.KvCellsVram == f.KvCellsVram && ins.Cuda == f.Cuda && ins.ExpertSlots > 0;
                 Log($"TEST 1c (where-the-model-lives panel matches the engine's /metrics and start-up log): {Verdict(flowOk)}");
             }
 
-            // test 2: an engine that doesn't report expert hits: no dial, no fake zero
+            // test 2: engines that don't report expert hits show no dial and no fake zero
             if (_engine is OllamaEngine or LlamaCppEngine)
             {
                 bool hidden = _hcExpert.Visibility != Visibility.Visible && _hcKv.Visibility != Visibility.Visible;
@@ -100,7 +94,7 @@ public partial class MainWindow
                 Log($"TEST 2 ({_engine.Kind}: expert-hit and KV dials hidden, no value invented): {Verdict(hidden && noFake)} (none-card text: \"{_hNone.Text}\")");
             }
 
-            // test 3: VRAM headroom warning (a controlled test value)
+            // test 3: VRAM headroom warning
             VramFreeOverrideMib = 400; RenderHood(); Render();
             await Task.Delay(400);
             await SoShotAsync(dir, "3-hood-vram-low");
@@ -114,7 +108,7 @@ public partial class MainWindow
             VramFreeOverrideMib = null; Render();
             Log($"TEST 3 (VRAM warning amber under 0.5 GB, gone at 0.7 GB): {Verdict(amberHood && pill && clears)}");
 
-            // test 4b: stats-format check after a pretend update, and garbage values
+            // test 4b: stats-format check after a simulated update, and garbage values
             var fmt = new StatsFormat();
             fmt.Check("Strata", "0.1.79", new[] { "expert_hit", "mtp", "kv_hit", "expert_slots" }, true);
             var notes = fmt.Check("Strata", "0.1.80", new[] { "mtp", "kv_hit", "expert_slots" }, true);

@@ -354,9 +354,8 @@ Open it with 🏁 SHOOTOUT on the dashboard (or 🏁 in the chat side panel, or 
   one cache (`<drive with most free space>\AI\shootout-cache`, setting `ShootoutCacheFolder`), are listed in its
   `downloaded.json`, resume when broken, and download the next combo while the current one is tested (paused during
   speed runs). After the run they're deleted unless "Keep this" is ticked (kept models move to the models folder).
-  Only files in that list are ever deleted. An updated list can come from the maintainer's GitHub
-  (`ShootoutCatalogUrl`, raw.githubusercontent.com or github.com only): it replaces the built-in list only if every
-  entry passes the same rules.
+  Only files in that list are ever deleted. A newer list saved as `<data>\shootout\shootout-catalog.json` is used
+  instead of the built-in one (the app has no button that fetches one).
 - **Files:** `data\shootout\runs\<id>\shootout.json` (+ engine logs), `data\shootout\live-engines.json`.
 
 ## Share image

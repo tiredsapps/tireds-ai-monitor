@@ -1,6 +1,6 @@
 ; Tired's AI Monitor installer (Inno Setup 6, https://jrsoftware.org/isinfo.php)
 ; Built by tools\build-release.ps1, which passes:
-;   /DAppVersion=1.4.0  /DSourceDir=<the published folder>  /DOutDir=<dist\1.4.0>  /DIconFile=<src\AIMonitor\app.ico>
+;   /DAppVersion=<version>  /DSourceDir=<the published folder>  /DOutDir=<dist\version>  /DIconFile=<src\AIMonitor\app.ico>
 ; A normal folder of files: no single-file bundle, no packer.
 ;
 ; Install for all users  -> C:\Program Files\Tired's AI Monitor (asks for admin)

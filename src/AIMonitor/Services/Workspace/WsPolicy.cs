@@ -2,9 +2,8 @@ using System.Text.RegularExpressions;
 
 namespace AIMonitor.Services.Workspace;
 
-/// <summary>How much the Workspace AI may do without asking. Ask = a card for everything the workspace rules don't allow on
-/// their own (the original behaviour). Auto = everything inside the account's walls runs; only a short list still asks; some
-/// things are refused for good. Read-only = it can look, never change.</summary>
+/// <summary>How much the Workspace AI may do without asking. Ask = a card for anything the rules don't allow; Auto = runs
+/// inside the account's walls, a short list still asks; Read-only = it can look, never change.</summary>
 public enum WsMode { Ask, Auto, ReadOnly }
 
 public enum WsVerdict { Allow, Card, Block }
@@ -22,7 +21,7 @@ public sealed record WsDecision(WsVerdict Verdict, string Why, string Kind = "")
 public sealed class WsContext
 {
     public string ProjectDir = "", Root = "";
-    public string AccountProfile = "";                       // C:\Users\(Workspace account): the account's own profile (its temp, NuGet cache…)
+    public string AccountProfile = "";                       // the Workspace account's own profile (its temp, NuGet cache…)
     public IReadOnlyCollection<string> Downloaded = Array.Empty<string>();   // names of files the AI downloaded in this chat
     public Dictionary<string, string> Vars = new(StringComparer.OrdinalIgnoreCase);   // $name = "fixed text" set in the held commands
     public Dictionary<string, List<string>> BaseDenies = new();              // opencode.jsonc's deny patterns, per permission
@@ -96,9 +95,8 @@ public static class WsPolicy
 
     // ---------------- the extra opencode rules ----------------
 
-    // Auto's extra opencode rules. They reach opencode through one environment variable that cmd caps at 8191 characters
-    // (14 Dec: a first version of 10.7K was silently dropped), so they stay short. opencode.jsonc's default stays "ask":
-    // anything not allowed here comes to AI Monitor's check (which ignores case) and is allowed, asked about or blocked there.
+    // These reach opencode through one environment variable that cmd caps at 8191 characters (longer is silently dropped),
+    // so they stay short. Anything not allowed here comes to AI Monitor's own check (which ignores case).
 
     /// <summary>Auto: everyday commands that run without a check (on top of opencode.jsonc's own allows: dotnet, git, npm,
     /// python, dir, copy, move, mkdir…).</summary>

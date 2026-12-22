@@ -4,25 +4,16 @@ using System.Text;
 namespace AIMonitor.Commands;
 
 /// <summary>
-/// How AI Monitor starts other programs. The rules, kept in this one place:
-/// <list type="bullet">
-/// <item>Plain, readable command lines (the user's own engine start/stop commands, an engine's exe with its arguments).
-/// No PowerShell, no encoded commands, nothing that changes execution policies.</item>
-/// <item>No hidden windows. A program that keeps running (an engine, the search engine, the image engine) gets its own
-/// console window, minimized to the taskbar and titled with what it is, so it can be looked at or closed by hand.</item>
-/// <item>A short tool whose output AI Monitor reads (a version check, the tokenizer, a <c>strata</c> or <c>ollama</c>
-/// command) runs with its output piped into AI Monitor, the way any program reads another's output; it has no console
-/// window of its own because there is nothing to show in it: what it printed appears in AI Monitor.</item>
-/// <item>Every command line is written to <c>commands.log</c> in AI Monitor's data folder, with the time.</item>
-/// </list>
+/// How AI Monitor starts other programs: plain readable command lines (no PowerShell, no encoded commands), no hidden
+/// windows for long-running programs, and every command line logged to <c>commands.log</c>.
 /// </summary>
 public static class Cmd
 {
-    /// <summary>The log of every command AI Monitor runs (set at start-up to &lt;data&gt;\commands.log).</summary>
+    /// <summary>&lt;data&gt;\commands.log, set at start-up.</summary>
     public static string? LogPath { get; set; }
     static readonly object L = new();
 
-    /// <summary>A program that keeps running: its own console window, minimized to the taskbar, not taking the focus.</summary>
+    /// <summary>A long-running program in its own console window, minimized to the taskbar.</summary>
     public static ProcessStartInfo Visible(string exe, string args, string? workDir = null)
     {
         var psi = new ProcessStartInfo(exe, args) { UseShellExecute = false, CreateNoWindow = false, WindowStyle = ProcessWindowStyle.Minimized };
@@ -30,12 +21,12 @@ public static class Cmd
         return psi;
     }
 
-    /// <summary>A command line run by cmd.exe in its own minimized console window titled <paramref name="title"/>.
-    /// /s strips exactly one outer pair of quotes, so quoted paths in the command survive.</summary>
+    /// <summary>A command line run by cmd.exe in a minimized console window titled <paramref name="title"/>.</summary>
+    // /s strips exactly one outer pair of quotes, so quoted paths inside the command survive
     public static ProcessStartInfo VisibleShell(string commandLine, string title) =>
         Visible(Path.Combine(Environment.SystemDirectory, "cmd.exe"), $"/s /c \"title {TitleSafe(title)} & {commandLine}\"");
 
-    /// <summary>A short tool whose output AI Monitor reads: output piped into AI Monitor (no console window: nothing would show in it).</summary>
+    /// <summary>A short tool whose output AI Monitor reads; no console window, since the output is piped.</summary>
     public static ProcessStartInfo Captured(string exe, string? args = null)
     {
         var psi = args == null ? new ProcessStartInfo(exe) : new ProcessStartInfo(exe, args);
@@ -44,7 +35,7 @@ public static class Cmd
         return psi;
     }
 
-    /// <summary>Start it, after writing its command line to commands.log.</summary>
+    /// <summary>Logs the command line to commands.log, then starts it.</summary>
     public static Process? Start(ProcessStartInfo psi, string why)
     {
         var args = psi.ArgumentList.Count > 0 ? string.Join(" ", psi.ArgumentList.Select(Quote)) : psi.Arguments;
@@ -60,7 +51,7 @@ public static class Cmd
             lock (L)
             {
                 var fi = new FileInfo(path);
-                if (fi.Exists && fi.Length > 2_000_000) File.Move(path, path + ".old", true);   // keep it small: the last ~2 MB plus one older file
+                if (fi.Exists && fi.Length > 2_000_000) File.Move(path, path + ".old", true);   // keep ~2 MB plus one older file
                 File.AppendAllText(path, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {line}\r\n", new UTF8Encoding(false));
             }
         }

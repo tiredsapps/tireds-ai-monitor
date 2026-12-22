@@ -40,7 +40,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         Loaded += async (_, _) => await StartAsync();
-        Closing += Window_Closing;   // may stop the AI first (setting: when I close AI Monitor)
+        Closing += Window_Closing;   // may stop the AI first (StopOnClose)
         Closed += (_, _) => { _closing.Cancel(); _benchCts?.Cancel(); _timer.Stop(); _gpu?.Dispose(); _sys.Dispose(); _store.Dispose(); Services.Web.WebSearch.StopIfStarted(); Services.Images.ImageMaker.StopIfStarted(); };
         G1.Set(0, "–", "of 100°C", Neon.Cyan, Neon.Green);
         G2.Set(0, "–", "MHz", Neon.Green, Neon.Cyan);
@@ -212,7 +212,7 @@ public partial class MainWindow : Window
         Big.Opacity = liveNow ? 1 : 0.55; BigGlow.Opacity = liveNow ? 1 : 0.4;
         BigNote.Text = note + (big is > 0 ? Src(bigSrc) : "");
         if (liveNow && big is > 0) _livePeak = Math.Max(_livePeak, big.Value);
-        // the stored history keeps AI Monitor's own timing; the last answer shows the engine's: count that too, by the same rule
+        // the stored history keeps the app's own timing, the last answer the engine's: count both by the same rule
         if (last is { OutputTokens: >= 32, DecodeTokS: double ld } && last.LocalTime.Date == DateTime.Today) _livePeak = Math.Max(_livePeak, ld);
         var peak = Math.Max(_today.PeakTokS, _livePeak);
         CPeak.Text = peak > 0 ? " " + peak.ToString("0") : " –";
@@ -293,7 +293,6 @@ public partial class MainWindow : Window
         Chart.Add(chartTok, util ?? 0, core ?? 0, _appStreaming && _liveConf is double lc ? lc : -1);
         RenderSide(s, last, liveNow, big, note + (big is > 0 ? Src(bigSrc) : ""), color, label, core, util, power, plimit, vu, vt, warn, hot, queue);
 
-        // today + PC
         TReq.Text = _today.Requests.ToString("N0"); TIn.Text = K(_today.TokensIn); TOut.Text = K(_today.TokensOut);
         TPeak.Text = peak > 0 ? peak.ToString("0") : "–";
         CpuText.Text = $"CPU {_sys.CpuPct:0}%"; SetBar(CpuTrack, CpuFill, _sys.CpuPct / 100);
@@ -459,7 +458,7 @@ public partial class MainWindow : Window
         OvExport.IsEnabled = stats.Count > 0 || QualityOf(receipt) != null; OvReceipt.IsEnabled = true; OvExport.Visibility = OvReceipt.Visibility = Visibility.Visible;
         if (!_benchRunning) OvCancel.Visibility = Visibility.Collapsed;
         OvProgressBox.Visibility = Visibility.Collapsed;
-        ShowRunQuality(runId, receipt, stats.Count > 0);
+        ShowRunQuality(receipt, stats.Count > 0);
     }
 
     // ---------- results screen: dials for one prompt size ----------
@@ -582,7 +581,7 @@ public partial class MainWindow : Window
         catch { return ""; }
     }
 
-    /// <summary>Receipts made before the general version (Strata only) have engine.name; newer ones engine.engine.</summary>
+    /// <summary>Older receipts (Strata only) store engine.name; newer ones engine.engine.</summary>
     static string EngineName(JsonNode? e) => e?["engine"]?.ToString() ?? e?["name"]?.ToString() ?? "Strata";
     static string ModelName(JsonNode? e) => e?["display_name"]?.ToString() is { Length: > 0 } d ? d : Engines.ShortModel(e?["model"]?.ToString() ?? "");
 

@@ -8,7 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>TiredsAIMonitor</AssemblyName>
     <RootNamespace>AIMonitor</RootNamespace>
-    <!-- version, product, company and copyright: ../Directory.Build.props (the same for every AI Monitor file) -->
+    <!-- version, product, company and copyright: ../Directory.Build.props -->
     <AssemblyTitle>Tired's AI Monitor</AssemblyTitle>
     <Description>Tired's AI Monitor: a dashboard, chat and benchmark for the AI engines running on this PC.</Description>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -16,42 +16,34 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Chat answers rendered from Markdown. -->
+    <!-- runs the quality check's JavaScript code answers -->
     <PackageReference Include="Jint" Version="4.18.2" />
+    <!-- renders chat answers from Markdown -->
     <PackageReference Include="Markdig" Version="1.6.0" />
-    <!-- Local history of requests and benchmark results, kept with Windows' own SQLite (winsqlite3.dll, signed by
-         Microsoft and updated by Windows Update) instead of shipping an unsigned copy of SQLite with AI Monitor. -->
+    <!-- uses Windows' own signed winsqlite3.dll instead of shipping a copy of SQLite -->
     <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.0" />
     <PackageReference Include="SQLitePCLRaw.bundle_winsqlite3" Version="2.1.11" />
-    <PackageReference Include="Microsoft.Playwright" Version="1.65.2" />
     <PackageReference Include="SmartReader" Version="0.11.1" />
-    <!-- Windows DPAPI: keeps an engine API key encrypted for the current Windows user. -->
-    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- the parts that start programs and download files, each in its own plainly named DLL -->
     <ProjectReference Include="..\AIMonitor.Commands\AIMonitor.Commands.csproj" />
     <ProjectReference Include="..\AIMonitor.Downloads\AIMonitor.Downloads.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- the benchmark texts ship with the program (byte-exact, see .gitattributes) -->
+    <!-- benchmark texts must stay byte-exact (see .gitattributes) -->
     <None Include="..\..\data\prompts\**\*" LinkBase="assets\prompts" CopyToOutputDirectory="PreserveNewest" />
-    <!-- the quality check task set (original tasks, graded by code) -->
     <None Include="..\..\data\quality\tasks-*.json" LinkBase="assets\quality" CopyToOutputDirectory="PreserveNewest" />
-    <!-- the Shootout's approved download list (models from known publishers, engines from their own GitHub projects) -->
     <None Include="..\..\data\shootout\shootout-catalog.json" LinkBase="assets\shootout" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <!-- the licence and third-party notices ship beside the program (About › notices) -->
   <ItemGroup>
     <None Include="..\..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\THIRD-PARTY-NOTICES.md" Link="THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\docs\KNOWN-ISSUES.md" Link="KNOWN-ISSUES.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
-  <!-- Test harnesses, developer checks and their switches are built only in Debug or with -p:DevTools=true (test builds).
-       A Release build has none of them: no test command lists, no test hooks, no debug switches. -->
+  <!-- Test harnesses and debug switches are compiled only in Debug or with -p:DevTools=true, never in Release. -->
   <PropertyGroup Condition="'$(Configuration)' == 'Debug' Or '$(DevTools)' == 'true'">
     <DefineConstants>$(DefineConstants);DEVTOOLS</DefineConstants>
   </PropertyGroup>

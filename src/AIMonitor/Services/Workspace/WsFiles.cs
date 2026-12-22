@@ -4,10 +4,8 @@ using Microsoft.Win32.SafeHandles;
 
 namespace AIMonitor.Services.Workspace;
 
-/// <summary>AI Monitor only READS the workspace (to list and show files, and to serve a static page to the preview browser).
-/// The AI's account can make links (junctions, symlinks) inside the workspace, so every read is checked on the open file
-/// itself: the real path Windows opened must still be inside the workspace, and folders that are links are never entered.
-/// That way a link can't make AI Monitor read one of the user's own files on the AI's behalf.</summary>
+/// <summary>Reads from the workspace. The AI's account can make links there, so every read checks the real path Windows
+/// opened is still inside the workspace, and linked folders are never entered.</summary>
 public static class WsFiles
 {
     public sealed record Entry(string FullPath, string Rel, long Size, DateTime Modified);

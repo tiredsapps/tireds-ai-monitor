@@ -3,17 +3,15 @@ using System.Text.RegularExpressions;
 using AIMonitor.Services.Images;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using AIMonitor.Services;
 using AIMonitor.Services.Engines;
 
 namespace AIMonitor;
 
-/// <summary>The chat: talks to our build through Strata on 127.0.0.1 only, like any other user of the engine.</summary>
+/// <summary>The chat: talks to the engine on 127.0.0.1 only, like any other client.</summary>
 public partial class MainWindow
 {
     List<Persona> _personas = new();
@@ -233,7 +231,7 @@ public partial class MainWindow
         if (dlg.ShowDialog(this) != true) return;
         if (IsPicture(dlg.FileName))
         {
-            try { await AttachPictureAsync(LoadBitmap(dlg.FileName), Path.GetFileName(dlg.FileName)); }
+            try { await AttachPictureAsync(LoadBitmap(dlg.FileName)); }
             catch (Exception ex) { MessageBox.Show(this, "That picture couldn't be opened: " + ex.Message, "Tired's AI Monitor"); }
             return;
         }
@@ -441,7 +439,7 @@ public partial class MainWindow
             res = await Task.Run(() => engine.ChatAsync(call, (c, r) =>
             {
                 lock (contentSb) { if (c != null) contentSb.Append(c); if (r != null) reasonSb.Append(r); }
-                // this app's own live speed (roughly one streamed piece per token), for engines that don't report one
+                // the app's own live speed (about one streamed piece per token), for engines that don't report one
                 var n = Interlocked.Increment(ref pieces); var t = sw.Elapsed.TotalSeconds;
                 if (n == 1) firstAt = t; else if (t > firstAt) _appLiveTokS = (n - 1) / (t - firstAt);
                 Interlocked.Exchange(ref dirty, 1);
@@ -458,7 +456,7 @@ public partial class MainWindow
             }
             string? fileNote = null;
             if (res.Error == null && !res.Stopped && !run.FileClaimRetried && ClaimsFileWork(res.Content, ignoreWorkspaceTip: true))
-            {   // it claimed a file/run tool or offered file work it can't do (also in a round that searched the web): correct it once
+            {   // it claimed a file/run tool or offered file work it can't do: correct it once
                 run.FileClaimRetried = true;
                 await Dispatcher.InvokeAsync(() => bubble.AddStep("⚠ The AI claimed or offered a file or run tool it doesn't have (Workspace is off); correcting it…"));
                 fileNote = "[Tired's AI Monitor] You have no file, folder, terminal or run tool" + (useTools ? " (your only tools: " + string.Join(", ", ToolNames(web, images)) + ")" : "")
@@ -554,8 +552,8 @@ public partial class MainWindow
         {
             _lastApp = res.Stats;
             if (res.Error == null && !res.Stopped) NoteRealReply(res.Stats, fromApp: true);
-            // engines with their own request record: the answer's stats ARE that record (same id and time). Store it now
-            // unless the 1-second poll already did; marking it seen without storing it lost every quick reply from "Today"
+            // engines with their own request record: the answer's stats are that record (same id and time), so store it
+            // now unless the 1-second poll already did; marking it seen without storing it drops quick replies from "Today"
             if (engine.Caps.RecentRequests && res.Stats.Id.Length > 0 && _seen.Add(res.Stats.Id + res.Stats.Time))
             { _store.AddRequest(res.Stats, false); _today = _store.Today(); }
             stats = StatsLine(res);
@@ -718,8 +716,7 @@ public partial class MainWindow
         public void SetStats(string? stats)
         {
             _stats.Text = stats ?? "";
-            // a stopped answer is marked in amber so it stands out
-            _stats.Foreground = stats?.StartsWith("stopped") == true ? Neon.B(Neon.Amber) : Neon.B(Color.FromRgb(0x7A, 0x95, 0xB4));   // brighter than before, still quieter than the answer
+            _stats.Foreground = stats?.StartsWith("stopped") == true ? Neon.B(Neon.Amber) : Neon.B(Color.FromRgb(0x7A, 0x95, 0xB4));
         }
         /// <summary>A progress line: "Searching: …", "Reading: site.com", "Making image…", "Reloading AI…".</summary>
         public void AddStep(string line)

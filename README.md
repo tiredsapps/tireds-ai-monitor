@@ -9,7 +9,7 @@ on your PC (Ollama, llama.cpp, Strata, Basalt and others) and you get live speed
 benchmark and quality check, a head-to-head "Shootout" to find your fastest setup, and a chat window with personas.
 Everything runs on your PC: no accounts, no cloud, no telemetry.
 
-> **Beta.** Version 1.5.0 Beta is the first public release. It works well on the setups it was tested on, but expect
+> **Beta.** Version 1.5.1 Beta. It works well on the setups it was tested on, but expect
 > rough edges. See [Known issues](#known-issues), and please [report what goes wrong](CONTRIBUTING.md).
 
 ---
@@ -93,7 +93,7 @@ engine can't fill is hidden, never shown as zero.
 
 Download from the [Releases page](https://github.com/tiredsapps/tireds-ai-monitor/releases). Two choices:
 
-### Installer (recommended): `TiredsAIMonitor-1.5.0-Setup.exe`
+### Installer (recommended): `TiredsAIMonitor-1.5.1-Setup.exe`
 
 1. Run the file.
 2. If Windows shows **"Windows protected your PC"**, click **More info**, then **Run anyway** (see below for why).
@@ -105,12 +105,12 @@ Download from the [Releases page](https://github.com/tiredsapps/tireds-ai-monito
 To uninstall: Windows **Settings › Apps › Installed apps › Tired's AI Monitor › Uninstall**. It asks whether to also
 delete your chats and settings; the answer **No** (keep them) is the default.
 
-### Zip (no install): `TiredsAIMonitor-1.5.0-win-x64.zip`
+### Zip (no install): `TiredsAIMonitor-1.5.1-win-x64.zip`
 
 1. Optional but recommended: right-click the zip › **Properties** › tick **Unblock** › OK. This stops Windows warning
    about every file inside.
 2. Unzip it anywhere, for example in your Documents folder.
-3. Open the `TiredsAIMonitor-1.5.0` folder and run **TiredsAIMonitor.exe**.
+3. Open the `TiredsAIMonitor-1.5.1` folder and run **TiredsAIMonitor.exe**.
 
 To remove it, delete the folder. Your settings and chats are kept separately (see [Privacy](#privacy)).
 
@@ -128,7 +128,7 @@ downloads files (the Shootout's approved list). So you may see:
 To be sure your copy is the real one, compare its hash with `SHA256SUMS.txt` from the same release. In PowerShell:
 
 ```powershell
-Get-FileHash .\TiredsAIMonitor-1.5.0-Setup.exe -Algorithm SHA256
+Get-FileHash .\TiredsAIMonitor-1.5.1-Setup.exe -Algorithm SHA256
 ```
 
 If they match, you can restore the file in your antivirus and allow the app's folder. You can also build it yourself

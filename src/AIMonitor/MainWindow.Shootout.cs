@@ -1,5 +1,3 @@
-using System.Diagnostics;
-using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Windows;
@@ -12,14 +10,14 @@ using AIMonitor.Services.Shootout;
 
 namespace AIMonitor;
 
-/// <summary>🏁 SHOOTOUT: pick models, engines, context sizes and tests; run every combo back to back; see a table, a
-/// chart and three picks; share it; keep the history. Built in code (one view beside the chat and the dashboard).</summary>
+/// <summary>The Shootout view: pick models, engines, context sizes and tests, run every combo back to back, and see
+/// a table, a chart and three picks. Built in code.</summary>
 public partial class MainWindow
 {
     /// <summary>--shootout: open the Shootout view at start.</summary>
     public bool OpenShootout { get; set; }
 
-    Grid? _so;                                   // the view
+    Grid? _so;
     Grid _soBody = null!;
     RadioButton _soTabSetup = null!, _soTabResults = null!, _soTabHistory = null!;
     StackPanel _soModels = null!, _soSuggested = null!, _soEngines = null!, _soCtx = null!, _soTests = null!, _soPlan = null!;
@@ -37,8 +35,10 @@ public partial class MainWindow
     string? _soCompare;
     bool _soStoppedUserAi;
 
+#if DEVTOOLS
     /// <summary>Test aid: answers for the Shootout's cards, used in order (button text). Empty = wait for a click.</summary>
     public static readonly Queue<string> ShootoutTestAnswers = new();
+#endif
     public string? ShootoutLastCard { get; private set; }
     public List<string> ShootoutCardLog { get; } = new();
 
@@ -451,11 +451,6 @@ public partial class MainWindow
         _soCancel.IsEnabled = false; _soPause.IsEnabled = false;
     }
 
-    /// <summary>Test aid: cancel the running Shootout.</summary>
-    public void CancelShootoutForTest() => Dispatcher.Invoke(CancelShootout);
-    public bool ShootoutRunning => _soRunner != null;
-    public ShootoutRun? ShootoutCurrent => _soRunner?.Run;
-
     // ---------------- downloads: clean up ----------------
 
     static List<DownloadRecord> PendingCleanup() => Downloads.Manifest();
@@ -478,7 +473,7 @@ public partial class MainWindow
         if (run != null && _soShown?.Id == run.Id) ShowSoResults(run);
     }
 
-    // ---------------- a card (in the view) ----------------
+    // ---------------- cards ----------------
 
     Task<string> SoCardAsync(string title, string text, params string[] buttons) => SoCardAsync(title, text, null, buttons);
 
@@ -498,6 +493,7 @@ public partial class MainWindow
         var card = new Border { Style = (Style)FindResource("Panel"), MaxWidth = 860, Padding = new Thickness(34, 28, 34, 28), Background = Br("#F00A1020"), BorderBrush = Br("#FFB347"), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center, Child = sp };
         shade.Children.Add(card);
         Grid.SetRowSpan(shade, 2); _so!.Children.Add(shade);
+#if DEVTOOLS
         var keyed = ShootoutTestAnswers.FirstOrDefault(x => x.StartsWith(title + "=>"));
         if (keyed != null || ShootoutTestAnswers.Any(x => !x.Contains("=>")))
         {   // test aid: "TITLE=>ANSWER" answers that card every time; a plain answer is used once, in order
@@ -505,12 +501,11 @@ public partial class MainWindow
             if (keyed == null) { var l = ShootoutTestAnswers.ToList(); l.Remove(a); ShootoutTestAnswers.Clear(); foreach (var x in l) ShootoutTestAnswers.Enqueue(x); }
             _ = Task.Delay(1500).ContinueWith(_ => Dispatcher.BeginInvoke(async () =>
             {
-#if DEVTOOLS
                 if (WebTestDir is { } d) await SoShotAsync(d, "card-" + ShootoutCardLog.Count);
-#endif
                 tcs.TrySetResult(a);
             }));
         }
+#endif
         var res = await tcs.Task;
         _so.Children.Remove(shade);
         ShootoutCardLog[^1] += "\n→ " + res;
@@ -551,7 +546,6 @@ public partial class MainWindow
         DockPanel.SetDock(hb, Dock.Right); head.Children.Insert(0, hb);
         sp.Children.Add(head);
 
-        // the picks
         var picks = new UniformGrid { Columns = 3, Margin = new Thickness(0, 0, 0, 4) };
         foreach (var p in Picks.Of(run))
         {
@@ -566,7 +560,6 @@ public partial class MainWindow
         }
         sp.Children.Add(picks);
 
-        // the chart
         var chartBox = new StackPanel();
         var toggles = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 10) };
         foreach (var (id, label) in new[] { ("write", "WRITING SPEED"), ("read", "READING SPEED"), ("quality", "QUALITY") })
@@ -579,7 +572,6 @@ public partial class MainWindow
         chartBox.Children.Add(new ShootoutChart(run.Rows, _soChart) { Height = Math.Max(140, 34 * run.Rows.Count + 20) });
         sp.Children.Add(Card(chartBox));
 
-        // the table
         var compareRuns = ShootoutRun.All().Where(r => r.Id != run.Id && r.Rows.Any(x => x.Status == "done")).ToList();
         var cmpBar = new WrapPanel { Margin = new Thickness(0, 0, 0, 10) };
         var cmpLabel = Tx("COMPARE WITH:", 13, "#6FA8D8", bahn: true); cmpLabel.Margin = new Thickness(0, 0, 18, 0); cmpBar.Children.Add(cmpLabel);

@@ -13,7 +13,7 @@ namespace AIMonitor;
 public static class ShootoutShare
 {
     static SolidColorBrush Hex(string c) => new((Color)ColorConverter.ConvertFromString(c));
-    static readonly FontFamily Segoe = new("Segoe UI"), Bahn = new("Bahnschrift");
+    static readonly FontFamily Segoe = new("Segoe UI");
 
     /// <summary>Names that must never be on a shared picture: the Windows user name and persona names (a model or preset
     /// named after one shows as "private").</summary>
@@ -106,7 +106,6 @@ public static class ShootoutShare
         col.Children.Add(ShareImage.T(Hardware(run), 22, "#9FC4E8", bahn: false));
         col.Children.Add(ShareImage.T(Subtitle(run), 18, "#7F9BB8", bahn: false));
 
-        // picks
         var picks = new System.Windows.Controls.Primitives.UniformGrid { Columns = 3, Margin = new Thickness(0, 22, 0, 18) };
         foreach (var p in Picks.Of(run))
         {
@@ -128,7 +127,7 @@ public static class ShootoutShare
 
         // table with bars: model · engine · context | writing bar | reading | quality | status
         double maxW = Math.Max(1, rows.Select(r => r.Write ?? 0).DefaultIfEmpty(0).Max());
-        var head = Row("MODEL · ENGINE · CONTEXT", "WRITING tok/s", "READING tok/s", "QUALITY", true);
+        var head = Row("MODEL · ENGINE · CONTEXT", "WRITING tok/s", "READING tok/s", "QUALITY");
         col.Children.Add(head);
         foreach (var r in rows)
         {
@@ -193,7 +192,7 @@ public static class ShootoutShare
         return bmp;
     }
 
-    static Grid Row(string a, string b, string c, string d, bool header)
+    static Grid Row(string a, string b, string c, string d)
     {
         var g = new Grid { Margin = new Thickness(0, 0, 0, 2) };
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(400) });

@@ -11,7 +11,7 @@ body:
     attributes:
       label: Tired's AI Monitor version
       description: Settings › About
-      placeholder: "1.5.0 Beta"
+      placeholder: "1.5.1 Beta"
     validations:
       required: true
   - type: input

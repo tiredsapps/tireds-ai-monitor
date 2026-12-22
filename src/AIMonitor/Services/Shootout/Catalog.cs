@@ -1,4 +1,3 @@
-using System.Net.Http;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
@@ -6,9 +5,8 @@ namespace AIMonitor.Services.Shootout;
 
 public sealed record CatalogFile(string Path, long Size, string Sha256);
 
-/// <summary>One approved download: a model (from a known Hugging Face publisher, pinned to a revision) or an engine
-/// release (from the engine's own GitHub project). URLs are never stored: they're built from repo + revision + path,
-/// and only for repos on the allow-lists below.</summary>
+/// <summary>One approved download: a model from a known Hugging Face publisher (pinned to a revision) or an engine
+/// release from the engine's own GitHub project. URLs are never stored; they're built only for allow-listed repos.</summary>
 public sealed class CatalogEntry
 {
     public string Id = "", Kind = "", Name = "", Repo = "", Revision = "", Format = "", Quant = "", License = "", Params = "", Note = "", Needs = "", EngineKind = "";
@@ -41,7 +39,7 @@ public sealed class Catalog
 
     public int Version; public string Updated = "", Source = "built in";
     public List<CatalogEntry> Models = new(), Engines = new();
-    public List<string> Rejected = new();          // entries dropped because they broke a rule (shown in the log, never downloaded)
+    public List<string> Rejected = new();          // broke a rule: logged, never downloaded
     public IEnumerable<CatalogEntry> All => Models.Concat(Engines);
 
     public static string BuiltInPath => Path.Combine(AppContext.BaseDirectory, "assets", "shootout", "shootout-catalog.json");
@@ -116,30 +114,6 @@ public sealed class Catalog
             if (e.Files.Any(f => !f.Path.EndsWith(".gguf", StringComparison.OrdinalIgnoreCase) && !f.Path.EndsWith(".basalt", StringComparison.OrdinalIgnoreCase))) return "model files must be .gguf or .basalt";
         }
         return null;
-    }
-
-    /// <summary>Fetch the maintainer's newer list (only from the address in settings; HTTPS on GitHub only). It replaces
-    /// the list as a whole and only when it is newer and every entry passes the same rules.</summary>
-    public static async Task<string> UpdateAsync(CancellationToken ct)
-    {
-        var url = Profile.S.ShootoutCatalogUrl.Trim();
-        if (url.Length == 0) return "no update address set";
-        if (!Uri.TryCreate(url, UriKind.Absolute, out var u) || u.Scheme != "https" || u.Host is not ("raw.githubusercontent.com" or "github.com"))
-            return "the update address must be an https address on GitHub";
-        try
-        {
-            using var h = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
-            h.DefaultRequestHeaders.UserAgent.ParseAdd("TiredsAIMonitor-Shootout");
-            var text = await h.GetStringAsync(u, ct);
-            var c = Parse(text, "update");
-            var cur = Load();
-            if (c.Rejected.Count > 0) return "the update was refused: " + string.Join("; ", c.Rejected);
-            if (c.Version <= cur.Version) return $"already up to date (version {cur.Version})";
-            Directory.CreateDirectory(Path.GetDirectoryName(UpdatedPath)!);
-            File.WriteAllText(UpdatedPath, text);
-            return $"updated to version {c.Version}";
-        }
-        catch (Exception ex) when (!ct.IsCancellationRequested) { return "couldn't check: " + ex.Message; }
     }
 
     /// <summary>Will this model run here? (fits, why). Judged on the model's files plus a 32K conversation against the

@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -8,25 +7,16 @@ namespace AIMonitor.Services;
 /// <summary>One engine package Strata has installed (from `strata components engines --output json`).</summary>
 public sealed record StrataEngineEntry(string Family, string Folder, string Version, string Path, bool Active, bool Newest, bool Pinned, bool CanUse);
 
-/// <summary>Strata updates its engine by itself. This keeps an eye on it for the user:
-///  - notices when the engine version changes (live, from the engine; the first time from the last benchmark's receipt),
-///  - after a change, a quick speed check is run once (MainWindow.StrataWatch) and compared with the last numbers of the
-///    previous version, warning when it is more than 5% slower,
-///  - keeps a copy of the previous engine folder in AI Monitor's data (Strata's updater keeps only one older engine and
-///    removes old ones), so a rollback stays possible,
-///  - rolls back with Strata's own switch (`strata components use VERSION`), and back with `use newest`.
-/// Auto-update stays on: Strata keeps downloading; a pinned (rolled-back) engine just stays in use until "use newest".</summary>
+/// <summary>Tracks Strata's self-updating engine: notices version changes, keeps a copy of the previous engine (Strata's
+/// updater deletes old ones) and rolls back with `strata components use VERSION` / `use newest`.</summary>
 public sealed class StrataVersions
 {
     public const double SlowerLimit = 0.95;            // more than 5% slower = warn
 
-    // ---------- where Strata's command line is ----------
     public string Cli = "", DataDir = "";
 
     public static StrataVersions FromSettings()
     {
-        var s = Profile.S;
-        string Or(string v, string d) => string.IsNullOrWhiteSpace(v) ? d : Environment.ExpandEnvironmentVariables(v.Trim());
         return new StrataVersions
         {
             Cli = Profile.StrataCli(),
@@ -80,7 +70,7 @@ public sealed class StrataVersions
         catch { return (false, output.Trim()); }
     }
 
-    // ---------- what AI Monitor remembers (<data>\strata-versions.json) ----------
+    // saved in <data>\strata-versions.json
     public sealed class State
     {
         public string? LastVersion { get; set; }        // the engine version seen last
@@ -122,16 +112,15 @@ public sealed class StrataVersions
         catch (Exception ex) { App.LogError("strata versions", ex); }
     }
 
-    /// <summary>The live engine reported this version. Returns true when it differs from the last one seen (a change to check).
-    /// The very first time, the last benchmark's engine version stands in for "last seen", so an update that came before
-    /// AI Monitor started watching is still noticed.</summary>
+    /// <summary>True when the live engine version differs from the last one seen. The first time, the last benchmark's
+    /// version stands in for "last seen", so an earlier update is still noticed.</summary>
     public bool Seen(string version, Store store)
     {
         if (version.Length == 0) return false;
         if (S.LastVersion == null)
             S.LastVersion = LastBenchVersion(store) ?? version;
         if (S.LastVersion == version)
-        {   // the version we know (also: back on the newer one after a rollback)
+        {   // also the case when back on the newer one after a rollback
             if (S.RolledBackFrom != null) { S.RolledBackFrom = null; Save(); }
             return false;
         }
@@ -182,7 +171,6 @@ public sealed class StrataVersions
         return null;
     }
 
-    // ---------- keeping the previous engine ----------
     static string KeepDir => System.IO.Path.Combine(Paths.Data, "strata-engines");
 
     /// <summary>Copy the previous engine's folder into AI Monitor's data (once), and drop older copies. Returns a line for the user.</summary>
